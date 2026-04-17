@@ -7,7 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
-import { Zap, Shield, RefreshCw } from "lucide-react";
+import {
+  Shield,
+  RefreshCw,
+} from "lucide-react";
+import { KidCapitalLogo } from "@/components/KidCapitalLogo";
 
 export default function NeighborSignup() {
   const { slug } = useParams();
@@ -67,7 +71,7 @@ export default function NeighborSignup() {
       <div className="blob right-[-100px] bottom-[-100px] h-[340px] w-[340px] bg-yellow-300" />
       <div className="relative mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
         <div className="mb-6 inline-flex items-center gap-2 self-start rounded-full border border-slate-200 bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-slate-700 backdrop-blur">
-          <Zap className="h-3 w-3 text-sky-500" />
+          <KidCapitalLogo size={16} />
           Powered by KidCapital
         </div>
         <h1 className="font-play text-4xl font-black tracking-tight text-slate-900 md:text-5xl">{biz.name}</h1>

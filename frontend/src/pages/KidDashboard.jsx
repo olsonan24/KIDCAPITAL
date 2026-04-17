@@ -5,12 +5,28 @@ import { http } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Check, LogOut, Flame, Trophy, Zap as Bolt, Coins, Target, PartyPopper } from "lucide-react";
+import { KidCapitalLogo } from "@/components/KidCapitalLogo";
+import {
+  LogOut,
+  Flame,
+  Trophy,
+  Coins,
+  Target,
+  DoorOpen,
+  MapPin,
+  Play,
+  PartyPopper,
+  Zap as Bolt,
+  Crown,
+} from "lucide-react";
 
 const BADGE_META = {
   route_complete: { label: "Route Complete", icon: Trophy, color: "bg-yellow-400" },
   five_star_hustler: { label: "5-Stop Hustler", icon: Bolt, color: "bg-sky-400" },
   fifty_dollar_day: { label: "$50 Day", icon: Coins, color: "bg-emerald-400" },
+  door_knocker: { label: "Door Knocker", icon: DoorOpen, color: "bg-rose-400" },
+  speed_demon: { label: "Speed Demon", icon: Bolt, color: "bg-violet-400" },
+  quick_start: { label: "Quick Start", icon: Crown, color: "bg-amber-400" },
 };
 
 export default function KidDashboard() {
@@ -18,16 +34,21 @@ export default function KidDashboard() {
   const nav = useNavigate();
   const [route, setRoute] = useState(null);
   const [gami, setGami] = useState(null);
+  const [activeSession, setActiveSession] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [completing, setCompleting] = useState(null);
 
   const loadAll = async () => {
     try {
-      const [r, g] = await Promise.all([http.get("/routes/today"), http.get("/gamification/kid")]);
+      const [r, g, w] = await Promise.all([
+        http.get("/routes/today"),
+        http.get("/gamification/kid"),
+        http.get("/work/active"),
+      ]);
       setRoute(r.data);
       setGami(g.data);
-    } catch (e) {
-      toast.error("Couldn't load your route");
+      setActiveSession(!!w.data?.active);
+    } catch {
+      toast.error("Couldn't load your dashboard");
     } finally {
       setLoading(false);
     }
@@ -37,21 +58,6 @@ export default function KidDashboard() {
     loadAll();
   }, []);
 
-  const completeStop = async (subId) => {
-    setCompleting(subId);
-    try {
-      const { data } = await http.post("/routes/today/complete", { subscription_id: subId });
-      if (data.new_badges?.length) {
-        data.new_badges.forEach((b) => toast.success(`🏆 New badge: ${BADGE_META[b]?.label || b}!`));
-      }
-      loadAll();
-    } catch (e) {
-      toast.error(e?.response?.data?.detail || "Couldn't mark done");
-    } finally {
-      setCompleting(null);
-    }
-  };
-
   const onLogout = () => {
     logout();
     nav("/");
@@ -60,7 +66,6 @@ export default function KidDashboard() {
   if (loading) {
     return <div className="flex min-h-screen items-center justify-center font-play text-slate-500">Loading…</div>;
   }
-
   if (!route) {
     return (
       <div className="flex min-h-screen items-center justify-center p-6 text-center font-play text-slate-600">
@@ -70,18 +75,22 @@ export default function KidDashboard() {
   }
 
   const pct = route.total_count === 0 ? 0 : (route.completed_count / route.total_count) * 100;
+  const pendingStops = route.total_count - route.completed_count;
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-sky-50 via-white to-yellow-50">
+    <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-sky-50 via-white to-yellow-50 pb-24">
       <div className="blob left-[-60px] top-[120px] h-[260px] w-[260px] bg-sky-300" />
       <div className="blob right-[-80px] top-[380px] h-[240px] w-[240px] bg-yellow-300" />
 
-      <div className="relative mx-auto max-w-md px-4 pb-32 pt-6">
+      <div className="relative mx-auto max-w-md px-4 pt-6">
         {/* Top bar */}
         <div className="flex items-center justify-between">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-widest text-slate-500">Hey {user.name.split(" ")[0]}</div>
-            <div className="font-play text-2xl font-bold text-slate-900">{route.business.name}</div>
+          <div className="flex items-center gap-3">
+            <KidCapitalLogo size={44} />
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-widest text-slate-500">Hey {user.name.split(" ")[0]}</div>
+              <div className="font-play text-xl font-bold text-slate-900">{route.business.name}</div>
+            </div>
           </div>
           <Button variant="ghost" size="icon" onClick={onLogout} className="rounded-full" data-testid="kid-logout">
             <LogOut className="h-5 w-5" />
@@ -109,9 +118,58 @@ export default function KidDashboard() {
           </div>
         </div>
 
+        {/* Action cards — the main hub */}
+        <div className="mt-6 space-y-3">
+          {activeSession && (
+            <ActionCard
+              onClick={() => nav("/kid/work")}
+              testId="resume-work-btn"
+              title="Resume your work"
+              subtitle="You've got a session running"
+              icon={Play}
+              accent="bg-emerald-400"
+              shadow="kid-card-green"
+              cta="Jump back in →"
+              urgent
+            />
+          )}
+          <ActionCard
+            onClick={() => nav("/kid/canvass")}
+            testId="canvass-btn"
+            title="Knock doors"
+            subtitle="Sign up new neighbors for $2/wk"
+            icon={DoorOpen}
+            accent="bg-rose-400"
+            shadow="kid-card-coral"
+            cta="Start canvassing →"
+          />
+          <ActionCard
+            onClick={() => nav("/kid/route")}
+            testId="route-btn"
+            title="Plan my route"
+            subtitle={`${pendingStops} stop${pendingStops === 1 ? "" : "s"} to go · map view`}
+            icon={MapPin}
+            accent="bg-sky-400"
+            shadow=""
+            cta="Build smart route →"
+          />
+          {!activeSession && (
+            <ActionCard
+              onClick={() => nav("/kid/work")}
+              testId="work-btn"
+              title="Start work"
+              subtitle="Live timer, GPS tracking, live earnings"
+              icon={Play}
+              accent="bg-yellow-400"
+              shadow="kid-card-yellow"
+              cta="Go time! →"
+            />
+          )}
+        </div>
+
         {/* Streak + stats strip */}
         {gami && (
-          <div className="mt-4 grid grid-cols-3 gap-3">
+          <div className="mt-6 grid grid-cols-3 gap-3">
             <MiniStat icon={Flame} label="Streak" value={`${gami.streak_days}d`} color="kid-card-coral" />
             <MiniStat icon={Target} label="Stops" value={gami.total_stops_done} color="kid-card-yellow" />
             <MiniStat icon={Coins} label="Total" value={`$${gami.total_earned.toFixed(0)}`} color="kid-card-green" />
@@ -123,7 +181,7 @@ export default function KidDashboard() {
           <div className="mt-6">
             <div className="mb-3 flex items-center gap-2 font-play text-sm font-bold uppercase tracking-widest text-slate-600">
               <PartyPopper className="h-4 w-4" />
-              Badges earned
+              Badges
             </div>
             <div className="flex flex-wrap gap-2">
               {gami.badges.map((b) => {
@@ -143,71 +201,29 @@ export default function KidDashboard() {
             </div>
           </div>
         )}
-
-        {/* Route */}
-        <div className="mt-8">
-          <div className="mb-3 flex items-center justify-between">
-            <div className="font-play text-lg font-bold text-slate-900">Today's route</div>
-            <div className="font-play text-xs text-slate-500">{route.date}</div>
-          </div>
-          {route.stops.length === 0 ? (
-            <div className="kid-card p-8 text-center">
-              <div className="font-play text-xl font-bold">No neighbors yet!</div>
-              <p className="mt-2 text-sm text-slate-500">Ask your parent to share the signup link.</p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {route.stops.map((s, i) => (
-                <StopCard
-                  key={s.subscription_id}
-                  s={s}
-                  idx={i}
-                  onComplete={() => completeStop(s.subscription_id)}
-                  disabled={completing === s.subscription_id}
-                />
-              ))}
-            </div>
-          )}
-        </div>
       </div>
     </div>
   );
 }
 
-function StopCard({ s, idx, onComplete, disabled }) {
-  const done = s.completed;
+function ActionCard({ onClick, testId, title, subtitle, icon: Icon, accent, shadow, cta, urgent }) {
   return (
-    <div
-      className={`kid-card flex items-center gap-3 p-4 ${done ? "opacity-70" : ""}`}
-      data-testid={`stop-${s.subscription_id}`}
+    <button
+      onClick={onClick}
+      data-testid={testId}
+      className={`kid-card ${shadow} flex w-full items-center gap-4 p-5 text-left transition ${
+        urgent ? "ring-4 ring-emerald-300 ring-offset-2" : ""
+      }`}
     >
-      <div className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl font-play font-black ${
-        done ? "bg-emerald-400 text-white" : "bg-slate-100 text-slate-500"
-      }`}>
-        {done ? <Check className="h-5 w-5" /> : idx + 1}
+      <div className={`flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl text-slate-900 ${accent}`}>
+        <Icon className="h-7 w-7" strokeWidth={2.5} />
       </div>
       <div className="min-w-0 flex-1">
-        <div className={`font-play text-base font-bold ${done ? "line-through text-slate-500" : "text-slate-900"}`}>
-          {s.neighbor_name}
-        </div>
-        <div className="truncate text-xs text-slate-500">{s.address}</div>
-        {s.notes && <div className="mt-0.5 truncate text-xs italic text-slate-400">Note: {s.notes}</div>}
+        <div className="font-play text-lg font-bold text-slate-900">{title}</div>
+        <div className="mt-0.5 truncate text-xs text-slate-500">{subtitle}</div>
       </div>
-      <div className="flex flex-col items-end gap-2">
-        <div className="font-play text-sm font-bold text-slate-900">+${s.weekly_price.toFixed(2)}</div>
-        {!done && (
-          <Button
-            onClick={onComplete}
-            disabled={disabled}
-            size="sm"
-            className="h-9 rounded-full bg-sky-500 px-4 font-play text-xs font-bold text-white shadow-[0_3px_0_0_rgba(14,165,233,0.7)] hover:bg-sky-600 active:translate-y-0.5 active:shadow-[0_1px_0_0_rgba(14,165,233,0.7)]"
-            data-testid={`complete-${s.subscription_id}`}
-          >
-            {disabled ? "…" : "Done!"}
-          </Button>
-        )}
-      </div>
-    </div>
+      <div className="font-play text-xs font-bold text-slate-400">{cta}</div>
+    </button>
   );
 }
 

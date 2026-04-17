@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { http } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { Rocket } from "lucide-react";
+import { KidCapitalLogo } from "@/components/KidCapitalLogo";
 
 export default function KidLogin() {
   const [username, setUsername] = useState("");
@@ -39,10 +39,8 @@ export default function KidLogin() {
       <div className="blob right-[-120px] bottom-[10%] h-[320px] w-[320px] bg-yellow-300" />
       <div className="relative mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
         <div className="mb-6 flex flex-col items-center">
-          <div className="pop flex h-20 w-20 items-center justify-center rounded-3xl bg-slate-900 text-white shadow-[6px_6px_0_0_rgba(56,189,248,0.5)]">
-            <Rocket className="h-10 w-10" />
-          </div>
-          <h1 className="mt-6 font-play text-4xl font-black tracking-tight text-slate-900">Kid Log In</h1>
+          <KidCapitalLogo size={80} />
+          <h1 className="mt-4 font-play text-4xl font-black tracking-tight text-slate-900">Kid Log In</h1>
           <p className="mt-2 font-play text-sm text-slate-500">Time to run the route!</p>
         </div>
         <div className="kid-card p-8">

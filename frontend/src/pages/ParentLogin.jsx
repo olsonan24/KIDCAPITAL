@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { http } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { Zap } from "lucide-react";
+import { KidCapitalLogo } from "@/components/KidCapitalLogo";
 
 export default function ParentLogin() {
   const [email, setEmail] = useState("");
@@ -36,11 +36,8 @@ export default function ParentLogin() {
       <div className="blob left-[-120px] top-[-120px] h-[360px] w-[360px] bg-sky-300" />
       <div className="blob right-[-100px] bottom-[-100px] h-[340px] w-[340px] bg-yellow-300" />
       <div className="relative mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
-        <Link to="/" className="mb-8 inline-flex items-center gap-2" data-testid="brand-back">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
-            <Zap className="h-5 w-5" />
-          </div>
-          <span className="font-play text-2xl font-bold">KidCapital</span>
+        <Link to="/" className="mb-8 inline-block" data-testid="brand-back">
+          <KidCapitalLogo size={44} withWordmark />
         </Link>
         <Card className="rounded-2xl border-slate-100 shadow-xl">
           <CardContent className="p-8">

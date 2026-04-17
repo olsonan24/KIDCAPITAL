@@ -8,7 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { http } from "@/lib/api";
-import { Rocket, ArrowRight, ArrowLeft } from "lucide-react";
+import { ArrowRight, ArrowLeft } from "lucide-react";
+import { KidCapitalLogo } from "@/components/KidCapitalLogo";
 
 const SERVICE_TYPES = [
   "Trash Take-Out",
@@ -63,9 +64,7 @@ export default function BusinessSetup() {
     <div className="min-h-screen bg-slate-50">
       <div className="mx-auto max-w-2xl px-6 py-12">
         <div className="mb-8 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
-            <Rocket className="h-5 w-5" />
-          </div>
+          <KidCapitalLogo size={44} />
           <div>
             <div className="text-xs font-semibold uppercase tracking-widest text-slate-500">Step {step} of 3</div>
             <h1 className="font-play text-3xl font-black tracking-tight text-slate-900">Business setup</h1>

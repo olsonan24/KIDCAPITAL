@@ -1,0 +1,31 @@
+{
+  "short_name": "KidCapital",
+  "name": "KidCapital — Kid-Run Businesses",
+  "description": "Help your kid run a real, gamified business. Subscriptions, routes, and profit — all in one app.",
+  "icons": [
+    {
+      "src": "logo.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    },
+    {
+      "src": "logo192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/dashboard/kid",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#38BDF8",
+  "background_color": "#FFFFFF",
+  "categories": ["business", "education", "productivity"]
+}

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Sparkles, Trophy, Wallet, Users, CheckCircle2, Zap } from "lucide-react";
+import { ArrowRight, Sparkles, Trophy, Wallet, Users, CheckCircle2 } from "lucide-react";
+import { KidCapitalLogo } from "@/components/KidCapitalLogo";
 
 const HERO_IMG =
   "https://images.unsplash.com/photo-1765635648081-73f1e9e2189a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTF8MHwxfHNlYXJjaHwzfHxraWQlMjBzdXBlcmhlcm98ZW58MHx8fHwxNzc2NDUyNTE0fDA&ixlib=rb-4.1.0&q=85";
@@ -19,10 +20,7 @@ export default function Landing() {
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 md:px-12">
           <Link to="/" className="flex items-center gap-2" data-testid="brand-logo">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
-              <Zap className="h-5 w-5" />
-            </div>
-            <span className="font-play text-2xl font-bold tracking-tight">KidCapital</span>
+            <KidCapitalLogo size={40} withWordmark />
           </Link>
           <nav className="hidden items-center gap-8 md:flex">
             <a href="#how" className="text-sm font-medium text-slate-600 hover:text-slate-900">How it works</a>
@@ -245,12 +243,7 @@ export default function Landing() {
       {/* FOOTER */}
       <footer className="border-t border-slate-100 bg-white py-12">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 md:flex-row md:px-12">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
-              <Zap className="h-4 w-4" />
-            </div>
-            <span className="font-play text-lg font-bold">KidCapital</span>
-          </div>
+          <KidCapitalLogo size={32} withWordmark />
           <div className="text-xs text-slate-500">© {new Date().getFullYear()} KidCapital. Raising founders, one route at a time.</div>
         </div>
       </footer>

@@ -27,7 +27,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  Zap,
   LogOut,
   Plus,
   DollarSign,
@@ -38,6 +37,7 @@ import {
   MoreVertical,
   Copy,
 } from "lucide-react";
+import { KidCapitalLogo } from "@/components/KidCapitalLogo";
 
 export default function ParentDashboard() {
   const { user, logout } = useAuth();
@@ -111,9 +111,7 @@ export default function ParentDashboard() {
   if (!businesses.length) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-6">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900 text-white">
-          <Zap className="h-7 w-7" />
-        </div>
+        <KidCapitalLogo size={64} />
         <h1 className="mt-6 font-play text-3xl font-black">No business yet</h1>
         <p className="mt-2 max-w-md text-center text-slate-500">
           Let's launch your kid's first business. It takes about 60 seconds.
@@ -139,9 +137,7 @@ export default function ParentDashboard() {
       <header className="sticky top-0 z-40 border-b border-slate-100 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 md:px-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
-              <Zap className="h-5 w-5" />
-            </div>
+            <KidCapitalLogo size={36} />
             <div>
               <div className="font-play text-lg font-bold leading-none">KidCapital</div>
               <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">

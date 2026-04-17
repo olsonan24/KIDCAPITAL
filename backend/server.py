@@ -171,6 +171,24 @@ class CompleteStopRequest(BaseModel):
     subscription_id: str
 
 
+class CanvassLeadCreate(BaseModel):
+    neighbor_name: str
+    address: str
+    notes: Optional[str] = None
+    lat: Optional[float] = None
+    lng: Optional[float] = None
+
+
+class WorkStartRequest(BaseModel):
+    subscription_order: List[str] = Field(default_factory=list)  # ordered subscription_ids
+
+
+class WorkStopCompleteRequest(BaseModel):
+    subscription_id: str
+    lat: Optional[float] = None
+    lng: Optional[float] = None
+
+
 # -------- Auth dependency --------
 async def get_current_user(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
@@ -690,7 +708,223 @@ async def business_analytics(business_id: str, parent=Depends(require_role("pare
 
 @api_router.get("/")
 async def root():
-    return {"message": "KidCapital API", "version": "1.0"}
+    return {"message": "KidCapital API", "version": "1.1"}
+
+
+# -------- Canvass (kid door-to-door lead capture) --------
+@api_router.post("/canvass/lead")
+async def canvass_lead(body: CanvassLeadCreate, kid=Depends(require_role("kid"))):
+    biz = await db.businesses.find_one({"kid_id": kid["id"]}, {"_id": 0})
+    if not biz:
+        raise HTTPException(status_code=404, detail="No business assigned")
+    sub_id = str(uuid.uuid4())
+    sub = {
+        "id": sub_id,
+        "business_id": biz["id"],
+        "neighbor_name": body.neighbor_name,
+        "neighbor_email": f"lead-{sub_id[:8]}@kidcapital.local",
+        "address": body.address,
+        "notes": body.notes,
+        "weekly_price": float(biz["weekly_price"]),
+        "status": "active",
+        "source": "canvass",
+        "lat": body.lat,
+        "lng": body.lng,
+        "created_at": iso(now_utc()),
+    }
+    await db.subscriptions.insert_one(sub.copy())
+
+    # Add to today's route immediately if route exists
+    today_key = now_utc().strftime("%Y-%m-%d")
+    route = await db.routes.find_one({"business_id": biz["id"], "date": today_key}, {"_id": 0})
+    stop = {
+        "subscription_id": sub_id,
+        "neighbor_name": sub["neighbor_name"],
+        "address": sub["address"],
+        "notes": sub["notes"],
+        "weekly_price": sub["weekly_price"],
+        "lat": sub["lat"],
+        "lng": sub["lng"],
+        "completed": False,
+        "completed_at": None,
+    }
+    if route:
+        await db.routes.update_one(
+            {"id": route["id"]}, {"$push": {"stops": stop}}
+        )
+    else:
+        await db.routes.insert_one(
+            {
+                "id": str(uuid.uuid4()),
+                "business_id": biz["id"],
+                "date": today_key,
+                "stops": [stop],
+                "created_at": iso(now_utc()),
+            }
+        )
+    # Canvass badge
+    await _award_badge(kid["id"], "door_knocker", today_key)
+    return {"ok": True, "subscription_id": sub_id, "business_id": biz["id"]}
+
+
+# -------- Work Sessions --------
+@api_router.post("/work/start")
+async def work_start(body: WorkStartRequest, kid=Depends(require_role("kid"))):
+    biz = await db.businesses.find_one({"kid_id": kid["id"]}, {"_id": 0})
+    if not biz:
+        raise HTTPException(status_code=404, detail="No business")
+
+    # Close any already-active session
+    await db.work_sessions.update_many(
+        {"kid_id": kid["id"], "ended_at": None},
+        {"$set": {"ended_at": iso(now_utc()), "auto_closed": True}},
+    )
+
+    today_key = now_utc().strftime("%Y-%m-%d")
+    route = await _get_or_create_today_route(biz["id"])
+
+    # Apply optional ordering from frontend (optimized by Google Directions)
+    if body.subscription_order:
+        order = {sid: i for i, sid in enumerate(body.subscription_order)}
+        route["stops"].sort(key=lambda s: order.get(s["subscription_id"], 9999))
+        await db.routes.update_one({"id": route["id"]}, {"$set": {"stops": route["stops"]}})
+
+    session_id = str(uuid.uuid4())
+    session = {
+        "id": session_id,
+        "kid_id": kid["id"],
+        "business_id": biz["id"],
+        "route_id": route["id"],
+        "date": today_key,
+        "started_at": iso(now_utc()),
+        "ended_at": None,
+        "stops_log": [],  # {subscription_id, completed_at, lat, lng, seconds_since_start}
+    }
+    await db.work_sessions.insert_one(session.copy())
+    return {"session_id": session_id, "route": route, "started_at": session["started_at"]}
+
+
+@api_router.get("/work/active")
+async def work_active(kid=Depends(require_role("kid"))):
+    session = await db.work_sessions.find_one(
+        {"kid_id": kid["id"], "ended_at": None}, {"_id": 0}
+    )
+    if not session:
+        return {"active": False}
+    route = await db.routes.find_one({"id": session["route_id"]}, {"_id": 0})
+    return {"active": True, "session": session, "route": route}
+
+
+@api_router.post("/work/{session_id}/complete")
+async def work_complete_stop(
+    session_id: str, body: WorkStopCompleteRequest, kid=Depends(require_role("kid"))
+):
+    session = await db.work_sessions.find_one({"id": session_id, "kid_id": kid["id"]}, {"_id": 0})
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    if session.get("ended_at"):
+        raise HTTPException(status_code=400, detail="Session already ended")
+
+    # Mark stop complete in route
+    route = await db.routes.find_one({"id": session["route_id"]}, {"_id": 0})
+    if not route:
+        raise HTTPException(status_code=404, detail="Route not found")
+
+    updated = False
+    for s in route["stops"]:
+        if s["subscription_id"] == body.subscription_id and not s["completed"]:
+            s["completed"] = True
+            s["completed_at"] = iso(now_utc())
+            updated = True
+            break
+    if not updated:
+        raise HTTPException(status_code=400, detail="Stop not found or already completed")
+    await db.routes.update_one({"id": route["id"]}, {"$set": {"stops": route["stops"]}})
+
+    # Append to session log
+    started = datetime.fromisoformat(session["started_at"])
+    elapsed = (now_utc() - started).total_seconds()
+    log_entry = {
+        "subscription_id": body.subscription_id,
+        "completed_at": iso(now_utc()),
+        "lat": body.lat,
+        "lng": body.lng,
+        "seconds_since_start": round(elapsed, 1),
+    }
+    await db.work_sessions.update_one(
+        {"id": session_id}, {"$push": {"stops_log": log_entry}}
+    )
+
+    # Awards
+    today_key = route["date"]
+    awarded = []
+    completed_count = sum(1 for s in route["stops"] if s["completed"])
+    total_earned = sum(s["weekly_price"] for s in route["stops"] if s["completed"])
+    if completed_count == len(route["stops"]) and len(route["stops"]) > 0:
+        awarded += await _award_badge(kid["id"], "route_complete", today_key)
+    if completed_count >= 5:
+        awarded += await _award_badge(kid["id"], "five_star_hustler", today_key)
+    if total_earned >= 50:
+        awarded += await _award_badge(kid["id"], "fifty_dollar_day", today_key)
+    # Speed badge: stop completed in under 90 seconds from previous
+    log_after = await db.work_sessions.find_one({"id": session_id}, {"_id": 0})
+    logs = log_after["stops_log"]
+    if len(logs) >= 2:
+        delta = logs[-1]["seconds_since_start"] - logs[-2]["seconds_since_start"]
+        if delta <= 90:
+            awarded += await _award_badge(kid["id"], "speed_demon", today_key)
+    elif len(logs) == 1 and logs[0]["seconds_since_start"] <= 120:
+        awarded += await _award_badge(kid["id"], "quick_start", today_key)
+
+    return {
+        "ok": True,
+        "completed_count": completed_count,
+        "total_earned": round(total_earned, 2),
+        "new_badges": awarded,
+        "stops_log": logs,
+    }
+
+
+@api_router.post("/work/{session_id}/end")
+async def work_end(session_id: str, kid=Depends(require_role("kid"))):
+    session = await db.work_sessions.find_one({"id": session_id, "kid_id": kid["id"]}, {"_id": 0})
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    if session.get("ended_at"):
+        raise HTTPException(status_code=400, detail="Already ended")
+    ended_at = now_utc()
+    await db.work_sessions.update_one(
+        {"id": session_id}, {"$set": {"ended_at": iso(ended_at)}}
+    )
+
+    started = datetime.fromisoformat(session["started_at"])
+    total_seconds = (ended_at - started).total_seconds()
+
+    route = await db.routes.find_one({"id": session["route_id"]}, {"_id": 0})
+    stops = route["stops"] if route else []
+    completed = [s for s in stops if s["completed"]]
+    total_earned = sum(s["weekly_price"] for s in completed)
+    logs = session.get("stops_log", [])
+
+    # Compute per-stop durations
+    durations = []
+    prev_t = 0.0
+    for log in logs:
+        durations.append(log["seconds_since_start"] - prev_t)
+        prev_t = log["seconds_since_start"]
+    avg_stop = (sum(durations) / len(durations)) if durations else 0
+    hourly_rate = (total_earned / max(total_seconds, 1)) * 3600
+
+    return {
+        "session_id": session_id,
+        "duration_seconds": round(total_seconds, 1),
+        "completed_count": len(completed),
+        "total_count": len(stops),
+        "total_earned": round(total_earned, 2),
+        "avg_seconds_per_stop": round(avg_stop, 1),
+        "hourly_rate": round(hourly_rate, 2),
+        "stops_log": logs,
+    }
 
 
 # Mount
