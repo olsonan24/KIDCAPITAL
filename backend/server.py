@@ -124,6 +124,15 @@ class BusinessCreate(BaseModel):
     kid_name: str
     kid_username: str = Field(min_length=3)
     kid_pin: str = Field(min_length=4, max_length=6)
+    # New onboarding fields (all optional for backward compat)
+    kid_age_range: Optional[str] = None  # '4-7' or '8-15'
+    kid_gender: Optional[str] = None  # 'boy' | 'girl' | 'neutral'
+    idea_id: Optional[str] = None  # preset id
+    logo_base64: Optional[str] = None
+    llc_state: Optional[str] = None
+    earning_method: Optional[str] = None  # 'chores' | 'investors' | 'skip'
+    investor_target: Optional[float] = None
+    investors: Optional[List[Dict[str, Any]]] = None  # [{name, amount}]
 
 
 class BusinessPublic(BaseModel):
@@ -139,6 +148,15 @@ class BusinessPublic(BaseModel):
     kid_id: str
     kid_name: str
     created_at: str
+    kid_age_range: Optional[str] = None
+    kid_gender: Optional[str] = None
+    idea_id: Optional[str] = None
+    logo_base64: Optional[str] = None
+    llc_state: Optional[str] = None
+    earning_method: Optional[str] = None
+    investor_target: Optional[float] = None
+    investors: Optional[List[Dict[str, Any]]] = None
+    certificate_issued_at: Optional[str] = None
 
 
 class SubscriptionCreate(BaseModel):
@@ -293,7 +311,7 @@ async def create_business(body: BusinessCreate, parent=Depends(require_role("par
     if existing_kid:
         raise HTTPException(status_code=400, detail="Kid username already taken")
 
-    # Create kid user
+    # Create kid user with profile fields
     kid_id = str(uuid.uuid4())
     kid_doc = {
         "id": kid_id,
@@ -302,6 +320,8 @@ async def create_business(body: BusinessCreate, parent=Depends(require_role("par
         "username": username,
         "pin_hash": hash_secret(body.kid_pin),
         "parent_id": parent["id"],
+        "age_range": body.kid_age_range,
+        "gender": body.kid_gender,
         "created_at": iso(now_utc()),
     }
     await db.users.insert_one(kid_doc.copy())
@@ -318,6 +338,15 @@ async def create_business(body: BusinessCreate, parent=Depends(require_role("par
         "parent_id": parent["id"],
         "kid_id": kid_id,
         "kid_name": body.kid_name,
+        "kid_age_range": body.kid_age_range,
+        "kid_gender": body.kid_gender,
+        "idea_id": body.idea_id,
+        "logo_base64": body.logo_base64,
+        "llc_state": body.llc_state,
+        "earning_method": body.earning_method,
+        "investor_target": body.investor_target,
+        "investors": body.investors or [],
+        "certificate_issued_at": iso(now_utc()),
         "created_at": iso(now_utc()),
     }
     await db.businesses.insert_one(biz.copy())
@@ -708,7 +737,148 @@ async def business_analytics(business_id: str, parent=Depends(require_role("pare
 
 @api_router.get("/")
 async def root():
-    return {"message": "KidCapital API", "version": "1.1"}
+    return {"message": "KidCapital API", "version": "1.2"}
+
+
+# -------- Business ideas catalog (age + gender aware) --------
+BUSINESS_IDEAS = [
+    # Ages 4-7
+    {"id": "lemonade", "name": "Lemonade Stand", "service": "Lemonade Stand", "emoji": "🍋", "age": "4-7", "gender": "neutral", "price": 1.0, "summary": "Fresh squeezed lemonade for the block — a classic first biz."},
+    {"id": "cookies", "name": "Cookie Cart", "service": "Baked Goods", "emoji": "🍪", "age": "4-7", "gender": "neutral", "price": 2.0, "summary": "Homemade cookies, sold by the bag. Easy win."},
+    {"id": "slime", "name": "Slime Lab", "service": "Slime Sales", "emoji": "🧪", "age": "4-7", "gender": "neutral", "price": 3.0, "summary": "Colorful homemade slime — kids love buying, kids love making."},
+    {"id": "rocks", "name": "Painted Rocks", "service": "Art Sales", "emoji": "🎨", "age": "4-7", "gender": "neutral", "price": 2.0, "summary": "Painted pet-rocks and garden stones. Pure art + profit."},
+    {"id": "cards", "name": "Greeting Cards", "service": "Card Making", "emoji": "💌", "age": "4-7", "gender": "neutral", "price": 3.0, "summary": "Handmade cards for birthdays, holidays, and thank-yous."},
+    {"id": "flowers", "name": "Flower Bouquets", "service": "Flower Delivery", "emoji": "💐", "age": "4-7", "gender": "neutral", "price": 4.0, "summary": "Wild-picked or garden bouquets delivered door-to-door."},
+    {"id": "helper", "name": "Mini Helper", "service": "Helper Service", "emoji": "🧺", "age": "4-7", "gender": "neutral", "price": 3.0, "summary": "Tiny chores for neighbors — mailbox, newspaper, watering plants."},
+    {"id": "bookmarks", "name": "Bookmark Boutique", "service": "Bookmark Sales", "emoji": "📖", "age": "4-7", "gender": "neutral", "price": 1.5, "summary": "Hand-drawn bookmarks that readers can't resist."},
+
+    # Ages 8-15
+    {"id": "trash", "name": "Trash Ninjas", "service": "Trash Take-Out", "emoji": "♻️", "age": "8-15", "gender": "neutral", "price": 2.0, "summary": "Roll cans to the curb + back. The original $2k/mo side hustle."},
+    {"id": "lawn", "name": "Lawn Legends", "service": "Lawn Care", "emoji": "🌱", "age": "8-15", "gender": "neutral", "price": 12.0, "summary": "Mow, edge, blow. Mornings only, weekends busy."},
+    {"id": "dog", "name": "Dog Walkers Club", "service": "Dog Walking", "emoji": "🐕", "age": "8-15", "gender": "neutral", "price": 8.0, "summary": "Walk the block's dogs. Clients pay for peace-of-mind."},
+    {"id": "carwash", "name": "Car Wash Crew", "service": "Car Wash", "emoji": "🚗", "age": "8-15", "gender": "neutral", "price": 15.0, "summary": "Hose + sponge + a weekend = serious money."},
+    {"id": "snow", "name": "Snow Slayer", "service": "Snow Shoveling", "emoji": "❄️", "age": "8-15", "gender": "neutral", "price": 10.0, "summary": "Seasonal goldmine when the first flakes fly."},
+    {"id": "petsit", "name": "Pet Sitter HQ", "service": "Pet Sitting", "emoji": "🐾", "age": "8-15", "gender": "neutral", "price": 10.0, "summary": "Feed, walk, and love pets when families travel."},
+    {"id": "tutor", "name": "Homework Heroes", "service": "Tutoring", "emoji": "📚", "age": "8-15", "gender": "neutral", "price": 10.0, "summary": "Teach younger kids the stuff you've already mastered."},
+    {"id": "techhelp", "name": "Tech Whisperers", "service": "Tech Support", "emoji": "💻", "age": "8-15", "gender": "neutral", "price": 15.0, "summary": "Set up phones, TVs, and Wi-Fi for grandparents."},
+    {"id": "videos", "name": "Reel Makers", "service": "Social Media", "emoji": "📱", "age": "8-15", "gender": "neutral", "price": 20.0, "summary": "Edit reels + posts for local businesses. High-leverage."},
+    {"id": "bakery", "name": "Kid Bakery", "service": "Baked Goods", "emoji": "🧁", "age": "8-15", "gender": "neutral", "price": 5.0, "summary": "Weekly subscription muffins, cupcakes, or cookies."},
+    {"id": "jewelry", "name": "Handmade Jewelry", "service": "Jewelry Sales", "emoji": "💍", "age": "8-15", "gender": "girl", "price": 5.0, "summary": "Bracelets, earrings, clay charms. Etsy-lite, but local."},
+    {"id": "photo", "name": "Photo Studio", "service": "Photography", "emoji": "📸", "age": "8-15", "gender": "neutral", "price": 20.0, "summary": "Family photos, pet photos, back-to-school minis."},
+]
+
+
+@api_router.get("/ideas/business")
+async def business_ideas(age_range: Optional[str] = None, gender: Optional[str] = None):
+    items = BUSINESS_IDEAS
+    if age_range:
+        items = [i for i in items if i["age"] == age_range]
+    if gender and gender != "all":
+        items = [i for i in items if i["gender"] in (gender, "neutral")]
+    return {"ideas": items}
+
+
+# -------- AI helpers --------
+class NameGenRequest(BaseModel):
+    service_type: str
+    kid_name: Optional[str] = None
+    age_range: Optional[str] = None
+    gender: Optional[str] = None
+
+
+class NameGenResponse(BaseModel):
+    names: List[str]
+
+
+class LogoGenRequest(BaseModel):
+    business_name: str
+    service_type: str
+    vibe: Optional[str] = None
+
+
+class LogoGenResponse(BaseModel):
+    image_base64: str
+
+
+@api_router.post("/ai/names", response_model=NameGenResponse)
+async def generate_names(body: NameGenRequest, parent=Depends(require_role("parent"))):
+    try:
+        from emergentintegrations.llm.chat import LlmChat, UserMessage
+        llm_key = os.environ["EMERGENT_LLM_KEY"]
+        chat = LlmChat(
+            api_key=llm_key,
+            session_id=f"names-{uuid.uuid4().hex[:8]}",
+            system_message=(
+                "You are a naming expert for kid-run businesses on the KidCapital platform. "
+                "Generate catchy, fun, memorable names that a kid aged "
+                f"{body.age_range or '8-15'} would love and neighbors would trust. "
+                "Names should be short (1-3 words), NO generic words like 'Kids Biz', "
+                "playful, a bit punny, alliterative when possible. NO emojis in names."
+            ),
+        ).with_model("anthropic", "claude-sonnet-4-5-20250929")
+        prompt = (
+            f"Generate exactly 6 business name ideas for a {body.service_type} business "
+            f"{'run by ' + body.kid_name if body.kid_name else ''}. "
+            f"Return ONLY the names, one per line, no numbers, no extra commentary."
+        )
+        resp = await chat.send_message(UserMessage(text=prompt))
+        names = [n.strip(" -*•.0123456789") for n in resp.splitlines() if n.strip()]
+        names = [n for n in names if 2 <= len(n) <= 40][:6]
+        if not names:
+            names = [f"{body.service_type} Pros", f"Block {body.service_type}", f"Sunny {body.service_type}"]
+        return NameGenResponse(names=names)
+    except Exception as e:
+        logger.error(f"Name gen failed: {e}")
+        fallbacks = [
+            f"{body.service_type} Stars",
+            f"Block {body.service_type}",
+            f"Tiny {body.service_type} Co",
+            f"Sunny {body.service_type}",
+            f"{body.service_type} Squad",
+            f"Next-Door {body.service_type}",
+        ]
+        return NameGenResponse(names=fallbacks)
+
+
+@api_router.post("/ai/logo", response_model=LogoGenResponse)
+async def generate_logo(body: LogoGenRequest, parent=Depends(require_role("parent"))):
+    try:
+        from emergentintegrations.llm.chat import LlmChat, UserMessage
+        llm_key = os.environ["EMERGENT_LLM_KEY"]
+        chat = LlmChat(
+            api_key=llm_key,
+            session_id=f"logo-{uuid.uuid4().hex[:8]}",
+            system_message="You create adorable kid-business logos.",
+        ).with_model("gemini", "gemini-3.1-flash-image-preview").with_params(modalities=["image", "text"])
+        vibe = body.vibe or "cheerful, bright, cartoon, clean vector"
+        prompt = (
+            f"A cute, bold logo for a kid's business called '{body.business_name}' "
+            f"which offers {body.service_type}. Style: {vibe}. "
+            "Centered mascot or icon on a plain light background. Thick outlines, "
+            "rounded shapes, saturated bright colors (sky blue, sunny yellow, coral). "
+            "Include a small playful element referencing the service. "
+            "No text, no letters, no words — icon only. Square composition."
+        )
+        text, images = await chat.send_message_multimodal_response(UserMessage(text=prompt))
+        if not images:
+            raise RuntimeError("No image returned")
+        img = images[0]
+        return LogoGenResponse(image_base64=img["data"])
+    except Exception as e:
+        logger.error(f"Logo gen failed: {e}")
+        raise HTTPException(status_code=502, detail=f"Logo generation failed: {str(e)[:120]}")
+
+
+# -------- Kid profiles for parent switcher --------
+@api_router.get("/parent/profiles")
+async def parent_profiles(parent=Depends(require_role("parent"))):
+    """Returns list of {kid, business} pairs for the kid switcher."""
+    businesses = await db.businesses.find({"parent_id": parent["id"]}, {"_id": 0}).to_list(500)
+    out = []
+    for b in businesses:
+        kid = await db.users.find_one({"id": b["kid_id"]}, {"_id": 0, "pin_hash": 0}) or {}
+        out.append({"business": BusinessPublic(**b).model_dump(), "kid": kid})
+    return {"profiles": out}
 
 
 # -------- Canvass (kid door-to-door lead capture) --------

@@ -74,6 +74,16 @@ export default function NeighborSignup() {
           <KidCapitalLogo size={16} />
           Powered by KidCapital
         </div>
+        {biz.logo_base64 && (
+          <div className="mb-2">
+            <img
+              src={`data:image/png;base64,${biz.logo_base64}`}
+              alt={biz.name}
+              className="h-24 w-24 rounded-3xl border-4 border-white object-cover shadow-xl"
+              data-testid="neighbor-biz-logo"
+            />
+          </div>
+        )}
         <h1 className="font-play text-4xl font-black tracking-tight text-slate-900 md:text-5xl">{biz.name}</h1>
         <p className="mt-3 text-base leading-relaxed text-slate-600">{biz.description}</p>
         <div className="mt-6 rounded-2xl border-2 border-slate-900 bg-yellow-300 p-5 shadow-[4px_4px_0_0_rgba(15,23,42,1)]">

@@ -26,6 +26,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Certificate } from "@/pages/BusinessSetup";
 import {
   LogOut,
   Plus,
@@ -36,6 +37,7 @@ import {
   Link as LinkIcon,
   MoreVertical,
   Copy,
+  Award,
 } from "lucide-react";
 import { KidCapitalLogo } from "@/components/KidCapitalLogo";
 
@@ -48,6 +50,7 @@ export default function ParentDashboard() {
   const [subs, setSubs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [shareOpen, setShareOpen] = useState(false);
+  const [certOpen, setCertOpen] = useState(false);
 
   const loadBusinesses = async () => {
     const { data } = await http.get("/businesses/mine");
@@ -168,6 +171,15 @@ export default function ParentDashboard() {
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
+              onClick={() => setCertOpen(true)}
+              className="rounded-lg"
+              data-testid="view-cert-btn"
+            >
+              <Award className="mr-2 h-4 w-4" />
+              Certificate
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => setShareOpen(true)}
               className="rounded-lg"
               data-testid="share-signup-btn"
@@ -186,23 +198,50 @@ export default function ParentDashboard() {
           </div>
         </div>
 
-        {/* Business selector */}
-        {businesses.length > 1 && (
-          <div className="mb-6 flex gap-2 overflow-x-auto pb-2">
+        {/* Business selector — rich profile cards */}
+        {businesses.length > 0 && (
+          <div className="mb-6 flex gap-3 overflow-x-auto pb-2">
             {businesses.map((b) => (
               <button
                 key={b.id}
                 onClick={() => setSelected(b)}
-                className={`whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition ${
+                className={`flex flex-shrink-0 items-center gap-3 whitespace-nowrap rounded-2xl border-2 p-3 text-left transition ${
                   b.id === selected?.id
                     ? "border-slate-900 bg-slate-900 text-white"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                    : "border-slate-100 bg-white text-slate-700 hover:border-slate-300"
                 }`}
                 data-testid={`select-business-${b.slug}`}
               >
-                {b.name}
+                {b.logo_base64 ? (
+                  <img
+                    src={`data:image/png;base64,${b.logo_base64}`}
+                    alt={b.name}
+                    className="h-12 w-12 rounded-xl object-cover"
+                  />
+                ) : (
+                  <div
+                    className={`flex h-12 w-12 items-center justify-center rounded-xl ${
+                      b.id === selected?.id ? "bg-white/20" : "bg-slate-100"
+                    }`}
+                  >
+                    <span className="font-play text-lg font-black">{b.kid_name?.[0] || "?"}</span>
+                  </div>
+                )}
+                <div>
+                  <div className="font-play text-xs font-bold uppercase tracking-widest opacity-70">
+                    {b.kid_name}
+                  </div>
+                  <div className="font-play text-base font-bold">{b.name}</div>
+                </div>
               </button>
             ))}
+            <button
+              onClick={() => nav("/dashboard/parent/setup")}
+              className="flex flex-shrink-0 items-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-500 transition hover:border-slate-400 hover:text-slate-700"
+              data-testid="add-kid-btn"
+            >
+              <Plus className="h-4 w-4" /> Add kid
+            </button>
           </div>
         )}
 
@@ -333,6 +372,32 @@ export default function ParentDashboard() {
           </CardContent>
         </Card>
       </main>
+
+      <Dialog open={certOpen} onOpenChange={setCertOpen}>
+        <DialogContent className="sm:max-w-3xl">
+          <DialogHeader>
+            <DialogTitle className="font-play">Founder's Certificate</DialogTitle>
+          </DialogHeader>
+          {selected && (
+            <>
+              <div id="print-cert-area">
+                <Certificate
+                  biz={selected}
+                  pretty={new Date(selected.certificate_issued_at || selected.created_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+                />
+              </div>
+              <Button
+                onClick={() => window.print()}
+                className="rounded-lg bg-slate-900 text-white hover:bg-slate-800"
+                data-testid="cert-dialog-print"
+              >
+                Print / Save as PDF
+              </Button>
+              <style>{`@media print { body { background:white; } [role="dialog"] { position: static !important; } .no-print, header, nav, footer, [data-testid="share-signup-btn"] { display:none !important; } }`}</style>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={shareOpen} onOpenChange={setShareOpen}>
         <DialogContent className="sm:max-w-md">
