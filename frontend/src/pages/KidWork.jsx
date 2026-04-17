@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { toPng } from "html-to-image";
 import { Map, AdvancedMarker, useMap, useMapsLibrary } from "@vis.gl/react-google-maps";
 import { http } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { KidCapitalLogo } from "@/components/KidCapitalLogo";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { Check, Play, Flag, ArrowLeft, Loader2, Trophy, Coins, Clock, TrendingUp, AlertTriangle } from "lucide-react";
+import { ShiftCard } from "@/components/ShiftCard";
+import { Check, Play, Flag, ArrowLeft, Loader2, Trophy, Coins, Clock, TrendingUp, AlertTriangle, Download, Share2 } from "lucide-react";
 
 const MAP_ID = "kidcapital_work_map";
 const FALLBACK_CENTER = { lat: 40.7128, lng: -74.006 };
@@ -150,6 +152,11 @@ export default function KidWork() {
   const endSession = async () => {
     try {
       const { data } = await http.post(`/work/${session.id}/end`);
+      // Also get gamification badges for the card
+      try {
+        const g = await http.get("/gamification/kid");
+        data._badges = g.data?.badges || [];
+      } catch {}
       setRecap(data);
       if (watchId.current != null) navigator.geolocation.clearWatch(watchId.current);
     } catch (e) {
@@ -165,7 +172,7 @@ export default function KidWork() {
     );
   }
 
-  if (recap) return <Recap recap={recap} stops={stops} />;
+  if (recap) return <Recap recap={recap} stops={stops} business={route?.business} />;
   if (!session || !route) {
     return (
       <div className="flex min-h-screen items-center justify-center text-slate-500">Loading session…</div>
@@ -384,8 +391,54 @@ function MapFallback() {
   );
 }
 
-function Recap({ recap, stops }) {
+function Recap({ recap, stops, business }) {
   const nav = useNavigate();
+  const cardRef = useRef(null);
+  const [downloading, setDownloading] = useState(false);
+
+  const download = async () => {
+    if (!cardRef.current) return;
+    setDownloading(true);
+    try {
+      const dataUrl = await toPng(cardRef.current, {
+        pixelRatio: 2,
+        backgroundColor: "transparent",
+        cacheBust: true,
+      });
+      const link = document.createElement("a");
+      link.download = `kidcapital-shift-${new Date().toISOString().slice(0, 10)}.png`;
+      link.href = dataUrl;
+      link.click();
+      toast.success("Saved! Share it on socials 📲");
+    } catch (e) {
+      toast.error("Couldn't export card");
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const nativeShare = async () => {
+    if (!cardRef.current) return;
+    try {
+      const dataUrl = await toPng(cardRef.current, { pixelRatio: 2, cacheBust: true });
+      const blob = await (await fetch(dataUrl)).blob();
+      const file = new File([blob], "kidcapital-shift.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: `${business?.kid_name || "Kid"}'s shift`,
+          text: `Just crushed a shift with ${business?.name || "my business"}!`,
+        });
+      } else {
+        await download();
+      }
+    } catch (e) {
+      if (e?.name !== "AbortError") await download();
+    }
+  };
+
+  const badges = recap?._badges || [];
+
   return (
     <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-yellow-50 via-white to-emerald-50">
       <div className="blob left-[-60px] top-[100px] h-[260px] w-[260px] bg-yellow-300" />
@@ -413,6 +466,49 @@ function Recap({ recap, stops }) {
           <RecapStat icon={Check} label="Stops" value={`${recap.completed_count} / ${recap.total_count}`} />
           <RecapStat icon={Coins} label="Per stop" value={`~${Math.round(recap.avg_seconds_per_stop)}s`} />
           <RecapStat icon={TrendingUp} label="Hourly" value={`$${recap.hourly_rate.toFixed(2)}/hr`} />
+        </div>
+
+        {/* Shareable card (hidden off-screen, captured via ref) */}
+        <div className="mt-8">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="font-play text-sm font-bold uppercase tracking-widest text-slate-600">
+              📣 Share your brag
+            </div>
+          </div>
+          <div className="overflow-hidden rounded-3xl bg-white p-4 shadow-sm">
+            <div className="mx-auto" style={{ maxWidth: 540 }}>
+              <div className="origin-top-left scale-[0.65] sm:scale-[0.8]" style={{ transformOrigin: "top left" }}>
+                <ShiftCard
+                  ref={cardRef}
+                  kidName={business?.kid_name || "Founder"}
+                  businessName={business?.name || "My Business"}
+                  recap={recap}
+                  badges={badges}
+                />
+              </div>
+              <div className="h-[220px] sm:h-0" />
+            </div>
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Button
+              onClick={nativeShare}
+              className="h-12 rounded-full bg-sky-500 font-play text-sm font-bold text-white shadow-[0_4px_0_0_rgba(14,165,233,0.7)] hover:bg-sky-600"
+              data-testid="recap-share"
+            >
+              <Share2 className="mr-2 h-4 w-4" />
+              Share
+            </Button>
+            <Button
+              onClick={download}
+              disabled={downloading}
+              variant="outline"
+              className="h-12 rounded-full font-play text-sm font-bold"
+              data-testid="recap-download"
+            >
+              <Download className="mr-2 h-4 w-4" />
+              {downloading ? "…" : "Download PNG"}
+            </Button>
+          </div>
         </div>
 
         <Button

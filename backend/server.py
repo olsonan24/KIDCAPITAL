@@ -881,6 +881,88 @@ async def parent_profiles(parent=Depends(require_role("parent"))):
     return {"profiles": out}
 
 
+# -------- Investor ledger --------
+class InvestorContribution(BaseModel):
+    name: str
+    amount: float
+    relationship: Optional[str] = None  # 'grandma', 'parent', 'sibling', 'friend', 'other'
+    note: Optional[str] = None
+
+
+@api_router.get("/businesses/{business_id}/investors")
+async def list_investors(business_id: str, parent=Depends(require_role("parent"))):
+    biz = await db.businesses.find_one(
+        {"id": business_id, "parent_id": parent["id"]}, {"_id": 0}
+    )
+    if not biz:
+        raise HTTPException(status_code=404, detail="Business not found")
+    investors = biz.get("investors") or []
+    target = biz.get("investor_target") or 0.0
+    total_raised = sum((i.get("amount") or 0) for i in investors)
+    return {
+        "investors": investors,
+        "target": target,
+        "total_raised": round(total_raised, 2),
+        "progress_pct": round((total_raised / target * 100) if target else 0, 1),
+    }
+
+
+@api_router.post("/businesses/{business_id}/investors")
+async def add_investor(
+    business_id: str,
+    body: InvestorContribution,
+    parent=Depends(require_role("parent")),
+):
+    biz = await db.businesses.find_one(
+        {"id": business_id, "parent_id": parent["id"]}, {"_id": 0}
+    )
+    if not biz:
+        raise HTTPException(status_code=404, detail="Business not found")
+    inv_id = str(uuid.uuid4())
+    investor = {
+        "id": inv_id,
+        "name": body.name,
+        "amount": float(body.amount),
+        "relationship": body.relationship,
+        "note": body.note,
+        "contributed_at": iso(now_utc()),
+    }
+    await db.businesses.update_one(
+        {"id": business_id}, {"$push": {"investors": investor}}
+    )
+    return {"ok": True, "investor": investor}
+
+
+@api_router.delete("/businesses/{business_id}/investors/{investor_id}")
+async def remove_investor(
+    business_id: str, investor_id: str, parent=Depends(require_role("parent"))
+):
+    biz = await db.businesses.find_one(
+        {"id": business_id, "parent_id": parent["id"]}, {"_id": 0}
+    )
+    if not biz:
+        raise HTTPException(status_code=404, detail="Business not found")
+    await db.businesses.update_one(
+        {"id": business_id}, {"$pull": {"investors": {"id": investor_id}}}
+    )
+    return {"ok": True}
+
+
+@api_router.put("/businesses/{business_id}/investor-target")
+async def update_investor_target(
+    business_id: str, target: float, parent=Depends(require_role("parent"))
+):
+    biz = await db.businesses.find_one(
+        {"id": business_id, "parent_id": parent["id"]}, {"_id": 0}
+    )
+    if not biz:
+        raise HTTPException(status_code=404, detail="Business not found")
+    await db.businesses.update_one(
+        {"id": business_id}, {"$set": {"investor_target": float(target)}}
+    )
+    return {"ok": True, "target": float(target)}
+
+
 # -------- Canvass (kid door-to-door lead capture) --------
 @api_router.post("/canvass/lead")
 async def canvass_lead(body: CanvassLeadCreate, kid=Depends(require_role("kid"))):

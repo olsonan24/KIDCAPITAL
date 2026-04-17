@@ -27,6 +27,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Certificate } from "@/pages/BusinessSetup";
+import InvestorLedger from "@/components/InvestorLedger";
 import {
   LogOut,
   Plus,
@@ -371,6 +372,9 @@ export default function ParentDashboard() {
             )}
           </CardContent>
         </Card>
+
+        {/* Investor ledger */}
+        {selected && <InvestorLedger business={selected} />}
       </main>
 
       <Dialog open={certOpen} onOpenChange={setCertOpen}>
