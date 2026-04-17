@@ -1,63 +1,59 @@
 # KidCapital — Product Requirements Document
 
 ## Original Problem Statement
-KidCapital: Youth Entrepreneurship SaaS Platform. Mobile-first web app that empowers parents to spin up gamified, real-world service businesses (like "TrashNinjas") for their kids. Handles neighbor subscriptions via Stripe, operational route tracking, gamification, and business education.
+KidCapital: Youth Entrepreneurship SaaS Platform. Mobile-first web app empowering parents to spin up gamified real-world service businesses for their kids.
 
 ## User Personas
-- **Parent/Admin:** email+password auth, creates businesses, manages kid accounts, tracks P&L, pauses/cancels subscriptions.
-- **Kid (8–14):** username + 4-digit PIN login, does door-to-door canvassing, plans routes on map, runs timed work sessions with live GPS, earns badges.
-- **Neighbor:** unauthenticated visitor to `/signup/{slug}`, subscribes via Stripe checkout.
+- **Parent/Admin:** email+password auth, full onboarding wizard, multi-kid support, dashboards, certificates.
+- **Kid (4–15):** username + PIN, age-adapted UI (future), canvass, map route, timed work sessions.
+- **Neighbor:** `/signup/{slug}`, sees business logo (if AI-generated), subscribes via Stripe.
 
 ## Core Requirements (static)
-- JWT-based custom auth.
-- Centralized Stripe model (platform-owned account).
-- Fixed KidCapital branding — no per-business logo uploads.
-- Kid login = username + PIN.
-- Mobile-responsive web. PWA manifest included.
+- JWT auth; centralized Stripe; fixed KidCapital branding.
+- PWA-ready (manifest, logo.svg, standalone display).
+- AI name + logo generation via Emergent Universal LLM key.
 
 ## Architecture
-- **Backend:** FastAPI + Motor (MongoDB), bcrypt, PyJWT, `emergentintegrations` Stripe Checkout (one-time; recurring pending user's own key).
-- **Frontend:** React 19 + React Router v7 + Tailwind + shadcn/ui + `@vis.gl/react-google-maps`. Fonts: Fredoka (play) + Outfit (pro).
+- **Backend:** FastAPI + Motor (MongoDB); bcrypt; PyJWT; `emergentintegrations` (Stripe + LlmChat + Gemini image gen).
+- **Frontend:** React 19 + React Router v7 + Tailwind + shadcn/ui + `@vis.gl/react-google-maps`.
+- **LLMs:** Claude Sonnet 4.5 for names; Gemini Nano Banana (`gemini-3.1-flash-image-preview`) for logos.
 - **Collections:** `users`, `businesses`, `subscriptions`, `routes`, `badges`, `payment_transactions`, `work_sessions`.
-- **Env:** `STRIPE_API_KEY` (backend), `REACT_APP_GOOGLE_MAPS_API_KEY` (frontend).
 
 ## Implemented
-### Iteration 1 (2026-02-17)
-- Parent register/login, kid PIN login, `/api/auth/me`.
-- Business creation wizard (3 steps).
-- Stripe Checkout one-time flow with polling + webhook + payment_transactions.
-- Subscription pause/cancel/reactivate.
-- Daily auto-route, per-stop completion, gamification (badges, streaks).
-- Parent analytics (gross, fees, equipment, net, efficiency, MRR).
-- Marketing landing, parent dashboard, initial kid dashboard, neighbor signup, payment success.
+### Iter 1 (2026-02-17)
+Auth, business creation, Stripe checkout, routes/badges, analytics.
 
-### Iteration 2 (2026-02-17)
-- **KidCapital SVG logo** (reusable component); removed all Zap-icon placeholders.
-- **Canvass mode** (`POST /api/canvass/lead`): kid adds neighbors door-to-door → instantly active subs → "door_knocker" badge.
-- **Work session engine**: `/api/work/start`, `/api/work/active`, `/api/work/{id}/complete`, `/api/work/{id}/end` — with GPS logging, speed/quick_start badges, hourly-rate recap.
-- **Google Maps integration** (`@vis.gl/react-google-maps`):
-  - Places Autocomplete on canvass address.
-  - Geocoding for stops that lack coords.
-  - Directions API waypoint-optimization on the Route page.
-  - Numbered AdvancedMarkers + green checks for completed stops + pulsing user pin.
-  - ErrorBoundary + fallback if billing not enabled.
-- **Live GPS work mode**: `watchPosition`, live timer, next-stop highlight, animated earnings, per-stop durations, recap with avg-sec-per-stop and $/hr.
-- **PWA**: `manifest.json`, `logo.svg`, apple-touch meta, `start_url=/dashboard/kid`, `display=standalone`.
+### Iter 2 (2026-02-17)
+KidCapital SVG logo, canvass mode, Google Maps route optimizer, live GPS work sessions with recap, PWA manifest.
+
+### Iter 3 (2026-02-17)
+- **Full onboarding wizard** (9 steps): welcome → kid profile (name/age/gender) → business choice (list/custom/help) → idea picker with age+gender-filtered presets (20 curated ideas across ages 4-7 and 8-15) → AI name suggestions (Claude Sonnet 4.5) + AI logo generator (Gemini Nano Banana) → pricing + LLC state help (external link to howtostartanllc.com) → funding (chores/investors/skip with investor editor + target) → kid username/PIN → **Founder's Certificate reveal**.
+- **Printable certificate** with gold border, KidCapital Academy seal, kid's name in 5xl font, business name in italic sky blue, date, print CSS.
+- **Multi-kid support**: rich profile cards at top of parent dashboard with logo thumbnails; "Add kid" button returns to wizard.
+- **`GET /api/parent/profiles`** endpoint returns `[{kid, business}]` pairs (pin_hash excluded).
+- **Business model** expanded: `kid_age_range`, `kid_gender`, `idea_id`, `logo_base64`, `llc_state`, `earning_method`, `investor_target`, `investors[]`, `certificate_issued_at`.
+- **Certificate button** on parent dashboard opens re-printable dialog.
+- **Business logo displayed** on neighbor signup page when present.
 
 ## Testing Status
-- Iter 1: 24/25 backend, 100% frontend.
-- Iter 2: **27/27 backend, 100% frontend.**
-- Blocker (external): Google Maps billing must be enabled on user's Cloud project for the "development purposes only" watermark to disappear — app functions without it.
+- Iter 1: 24/25 backend, 100% frontend
+- Iter 2: **27/27** backend, **100%** frontend
+- Iter 3: **25/25** backend, **100%** frontend
+
+## External Unblocks
+1. **Stripe recurring subs (P0)** — needs user's own `sk_test_...` key to replace `sk_test_emergent` proxy.
+2. **Google Maps billing** — needs enablement on user's GCP project to remove dev watermark.
 
 ## Backlog
-- **P0 blocked (needs user's own Stripe key):** Upgrade to true recurring subscriptions (`mode=subscription`, Price with weekly interval) using raw `stripe` SDK; cancel via `stripe.Subscription.delete`.
-- **P1:** Email notifications (Resend) — weekly CEO report to parent, signup confirmation to neighbor.
-- **P1:** SMS the Stripe link directly from canvass mode after kid adds a lead (Twilio).
-- **P2:** Drag-to-reorder stops on Route page as manual override.
-- **P2:** Shareable "end-of-shift" card (image) for parents to post on social.
+- **P0 blocked:** True weekly recurring subscriptions with `stripe.Subscription` + cancel flow.
+- **P1:** Age-adaptive kid UI — simpler, bigger, emoji-heavy view for 4-7 age range.
+- **P1:** Shareable "end-of-shift" image card for social posting.
+- **P1:** Email/SMS follow-up so canvass leads auto-receive Stripe payment link.
+- **P2:** Drag-to-reorder stops on Route page.
+- **P2:** Investor ledger with "contribution received" tracking + thank-you certificates.
 - **P3:** Stripe Connect for multi-tenant payouts.
 
 ## Next Tasks
-1. User provides personal Stripe test key → flip payment flow to subscriptions.
-2. User enables billing on Google Cloud project → maps render production-clean.
-3. Decide: Email (Resend) vs SMS (Twilio) for the follow-up automation.
+1. User provides personal Stripe test key → flip to true recurring subscriptions.
+2. User enables Google Cloud billing → maps render production-clean.
+3. Build age-adaptive kid dashboard conditional on `kid_age_range`.
