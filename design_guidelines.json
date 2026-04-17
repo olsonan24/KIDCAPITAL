@@ -1,0 +1,114 @@
+{
+  "theme": "light",
+  "archetype": "6 (Vibrant Play) combined with 2 (Performance Pro) for metrics",
+  "design_philosophy": "Dual-experience SaaS. The Kid's Dashboard is mobile-first, highly gamified, using soft UI, large tap targets, and vibrant rewarding feedback. The Parent Dashboard is a clean, data-dense, professional analytics tool with 'Hormozi-style' high-contrast metric cards. The Marketing page bridges both with bold typography and playful storytelling.",
+  "colors": {
+    "primary": "#38BDF8",
+    "primary_hover": "#0EA5E9",
+    "secondary": "#FACC15",
+    "secondary_hover": "#EAB308",
+    "accent": "#FB7185",
+    "accent_hover": "#E11D48",
+    "background_app": "#F8FAFC",
+    "background_marketing": "#FFFFFF",
+    "surface": "#FFFFFF",
+    "surface_glass": "rgba(255, 255, 255, 0.7)",
+    "text_primary": "#0F172A",
+    "text_secondary": "#64748B",
+    "text_inverse": "#FFFFFF",
+    "success": "#4ADE80",
+    "warning": "#FBBF24",
+    "error": "#EF4444",
+    "border_subtle": "rgba(15, 23, 42, 0.05)",
+    "border_strong": "rgba(15, 23, 42, 0.15)"
+  },
+  "typography": {
+    "primary_font": "Fredoka, sans-serif",
+    "secondary_font": "Outfit, sans-serif",
+    "scales": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tighter font-black",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl tracking-tight font-bold",
+      "h3": "text-xl sm:text-2xl font-bold",
+      "h4": "text-lg sm:text-xl font-semibold",
+      "body_large": "text-lg leading-relaxed",
+      "body_base": "text-base leading-relaxed",
+      "label_small": "text-sm uppercase tracking-[0.2em] font-bold"
+    },
+    "application_rules": {
+      "marketing": "Use Fredoka for all headings. Outfit for body text.",
+      "kid_dashboard": "Use Fredoka exclusively for a bouncy, playful feel. Big, bold, rounded text.",
+      "parent_dashboard": "Use Outfit exclusively. Hormozi-style metric numbers should be font-black (Weight 900) and tracking-tighter."
+    }
+  },
+  "spacing_and_layout": {
+    "marketing": {
+      "container_padding": "px-6 md:px-12 lg:px-24",
+      "section_spacing": "py-24 md:py-32",
+      "grid_system": "Bento Grid Mode A ('Tetris' Grid). Asymmetric, gap-8 to gap-12."
+    },
+    "parent_dashboard": {
+      "container_padding": "p-6 md:p-8",
+      "grid_system": "Control Room Grid Mode B. Dense, gap-6. Use grid-cols-1 md:grid-cols-3 lg:grid-cols-4."
+    },
+    "kid_dashboard": {
+      "container_padding": "p-4",
+      "layout": "Strictly Mobile-First. Max width constraints (max-w-md mx-auto) for desktop viewing. Vertical stack layout."
+    }
+  },
+  "surfaces": {
+    "marketing_cards": "Glassmorphism: bg-white/70 backdrop-blur-xl border border-white/40 shadow-xl",
+    "parent_cards": "Flat solid background: bg-white rounded-xl border border-border_subtle shadow-sm hover:shadow-md transition-shadow",
+    "kid_cards": "Neumorphism/Tactile: Soft rounded-3xl, bg-white, bold 2px solid border (border-slate-100) and bright colored drop shadows (e.g., shadow-[0_8px_0_0_rgba(56,189,248,0.2)])",
+    "buttons": "Fully rounded (rounded-full) for Kid/Marketing. Slightly rounded (rounded-lg) for Parent dashboard."
+  },
+  "components": {
+    "navigation": "Sticky glassmorphism header (z-50) for marketing. Sidebar for Parent Dashboard. Bottom tab bar for Kid Dashboard.",
+    "shadcn_overrides": {
+      "radius": "0.75rem",
+      "primary": "200 98% 39%", 
+      "ring": "200 98% 39%"
+    },
+    "testing": "All interactive elements MUST have role-based data-testid attributes (e.g., data-testid='login-submit-button', data-testid='route-check-button')."
+  },
+  "media": {
+    "images": [
+      {
+        "url": "https://images.unsplash.com/photo-1765635648081-73f1e9e2189a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTF8MHwxfHNlYXJjaHwzfHxraWQlMjBzdXBlcmhlcm98ZW58MHx8fHwxNzc2NDUyNTE0fDA&ixlib=rb-4.1.0&q=85",
+        "category": "hero",
+        "description": "Young boy in superhero costume. Use for marketing hero section."
+      },
+      {
+        "url": "https://images.pexels.com/photos/36336444/pexels-photo-36336444.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "category": "background",
+        "description": "Abstract colorful shapes. Use as low-opacity background texture for marketing or kid dashboard."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1756982784534-ff7ba8b6daab?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHwzfHxwYXJlbnQlMjBhbmQlMjBraWQlMjBoaWdoJTIwZml2ZXxlbnwwfHx8fDE3NzY0NTI1MDd8MA&ixlib=rb-4.1.0&q=85",
+        "category": "onboarding",
+        "description": "Parent and kid giving a high five. Use for business setup wizard or about section."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1691404819847-dab7d769aca7?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzd8MHwxfHNlYXJjaHwyfHxnb2xkJTIwY29pbiUyMDNkfGVufDB8fHx8MTc3NjQ1MjUxNHww&ixlib=rb-4.1.0&q=85",
+        "category": "gamification",
+        "description": "Gold coins. Use as a visual element in the Kid's earning section."
+      }
+    ]
+  },
+  "icons": "lucide-react",
+  "motion_and_interactions": {
+    "marketing": "Smooth scroll (Lenis), fade-up on scroll (Framer Motion).",
+    "kid_dashboard": "Bouncy animations (spring physics in Framer Motion) on button clicks and task completion. Staggered list reveals for routes.",
+    "parent_dashboard": "Minimal. Subtle hover states (-translate-y-1) and quick transitions (opacity 0.2s ease).",
+    "accessibility": "Respect prefers-reduced-motion."
+  },
+  "instructions_to_main_agent": [
+    "Ensure both Fredoka and Outfit fonts are loaded via Google Fonts in index.html or standard imports.",
+    "For the Parent Dashboard, build dense data views utilizing Shadcn tables and metric cards with 'Outfit' font, highlighting gross revenue and net profit clearly.",
+    "For the Kid Dashboard, design a strict mobile-first UI (max-w-md if on desktop). Discard typical dashboard layouts; use large, tappable checklist cards and bold progress bars.",
+    "Use Framer Motion to create 'Hormozi-style' counters (number incrementing effects) for real-time earnings on the Kid Dashboard.",
+    "Implement distinct login routes and visual experiences for Parent vs Kid, while keeping the overall palette consistent.",
+    "Neighbor signup portal should be minimal, high conversion, displaying business info and a clear Stripe checkout CTA.",
+    "CRITICAL: Add data-testid to every button, link, and major interactive component.",
+    "Do NOT use placeholder images. Rely solely on the provided URLs in the media section."
+  ]
+}
