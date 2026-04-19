@@ -1180,6 +1180,11 @@ async def work_end(session_id: str, kid=Depends(require_role("kid"))):
 
 
 # Mount
+@api_router.get("/health")
+async def health_check():
+    return {"status": "ok"}
+
+
 app.include_router(api_router)
 app.add_middleware(
     CORSMiddleware,
