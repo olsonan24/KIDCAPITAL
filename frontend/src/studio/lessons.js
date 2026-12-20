@@ -13,7 +13,7 @@ export const cases = [
       a - b,
       `$${a} − $${b} = $${a - b}.`,
     ],
-    "Take away every cost.",
+    "Check your subtraction: money in minus money spent.",
     "Check your receipt with a grown-up.",
   ],
   [
