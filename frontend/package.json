@@ -2,6 +2,7 @@
   "name": "frontend",
   "version": "0.1.0",
   "private": true,
+  "engines": { "node": "24.x" },
   "dependencies": {
     "@fontsource-variable/fredoka": "^5.3.1",
     "@fontsource-variable/outfit": "^5.3.1",
