@@ -61,8 +61,8 @@ export function Game({ days = example, exit }) {
             ? votes.length
               ? "Grown-up’s turn"
               : "Your turn"
-            : "Lemonade stand"}{" "}
-        {!custom && `· ${phase} of 3`}
+            : step === "transfer" ? "Bin jobs" : "Lemonade stand"}{" "}
+        {!custom && (step === "transfer" ? " · bonus" : ` · ${phase} of 3`)}
       </div>
       {step === "pass" && (
         <>
