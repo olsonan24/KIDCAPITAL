@@ -26,7 +26,7 @@ class TestHealthAndRoot:
         assert response.status_code == 200
         data = response.json()
         assert data["message"] == "KidCapital API"
-        assert data["version"] == "1.0"
+        assert data["version"] == "1.2"
         print("SUCCESS: API root endpoint working")
 
 
@@ -189,7 +189,7 @@ class TestBusinesses:
                 "weekly_price": 3.50,
                 "equipment_cost_weekly": 0.50,
                 "kid_name": f"TestKid{unique_suffix}",
-                "kid_username": f"testkid{unique_suffix}",
+                "consent": True, "kid_username": f"testkid{unique_suffix}",
                 "kid_pin": "5678"
             }
         )
@@ -217,7 +217,7 @@ class TestBusinesses:
         response = requests.get(f"{BASE_URL}/api/businesses/public/{BUSINESS_SLUG}")
         assert response.status_code == 200
         data = response.json()
-        assert data["slug"] == BUSINESS_SLUG
+        assert set(data) == {"name","description","service_type","weekly_price","logo_base64"}
         assert "weekly_price" in data
         print(f"SUCCESS: Public business info retrieved for {BUSINESS_SLUG}")
     
@@ -246,7 +246,7 @@ class TestBusinesses:
                 "weekly_price": 2.00,
                 "equipment_cost_weekly": 0,
                 "kid_name": "Kid",
-                "kid_username": "kiduser",
+                "consent": True, "kid_username": "kiduser",
                 "kid_pin": "1234"
             }
         )
@@ -257,6 +257,7 @@ class TestBusinesses:
 class TestSubscriptionsAndCheckout:
     """Subscription and Stripe checkout tests"""
     
+    @pytest.mark.skipif(os.getenv("KC_STRIPE_INTEGRATION") != "1", reason="Requires configured Stripe test account")
     def test_create_checkout_session(self):
         """POST /api/subscriptions/checkout creates Stripe checkout session"""
         response = requests.post(
@@ -278,6 +279,7 @@ class TestSubscriptionsAndCheckout:
         print(f"SUCCESS: Stripe checkout session created - session_id: {data['session_id'][:20]}...")
         return data["session_id"]
     
+    @pytest.mark.skipif(os.getenv("KC_STRIPE_INTEGRATION") != "1", reason="Requires configured Stripe test account")
     def test_payment_status_pending(self):
         """GET /api/payments/status/{session_id} returns status (pending is acceptable)"""
         # First create a checkout session
@@ -365,12 +367,12 @@ class TestRoutesAndGamification:
         )
         assert response.status_code == 200
         data = response.json()
-        assert "total_earned" in data
+        assert "work_value" in data
         assert "total_stops_done" in data
         assert "days_active" in data
         assert "badges" in data
-        assert "streak_days" in data
-        print(f"SUCCESS: Gamification data - earned: ${data['total_earned']}, badges: {data['badges']}")
+        assert "streak_days" not in data
+        print(f"SUCCESS: Gamification data - work value: ${data['work_value']}, badges: {data['badges']}")
 
 
 class TestAnalytics:
@@ -403,12 +405,12 @@ class TestAnalytics:
         data = response.json()
         assert "business" in data
         assert "active_subs" in data
-        assert "weekly_mrr" in data
-        assert "monthly_mrr_est" in data
-        assert "gross_revenue" in data
-        assert "net_profit" in data
+        assert "weekly_mrr" not in data
+        assert "monthly_mrr_est" not in data
+        assert "gross_revenue" not in data
+        assert "confirmed_cents" in data
         assert "efficiency_pct" in data
-        print(f"SUCCESS: Analytics - MRR: ${data['weekly_mrr']}, Net: ${data['net_profit']}")
+        assert data["confirmed_cents"]["kept"] == data["confirmed_cents"]["paid"] - data["confirmed_cents"]["cost"] - data["confirmed_cents"]["refund"]
 
 
 class TestSubscriptionManagement:

@@ -51,7 +51,7 @@ class TestAPIRoot:
         data = response.json()
         assert data["message"] == "KidCapital API"
         # Version should be 1.1 for iteration 2
-        assert data["version"] in ["1.0", "1.1"], f"Unexpected version: {data['version']}"
+        assert data["version"] == "1.2", f"Unexpected version: {data['version']}"
         print(f"SUCCESS: API root - version {data['version']}")
 
 
@@ -310,10 +310,10 @@ class TestWorkCompleteStop:
         data = response.json()
         assert data["ok"] == True
         assert "completed_count" in data
-        assert "total_earned" in data
+        assert "work_value" in data
         assert "new_badges" in data
         assert isinstance(data["new_badges"], list)
-        print(f"SUCCESS: Stop completed - earned: ${data['total_earned']}, badges: {data['new_badges']}")
+        print(f"SUCCESS: Stop completed - work value: ${data['work_value']}, badges: {data['new_badges']}")
     
     def test_work_complete_stop_invalid_session(self, kid_token):
         """POST /api/work/{session_id}/complete with invalid session returns 404"""
@@ -374,13 +374,13 @@ class TestWorkEnd:
         assert "duration_seconds" in data
         assert "completed_count" in data
         assert "total_count" in data
-        assert "total_earned" in data
+        assert "work_value" in data
         assert "avg_seconds_per_stop" in data
-        assert "hourly_rate" in data
+        assert "estimated_work_value_per_hour" in data
         assert "stops_log" in data
         
         assert data["duration_seconds"] >= 1, "Duration should be at least 1 second"
-        print(f"SUCCESS: Work session ended - duration: {data['duration_seconds']}s, earned: ${data['total_earned']}")
+        print(f"SUCCESS: Work session ended - duration: {data['duration_seconds']}s, work value: ${data['work_value']}")
     
     def test_work_end_already_ended(self, kid_token):
         """POST /api/work/{session_id}/end on ended session returns 400"""
@@ -459,9 +459,9 @@ class TestExistingFlowsStillWork:
         )
         assert response.status_code == 200
         data = response.json()
-        assert "total_earned" in data
+        assert "work_value" in data
         assert "badges" in data
-        assert "streak_days" in data
+        assert "streak_days" not in data
         print(f"SUCCESS: /api/gamification/kid works - badges: {data['badges']}")
     
     def test_public_business(self):
@@ -469,7 +469,7 @@ class TestExistingFlowsStillWork:
         response = requests.get(f"{BASE_URL}/api/businesses/public/{BUSINESS_SLUG}")
         assert response.status_code == 200
         data = response.json()
-        assert data["slug"] == BUSINESS_SLUG
+        assert set(data) == {"name","description","service_type","weekly_price","logo_base64"}
         print(f"SUCCESS: Public business endpoint works - {data['name']}")
     
     def test_analytics_business(self, parent_token):
@@ -490,9 +490,9 @@ class TestExistingFlowsStillWork:
         )
         assert response.status_code == 200
         data = response.json()
-        assert "weekly_mrr" in data
-        assert "net_profit" in data
-        print(f"SUCCESS: Analytics endpoint works - MRR: ${data['weekly_mrr']}")
+        assert "weekly_mrr" not in data
+        assert "confirmed_cents" in data
+        assert data["confirmed_cents"]["kept"] == data["confirmed_cents"]["paid"] - data["confirmed_cents"]["cost"] - data["confirmed_cents"]["refund"]
     
     def test_subscription_status_update(self, parent_token):
         """PUT /api/subscriptions/{sub_id}/status still works"""
@@ -546,7 +546,7 @@ class TestBadgeAwards:
     """Test badge awarding logic"""
     
     def test_door_knocker_badge_on_canvass(self, kid_token):
-        """Canvass lead awards 'door_knocker' badge"""
+        """Canvass lead never awards 'door_knocker' badge"""
         # Create a canvass lead
         unique_name = f"TEST_Badge_{uuid.uuid4().hex[:6]}"
         response = requests.post(
@@ -569,13 +569,14 @@ class TestBadgeAwards:
         )
         assert gami_resp.status_code == 200
         badges = gami_resp.json()["badges"]
-        assert "door_knocker" in badges, f"door_knocker badge not found in {badges}"
-        print("SUCCESS: door_knocker badge awarded on canvass")
+        assert "door_knocker" not in badges
+        print("SUCCESS: no door_knocker badge awarded on canvass")
 
 
 class TestCreateCheckoutStillWorks:
     """Verify Stripe checkout still works"""
     
+    @pytest.mark.skipif(os.getenv("KC_STRIPE_INTEGRATION") != "1", reason="Requires configured Stripe test account")
     def test_create_checkout_session(self):
         """POST /api/subscriptions/checkout creates Stripe session"""
         response = requests.post(

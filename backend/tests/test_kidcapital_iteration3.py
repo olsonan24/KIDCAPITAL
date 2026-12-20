@@ -131,7 +131,7 @@ class TestAINames:
     """Tests for POST /api/ai/names - AI-generated business name suggestions"""
     
     def test_ai_names_success(self, parent_token):
-        """POST /api/ai/names returns 6 name suggestions"""
+        """Generation is unavailable even with valid credentials."""
         response = requests.post(
             f"{BASE_URL}/api/ai/names",
             headers={"Authorization": f"Bearer {parent_token}"},
@@ -142,22 +142,11 @@ class TestAINames:
                 "gender": "neutral"
             }
         )
-        assert response.status_code == 200, f"Expected 200, got {response.status_code}: {response.text}"
-        data = response.json()
-        assert "names" in data
-        names = data["names"]
-        assert len(names) >= 3, f"Expected at least 3 names, got {len(names)}"
-        assert len(names) <= 6, f"Expected at most 6 names, got {len(names)}"
-        
-        # Verify names are strings
-        for name in names:
-            assert isinstance(name, str), f"Name should be string: {name}"
-            assert len(name) >= 2, f"Name too short: {name}"
-        
-        print(f"SUCCESS: AI names generated - {names}")
-    
+        assert response.status_code in (404,405)
+
+
     def test_ai_names_kid_forbidden(self, kid_token):
-        """POST /api/ai/names returns 403 for kid"""
+        """Generation is unavailable even with valid credentials."""
         response = requests.post(
             f"{BASE_URL}/api/ai/names",
             headers={"Authorization": f"Bearer {kid_token}"},
@@ -166,11 +155,11 @@ class TestAINames:
                 "kid_name": "Max"
             }
         )
-        assert response.status_code == 403, f"Expected 403, got {response.status_code}"
-        print("SUCCESS: Kid cannot access /api/ai/names (403)")
-    
+        assert response.status_code in (404,405)
+
+
     def test_ai_names_no_auth(self):
-        """POST /api/ai/names returns 401 without auth"""
+        """Generation is unavailable even with valid credentials."""
         response = requests.post(
             f"{BASE_URL}/api/ai/names",
             json={
@@ -178,15 +167,14 @@ class TestAINames:
                 "kid_name": "Max"
             }
         )
-        assert response.status_code == 401
-        print("SUCCESS: /api/ai/names requires authentication")
+        assert response.status_code in (404,405)
 
 
 class TestAILogo:
     """Tests for POST /api/ai/logo - AI-generated logo"""
     
     def test_ai_logo_success(self, parent_token):
-        """POST /api/ai/logo returns image_base64 (may take 10-20 seconds)"""
+        """Generation is unavailable even with valid credentials."""
         response = requests.post(
             f"{BASE_URL}/api/ai/logo",
             headers={"Authorization": f"Bearer {parent_token}"},
@@ -205,14 +193,11 @@ class TestAILogo:
             print(f"INFO: Logo generation returned 502 (service issue): {data['detail'][:50]}...")
             return
         
-        assert response.status_code == 200, f"Expected 200 or 502, got {response.status_code}: {response.text}"
-        data = response.json()
-        assert "image_base64" in data
-        assert len(data["image_base64"]) > 1000, "Image should be substantial base64 string"
-        print(f"SUCCESS: AI logo generated - {len(data['image_base64'])} chars")
-    
+        assert response.status_code in (404,405)
+
+
     def test_ai_logo_kid_forbidden(self, kid_token):
-        """POST /api/ai/logo returns 403 for kid"""
+        """Generation is unavailable even with valid credentials."""
         response = requests.post(
             f"{BASE_URL}/api/ai/logo",
             headers={"Authorization": f"Bearer {kid_token}"},
@@ -221,11 +206,11 @@ class TestAILogo:
                 "service_type": "Test"
             }
         )
-        assert response.status_code == 403, f"Expected 403, got {response.status_code}"
-        print("SUCCESS: Kid cannot access /api/ai/logo (403)")
-    
+        assert response.status_code in (404,405)
+
+
     def test_ai_logo_no_auth(self):
-        """POST /api/ai/logo returns 401 without auth"""
+        """Generation is unavailable even with valid credentials."""
         response = requests.post(
             f"{BASE_URL}/api/ai/logo",
             json={
@@ -233,8 +218,7 @@ class TestAILogo:
                 "service_type": "Test"
             }
         )
-        assert response.status_code == 401
-        print("SUCCESS: /api/ai/logo requires authentication")
+        assert response.status_code in (404,405)
 
 
 class TestParentProfiles:
@@ -298,7 +282,7 @@ class TestExpandedBusinessCreate:
                 "weekly_price": 12.0,
                 "equipment_cost_weekly": 2.0,
                 "kid_name": f"TEST_Kid_{unique_id}",
-                "kid_username": f"testwiz{unique_id}",
+                "consent": True, "kid_username": f"testwiz{unique_id}",
                 "kid_pin": "5678",
                 # New onboarding fields
                 "kid_age_range": "8-15",
@@ -345,7 +329,7 @@ class TestExpandedBusinessCreate:
                 "service_type": "Trash Take-Out",
                 "weekly_price": 2.0,
                 "kid_name": f"TEST_MinKid_{unique_id}",
-                "kid_username": f"testmin{unique_id}",
+                "consent": True, "kid_username": f"testmin{unique_id}",
                 "kid_pin": "1234"
             }
         )
@@ -377,7 +361,7 @@ class TestExpandedBusinessCreate:
                 "service_type": "Test",
                 "weekly_price": 1.0,
                 "kid_name": "Duplicate",
-                "kid_username": "maxninja",  # Already exists
+                "consent": True, "kid_username": "maxninja",  # Already exists
                 "kid_pin": "9999"
             }
         )
@@ -429,7 +413,7 @@ class TestExistingFlowsStillWork:
         )
         assert response.status_code == 200
         data = response.json()
-        assert "total_earned" in data
+        assert "work_value" in data
         assert "badges" in data
         print(f"SUCCESS: /api/gamification/kid works - badges: {data['badges']}")
     
@@ -438,7 +422,7 @@ class TestExistingFlowsStillWork:
         response = requests.get(f"{BASE_URL}/api/businesses/public/{BUSINESS_SLUG}")
         assert response.status_code == 200
         data = response.json()
-        assert data["slug"] == BUSINESS_SLUG
+        assert set(data) == {"name","description","service_type","weekly_price","logo_base64"}
         print(f"SUCCESS: Public business endpoint works - {data['name']}")
     
     def test_analytics_business(self, parent_token):
@@ -458,9 +442,9 @@ class TestExistingFlowsStillWork:
         )
         assert response.status_code == 200
         data = response.json()
-        assert "weekly_mrr" in data
-        assert "net_profit" in data
-        print(f"SUCCESS: Analytics endpoint works - MRR: ${data['weekly_mrr']}")
+        assert "weekly_mrr" not in data
+        assert "confirmed_cents" in data
+        assert data["confirmed_cents"]["kept"] == data["confirmed_cents"]["paid"] - data["confirmed_cents"]["cost"] - data["confirmed_cents"]["refund"]
     
     def test_canvass_lead(self, kid_token):
         """POST /api/canvass/lead still works"""
@@ -501,6 +485,7 @@ class TestExistingFlowsStillWork:
         assert "duration_seconds" in end_resp.json()
         print("SUCCESS: Work session flow still works")
     
+    @pytest.mark.skipif(os.getenv("KC_STRIPE_INTEGRATION") != "1", reason="Requires configured Stripe test account")
     def test_stripe_checkout(self):
         """POST /api/subscriptions/checkout still works"""
         response = requests.post(
