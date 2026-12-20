@@ -53,15 +53,6 @@ export default function KidRoute({ allowMaps = false }) {
       })
       .catch(() => toast.error("Couldn't load route"))
       .finally(() => setLoading(false));
-
-    if (allowMaps && "geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (p) =>
-          setUserCoords({ lat: p.coords.latitude, lng: p.coords.longitude }),
-        () => {},
-        { timeout: 5000 },
-      );
-    }
   }, [allowMaps]);
 
   // Geocode any stops that don't have lat/lng
@@ -115,7 +106,7 @@ export default function KidRoute({ allowMaps = false }) {
         lat: pendingStops[pendingStops.length - 1].lat,
         lng: pendingStops[pendingStops.length - 1].lng,
       };
-      const waypoints = pendingStops.slice(0, -1).map((s) => ({
+      const waypoints = pendingStops.slice(userCoords ? 0 : 1, -1).map((s) => ({
         location: { lat: s.lat, lng: s.lng },
         stopover: true,
       }));
@@ -136,7 +127,8 @@ export default function KidRoute({ allowMaps = false }) {
       // Reorder stops according to waypoint_order
       const order = result.routes[0].waypoint_order || [];
       const reorderedPending = [
-        ...order.map((i) => pendingStops[i]),
+        ...(userCoords ? [] : [pendingStops[0]]),
+        ...order.map((i) => pendingStops[i + (userCoords ? 0 : 1)]),
         pendingStops[pendingStops.length - 1],
       ];
       const completed = stops.filter((s) => s.completed);
@@ -249,19 +241,43 @@ export default function KidRoute({ allowMaps = false }) {
 
         {/* Actions */}
         <div className="mt-5 grid grid-cols-1 gap-3">
-          <Button
-            onClick={optimizeRoute}
-            disabled={optimizing || pendingStops.length < 2}
-            className="h-14 rounded-full bg-sky-500 font-play text-base font-bold text-white shadow-[0_6px_0_0_rgba(14,165,233,0.7)] hover:bg-sky-600"
-            data-testid="optimize-btn"
-          >
-            {optimizing ? (
-              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-            ) : (
-              <Sparkles className="mr-2 h-5 w-5" />
-            )}
-            {optimized ? "Re-optimize route" : "Optimize with Google"}
-          </Button>
+          {mapsEnabled && "geolocation" in navigator && (
+            <Button
+              className="h-12"
+              onClick={() =>
+                userCoords
+                  ? setUserCoords(null)
+                  : navigator.geolocation.getCurrentPosition(
+                      (p) =>
+                        setUserCoords({
+                          lat: p.coords.latitude,
+                          lng: p.coords.longitude,
+                        }),
+                      () => toast.info("Start from the first job instead."),
+                      { timeout: 5000 },
+                    )
+              }
+            >
+              {userCoords
+                ? "Forget my starting point"
+                : "Use my location once with a grown-up"}
+            </Button>
+          )}
+          {mapsEnabled && (
+            <Button
+              onClick={optimizeRoute}
+              disabled={optimizing || pendingStops.length < 2}
+              className="h-14 rounded-full bg-sky-500 font-play text-base font-bold text-white shadow-[0_6px_0_0_rgba(14,165,233,0.7)] hover:bg-sky-600"
+              data-testid="optimize-btn"
+            >
+              {optimizing ? (
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+              ) : (
+                <Sparkles className="mr-2 h-5 w-5" />
+              )}
+              {optimized ? "Re-optimize route" : "Optimize with Google"}
+            </Button>
+          )}
           <Button
             onClick={startWork}
             disabled={!stops.some((s) => !s.completed)}

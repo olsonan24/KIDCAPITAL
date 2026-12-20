@@ -2,7 +2,7 @@
 
 import os, time, uuid
 from decimal import Decimal, ROUND_HALF_UP
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta, date
 import stripe
 from fastapi import Depends, Request, HTTPException
 from pymongo.errors import DuplicateKeyError
@@ -103,7 +103,12 @@ async def settle(db, s):
     )
     await db.subscriptions.update_one(
         {"id": tx["subscription_id"], "status": "pending"},
-        {"$set": {"status": "active"}},
+        {
+            "$set": {
+                "status": "active",
+                "through": (date.fromisoformat(day) + timedelta(days=6)).isoformat(),
+            }
+        },
     )
 
 
@@ -197,10 +202,27 @@ async def plan_event(db, e):
             },
         )
         return
+    if e["type"] == "invoice.payment_failed":
+        failed_sub = (
+            data.get("parent", {}).get("subscription_details", {}).get("subscription")
+        )
+        if failed_sub and failed_sub == m.get("sub"):
+            current = (
+                await stripe.Subscription.retrieve_async(failed_sub, api_key=key())
+            ).to_dict()
+            await db.memberships.update_one(
+                {"_id": uid, "sub": failed_sub}, {"$set": {"state": current["status"]}}
+            )
+        return
     if e["type"] != "invoice.paid":
         return
     invoice = (await stripe.Invoice.retrieve_async(data["id"], api_key=key())).to_dict()
-    need(invoice["status"] == "paid" and invoice["currency"] == "usd")
+    need(
+        invoice["status"] == "paid"
+        and invoice["currency"] == "usd"
+        and invoice["customer"] == customer
+        and len(invoice["lines"]["data"]) == 1
+    )
     subid = invoice["parent"]["subscription_details"]["subscription"]
     sub = (await stripe.Subscription.retrieve_async(subid, api_key=key())).to_dict()
     need(sub["metadata"].get("kind") == "household" and sub["customer"] == customer)
@@ -225,8 +247,8 @@ async def plan_event(db, e):
     )
 
 
-def bind(api, db, adult, Customer):
-    @api.post("/subscriptions/checkout")
+def bind(api, db, adult, Customer, checkout_adult):
+    @api.post("/subscriptions/checkout", dependencies=[Depends(checkout_adult)])
     async def checkout(body: Customer, slug_query: str):
         b = await db.businesses.find_one({"slug": slug_query, "published": True})
         need(b, "Business unavailable", 404)
@@ -389,25 +411,52 @@ def bind(api, db, adult, Customer):
                 "An existing subscription still needs attention.",
                 409,
             )
-        if m.get("pending"):
-            old = await stripe.checkout.Session.retrieve_async(m["pending"], api_key=k)
+        pending = m.get("pending", "")
+        if pending.startswith("cs_"):
+            old = await stripe.checkout.Session.retrieve_async(pending, api_key=k)
+            if old.status == "open" and m.get("requested") == tier:
+                return {"url": old.url}
             need(old.status == "expired", "Checkout already started.", 409)
-        token = str(uuid.uuid4())
+        # On a network failure retry the same provider request with the same key.
+        if pending and not pending.startswith("cs_"):
+            need(
+                m.get("requested") == tier
+                and 0 <= time.time() - m.get("requested_at", 0) < 82800,
+                "Reconcile the pending checkout first.",
+                409,
+            )
+            token = pending
+        else:
+            token = str(uuid.uuid4())
         doc = await db.memberships.update_one(
             {"_id": uid, "pending": m.get("pending"), "until": m["until"]},
-            {"$set": {"pending": token}},
+            {
+                "$set": {
+                    "pending": token,
+                    "requested": tier,
+                    "requested_at": (
+                        m.get("requested_at") if token == pending else time.time()
+                    ),
+                }
+            },
         )
         need(doc.matched_count, "Checkout already started.", 409)
-        session = await stripe.checkout.Session.create_async(
-            api_key=k,
-            mode="subscription",
-            customer=m["customer"],
-            success_url=url,
-            cancel_url=url,
-            line_items=[dict(price=price, quantity=1)],
-            subscription_data=dict(metadata={"kind": "household"}),
-            idempotency_key=token,
-        )
+        try:
+            session = await stripe.checkout.Session.create_async(
+                api_key=k,
+                mode="subscription",
+                customer=m["customer"],
+                success_url=url,
+                cancel_url=url,
+                line_items=[dict(price=price, quantity=1)],
+                subscription_data=dict(metadata={"kind": "household"}),
+                idempotency_key=token,
+            )
+        except stripe.InvalidRequestError:
+            await db.memberships.update_one(
+                {"_id": uid, "pending": token}, {"$unset": {"pending": ""}}
+            )
+            raise HTTPException(422, "Checkout configuration needs review.")
         await db.memberships.update_one(
             {"_id": uid, "pending": token}, {"$set": {"pending": session.id}}
         )

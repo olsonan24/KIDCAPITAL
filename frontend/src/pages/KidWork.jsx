@@ -40,6 +40,7 @@ export default function KidWork({ allowMaps = false }) {
   const [completing, setCompleting] = useState(null);
   const [recap, setRecap] = useState(null);
   const watchId = useRef(null);
+  const [locationOn, setLocation] = useState(false);
   const geocodingLib = useMapsLibrary("geocoding");
 
   // On mount, check for existing active session
@@ -98,7 +99,12 @@ export default function KidWork({ allowMaps = false }) {
   useEffect(() => {
     if (!session || session.ended_at) return;
 
-    if (allowMaps && "geolocation" in navigator && watchId.current == null) {
+    if (
+      locationOn &&
+      allowMaps &&
+      "geolocation" in navigator &&
+      watchId.current == null
+    ) {
       watchId.current = navigator.geolocation.watchPosition(
         (p) =>
           setUserCoords({ lat: p.coords.latitude, lng: p.coords.longitude }),
@@ -111,21 +117,17 @@ export default function KidWork({ allowMaps = false }) {
     const tick = () => setElapsedSec(Math.floor((Date.now() - start) / 1000));
     tick();
     const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, [session, allowMaps]);
+    return () => {
+      clearInterval(id);
+      if (watchId.current != null)
+        navigator.geolocation.clearWatch(watchId.current);
+      watchId.current = null;
+    };
+  }, [session, allowMaps, locationOn]);
 
   const startNewSession = async () => {
     setStarting(true);
     try {
-      // Ask for GPS permission upfront
-      if (allowMaps && "geolocation" in navigator) {
-        navigator.geolocation.getCurrentPosition(
-          (p) =>
-            setUserCoords({ lat: p.coords.latitude, lng: p.coords.longitude }),
-          () => {},
-          { timeout: 4000 },
-        );
-      }
       const { data } = await http.post("/work/start", {
         subscription_order: [],
       });
@@ -279,6 +281,19 @@ export default function KidWork({ allowMaps = false }) {
           </div>
         </div>
 
+        {mapsEnabled && (
+          <Button
+            className="mt-4 h-12 w-full"
+            onClick={() => {
+              setLocation(!locationOn);
+              setUserCoords(null);
+            }}
+          >
+            {locationOn
+              ? "Stop using location"
+              : "Use my location with a grown-up"}
+          </Button>
+        )}
         {/* Map */}
         <div className="mt-5 overflow-hidden rounded-3xl border-2 border-slate-200 bg-white shadow-sm">
           <div className="h-[280px] w-full">

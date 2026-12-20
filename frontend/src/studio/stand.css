@@ -42,7 +42,7 @@
     transform 0.13s,
     box-shadow 0.13s,
     background 0.13s;
-  min-height: 46px;
+  min-height: 48px;
 }
 .kc button:active {
   transform: translateY(2px);
@@ -162,7 +162,7 @@
   padding: 0 19px;
   font-size: 16px;
   border-radius: 15px;
-  min-height: 45px;
+  min-height: 48px;
   color: var(--muted);
 }
 .kc .nav button[aria-current] {
@@ -291,7 +291,7 @@
 .kc .link {
   color: var(--blue);
   font-size: 16px;
-  min-height: 42px;
+  min-height: 48px;
   align-self: center;
   gap: 7px;
 }
@@ -952,7 +952,7 @@
     padding: 12px;
   }
   .kc .second {
-    min-height: 46px;
+    min-height: 48px;
     padding: 10px;
     font-size: 15px;
   }

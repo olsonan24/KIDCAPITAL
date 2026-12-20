@@ -496,7 +496,7 @@ class TestExistingFlowsStillWork:
                 "neighbor_email": f"checkout_{uuid.uuid4().hex[:6]}@test.com",
                 "address": "123 Checkout Test St",
                 "notes": "",
-                "origin_url": BASE_URL
+                "adult_confirmed": True, "origin_url": BASE_URL
             }
         )
         assert response.status_code == 200

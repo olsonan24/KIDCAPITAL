@@ -45,13 +45,18 @@ export default function NeighborSignup() {
         `/subscriptions/checkout`,
         {
           ...form,
+          adult_confirmed: true,
           origin_url: window.location.origin,
         },
         { params: { slug_query: slug } },
       );
       window.location.href = data.url;
     } catch (err) {
-      toast.error(err?.response?.data?.detail || "Checkout failed");
+      toast.error(
+        typeof err.response?.data?.detail === "string"
+          ? err.response.data.detail
+          : "Please check your details.",
+      );
       setSubmitting(false);
     }
   };
@@ -166,6 +171,11 @@ export default function NeighborSignup() {
                   data-testid="neigh-notes"
                 />
               </div>
+              <label className="flex gap-3 items-center min-h-12">
+                <input className="h-6 w-6 shrink-0" type="checkbox" required />
+                I’m an adult. I agree to share these details with the family for
+                this job.
+              </label>
               <Button
                 type="submit"
                 disabled={submitting}

@@ -188,6 +188,7 @@ class BusinessPublic(Settings):
 
 
 class SubscriptionCreate(BaseModel):
+    adult_confirmed: Literal[True]
     neighbor_name: str
     neighbor_email: EmailStr
     address: str
@@ -444,11 +445,13 @@ def validate_settings(settings, name, description):
 async def settings(bid: str, body: Settings, parent=Depends(require_role("parent"))):
     b = await db.businesses.find_one({"id": bid, "parent_id": parent["id"]})
     books.need(b, "Business missing", 404)
-    validate_settings(body, b["name"], b["description"])
+    validate_settings(body, b["name"], b["description"] + " " + b["service_type"])
     if body.published and b.get("kid_name"):
         books.need(
             b["kid_name"].casefold()
-            not in (b["name"] + " " + b["description"]).casefold(),
+            not in (
+                b["name"] + " " + b["description"] + " " + b["service_type"]
+            ).casefold(),
             "Use a business name without your child's nickname",
         )
     books.need(body.charging == b.get("charging", "weekly"))
@@ -512,7 +515,8 @@ async def update_subscription_status(
 
 # -------- Routes / gamification --------
 async def _get_or_create_today_route(business_id: str) -> Dict[str, Any]:
-    today_key = now_utc().strftime("%Y-%m-%d")
+    biz = await db.businesses.find_one({"id": business_id})
+    today_key = books.today(biz or {})
     route = await db.routes.find_one(
         {"business_id": business_id, "date": today_key}, {"_id": 0}
     )
@@ -520,7 +524,12 @@ async def _get_or_create_today_route(business_id: str) -> Dict[str, Any]:
         return route
 
     active_subs = await db.subscriptions.find(
-        {"business_id": business_id, "status": "active"}, {"_id": 0}
+        {
+            "business_id": business_id,
+            "status": "active",
+            "$or": [{"through": {"$exists": False}}, {"through": {"$gte": today_key}}],
+        },
+        {"_id": 0},
     ).to_list(500)
     stops = [
         {
@@ -571,7 +580,7 @@ async def complete_stop(body: CompleteStopRequest, kid=Depends(supervised)):
     biz = await db.businesses.find_one({"kid_id": kid["id"]}, {"_id": 0})
     if not biz:
         raise HTTPException(status_code=404, detail="No business assigned")
-    today_key = now_utc().strftime("%Y-%m-%d")
+    today_key = books.today(biz)
     route = await db.routes.find_one(
         {"business_id": biz["id"], "date": today_key}, {"_id": 0}
     )
@@ -1060,7 +1069,7 @@ async def canvass_lead(body: CanvassLeadCreate, kid=Depends(supervised)):
     await db.subscriptions.insert_one(sub.copy())
 
     # Add to today's route immediately if route exists
-    today_key = now_utc().strftime("%Y-%m-%d")
+    today_key = books.today(biz)
     route = await db.routes.find_one(
         {"business_id": biz["id"], "date": today_key}, {"_id": 0}
     )
@@ -1103,7 +1112,7 @@ async def work_start(body: WorkStartRequest, kid=Depends(supervised)):
         {"$set": {"ended_at": iso(now_utc()), "auto_closed": True}},
     )
 
-    today_key = now_utc().strftime("%Y-%m-%d")
+    today_key = books.today(biz)
     route = await _get_or_create_today_route(biz["id"])
 
     # Apply optional ordering from frontend (optimized by Google Directions)
@@ -1257,7 +1266,17 @@ async def health_check():
 
 
 books.bind(api_router, db, get_current_user)
-payments.bind(api_router, db, require_role("parent"), SubscriptionCreate)
+
+
+async def checkout_adult(credentials=Depends(security)):
+    if credentials:
+        user = await get_current_user(credentials)
+        books.need(user["role"] == "parent", "An adult must handle checkout.", 403)
+
+
+payments.bind(
+    api_router, db, require_role("parent"), SubscriptionCreate, checkout_adult
+)
 app.include_router(api_router)
 app.add_middleware(
     CORSMiddleware,

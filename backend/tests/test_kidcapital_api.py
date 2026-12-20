@@ -268,7 +268,7 @@ class TestSubscriptionsAndCheckout:
                 "neighbor_email": f"neighbor_{uuid.uuid4().hex[:6]}@test.com",
                 "address": "123 Test Street",
                 "notes": "Test notes",
-                "origin_url": BASE_URL
+                "adult_confirmed": True, "origin_url": BASE_URL
             }
         )
         assert response.status_code == 200, f"Expected 200, got {response.status_code}: {response.text}"
@@ -291,7 +291,7 @@ class TestSubscriptionsAndCheckout:
                 "neighbor_email": f"status_{uuid.uuid4().hex[:6]}@test.com",
                 "address": "456 Status Street",
                 "notes": "",
-                "origin_url": BASE_URL
+                "adult_confirmed": True, "origin_url": BASE_URL
             }
         )
         session_id = checkout_resp.json()["session_id"]
