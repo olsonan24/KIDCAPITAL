@@ -2,8 +2,8 @@ import { useState } from "react";
 import { usd } from "../pages/Landing";
 import { Game } from "../pages/Landing";
 import { toast } from "sonner";
-export const cents = (x) =>
-  /^\d{1,7}(\.\d{1,2})?$/.test(x) ? Math.round(Number(x) * 100) : null;
+import { cents } from "./numbers";
+export { cents };
 export function Field({
   label,
   value,
@@ -98,17 +98,22 @@ export function Money({ b, book, adult, send, open, go }) {
     [amount, amt] = useState(""),
     [units, qty] = useState("1"),
     [ref, link] = useState(""),
-    [pro, terms] = useState(!b.kid_id),
+    [pro, terms] = useState(adult && !b.kid_id),
     [goal, target] = useState(""),
     [fee, setFee] = useState(""),
     [match, select] = useState(""),
     [play, start] = useState(false),
+    [agree, agreeTo] = useState(""),
     [review, preview] = useState(false);
   const s = book.daily[d],
     m = d.slice(0, 7),
     rows = book.rows.filter((x) => x.day === d),
     closed = book.closed.includes(d);
-  const days = book.closed.filter((k) => book.daily[k]?.paid > 0).slice(-2);
+  const days = book.pair || [];
+  const previous = book.closed
+    .filter((k) => k < d && book.daily[k]?.paid > 0)
+    .at(-1);
+  const comparable = !!previous && agree === previous + d;
   const pair = days.map((k) => [
     book.daily[k].paid,
     book.daily[k].cost + book.daily[k].refund,
@@ -396,11 +401,28 @@ export function Money({ b, book, adult, send, open, go }) {
             )}
           </div>
         ))}
+        {adult && !closed && s?.paid > 0 && previous && (
+          <label className="tick">
+            <input
+              type="checkbox"
+              checked={comparable}
+              onChange={(e) => agreeTo(e.target.checked ? previous + d : "")}
+            />
+            Similar hours and work as {previous}. Use both days’ totals in our
+            private challenge.
+          </label>
+        )}
         {s && adult && !closed && (
           <button
             className="act"
             onClick={() =>
-              send({ op: "day", choice: s.cost ? "checked" : "zero", day: d })
+              send({
+                op: "day",
+                comparable,
+                ref: comparable ? previous : "",
+                choice: s.cost ? "checked" : "zero",
+                day: d,
+              })
             }
           >
             {s.cost
@@ -412,7 +434,7 @@ export function Money({ b, book, adult, send, open, go }) {
           How much did I keep?
         </button>
         <button className="light" onClick={() => start(true)}>
-          Stump a grown-up {ready ? "· last two paid days" : "· practice"}
+          Stump a grown-up {ready ? "· two approved days" : "· practice"}
         </button>
         <small>
           {ready
@@ -449,6 +471,15 @@ export function Money({ b, book, adult, send, open, go }) {
       {adult && (
         <div className="box pile">
           <h2>Monthly review · {m}</h2>
+          <details>
+            <summary>Check older payments</summary>
+            <p>
+              Compare your bank and checkout records with each date above. Enter
+              missing receipts once, on the date paid, and record any fees once.
+              Match a checkout to its manual entry before approving. Jobs alone
+              do not count as money.
+            </p>
+          </details>
           {book.monthly[m] && (
             <>
               <Report

@@ -4,8 +4,8 @@ import { ArrowRight, Search, Users, RotateCcw, Lock } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import "../studio/stand.css";
 
-export const usd = (c) =>
-  (c < 0 ? "−" : "") + "$" + (Math.abs(c) / 100).toFixed(c % 100 ? 2 : 0);
+import { usd } from "../studio/numbers";
+export { usd };
 const example = [
   [3000, 2200],
   [2000, 800],
@@ -97,7 +97,7 @@ export function Game({ days = example, exit }) {
                   (win === 2
                     ? "Both days had the same result."
                     : names[win] +
-                      " left " +
+                      " kept " +
                       usd(Math.abs(kept[1] - kept[0])) +
                       " more.")}
           </p>
@@ -205,7 +205,10 @@ export function Game({ days = example, exit }) {
       {step === "beat" && (
         <>
           <h1>Can you beat $12?</h1>
-          <p>Start from Saturday’s $8 each time.</p>
+          <p>
+            Start from Saturday’s $8 each time. A cheaper order keeps sales the
+            same.
+          </p>
           {[
             "Sell 2 more cups at $2 each. Each costs $1 to make.",
             "Buy the same supplies for $5 less.",

@@ -71,7 +71,14 @@ export default function Desk() {
           <p>Opening…</p>
         ) : !b ? (
           <div className="box pile">
-            <h2>Ready to begin?</h2>
+            <h2>Find a problem at home</h2>
+            <p>
+              Pick a job together. Who does it help? What will done look like?
+            </p>
+            <p>
+              Guess a pretend price and one cost. Try the job together. Ask what
+              could be better. No money needed.
+            </p>
             {adult ? (
               <Link className="act" to="/dashboard/parent/setup">
                 Create a business
@@ -187,7 +194,9 @@ function Workspace({ b, adult, user, load }) {
     <>
       <div className="head no-print">
         <h1 className="line">
-          {b.logo_base64 ? (
+          {book.mark ? (
+            <span>{book.mark}</span>
+          ) : b.logo_base64 ? (
             <img
               width="45"
               alt=""
@@ -286,6 +295,23 @@ function Workspace({ b, adult, user, load }) {
               </Link>
             </div>
           )}
+          {!adult && book.skills.length > 0 && (
+            <details className="box">
+              <summary>Decorate my business</summary>
+              <p>Pick a picture for your own screen.</p>
+              <div className="line">
+                {["🍋", "🌱", "🍪", "🧼", "🌻", "🎨"].map((mark) => (
+                  <button
+                    key={mark}
+                    className="light pic"
+                    onClick={() => send({ op: "mark", choice: mark })}
+                  >
+                    {mark}
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
           <details className="box">
             <summary>Find a problem at home</summary>
             <p>
@@ -348,7 +374,7 @@ function Manage({ b, user, load, book, send }) {
     <>
       <section className="box pile">
         <h2>Business settings</h2>
-        <Mark value={form} update={update} extra={!!book.skills.length} />
+        <Mark value={form} update={update} extra={book.hasSkill} />
         <small>
           Learn a skill for two more pictures. Existing logos stay unchanged.
         </small>

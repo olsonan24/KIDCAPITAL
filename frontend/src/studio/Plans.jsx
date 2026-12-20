@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { http } from "../lib/api";
 import { usd } from "../pages/Landing";
 import { Field, cents } from "./Money";
+import { payoff } from "./numbers";
 import { toast } from "sonner";
 
 export function Plans({ b, book }) {
@@ -14,6 +15,7 @@ export function Plans({ b, book }) {
     fee = prices[target] - prices[book.tier],
     value = cents(saving),
     valid = value !== null && /^\d{1,4}$/.test(orders);
+  const impact = payoff(fee, value, Number(orders));
   async function refresh() {
     try {
       set((await http.get("/plans")).data);
@@ -58,19 +60,21 @@ export function Plans({ b, book }) {
         <summary>When do tools open?</summary>
         <p>
           Grow · {usd(prices[1])}/month. Compare suppliers, repeat buyers and
-          prices after one reviewed month with $100 kept on at least three paid
-          days.
+          prices after one reviewed month with {usd(book.thresholds[0])} kept on
+          at least three paid days.
         </p>
         <p>
           Scale · {usd(prices[2])}/month total. Plan time, help and four weeks
-          of cash after Grow eligibility, two consecutive reviewed $1,000 months
-          and one comparable experiment. One business must qualify on its own.
+          of cash after Grow eligibility, two consecutive reviewed{" "}
+          {usd(book.thresholds[1])} months and one comparable experiment. One
+          business must qualify on its own.
         </p>
       </details>
       {book.tier < 2 && (
         <>
           <h3>Would it pay for itself?</h3>
           <select
+            aria-label="Plan to compare"
             value={target}
             onChange={(e) => choose(Number(e.target.value))}
           >
@@ -110,10 +114,9 @@ export function Plans({ b, book }) {
                   : value * Number(orders) === fee
                     ? "It breaks even."
                     : "It could cover the cost."}{" "}
-                Estimated change after the fee ·{" "}
-                {usd(value * Number(orders) - fee)}.{" "}
+                Estimated change after the fee · {usd(impact.after)}.{" "}
                 {value > 0
-                  ? Math.ceil(fee / value) + " orders to cover it."
+                  ? impact.count + " orders to cover it."
                   : "No savings to cover it."}
               </>
             ) : (
@@ -131,7 +134,7 @@ export function Plans({ b, book }) {
             )}
         </>
       )}
-      {!!book.tier && (
+      {!!book.tier && !!status.until && (
         <p>
           Access through {new Date(status.until * 1000).toLocaleDateString()}.
           To change tiers, end renewal and choose a new plan after this period.

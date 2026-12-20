@@ -143,6 +143,7 @@ class Action(BaseModel):
         "month",
         "goal",
         "skill",
+        "mark",
         "plan",
         "result",
         "save_tool",
@@ -207,6 +208,8 @@ async def change(db, bid, event, actor, apply):
 
 
 def reopen(b, day):
+    if day in b.get("pair", []):
+        b["pair"] = []
     b["months"] = [m for m in b["months"] if m != day[:7]]
     b["closed"] = [d for d in b["closed"] if d != day]
     for t in b["trials"]:
@@ -216,7 +219,11 @@ def reopen(b, day):
 
 def edit(b, audit, a, user, now, tier):
     parent = user["role"] == "parent"
-    need(parent or a.op in ["entry", "skill"], "Ask your grown-up to review this.", 403)
+    need(
+        parent or a.op in ["entry", "skill", "mark"],
+        "Ask your grown-up to review this.",
+        403,
+    )
     day = a.day or now
     try:
         valid = date.fromisoformat(day).isoformat() == day and day <= now
@@ -329,6 +336,15 @@ def edit(b, audit, a, user, now, tier):
                 a.choice == ("checked" if summary(group)["cost"] else "zero"),
                 "Check costs first.",
             )
+            if a.comparable:
+                need(
+                    a.ref in b["closed"]
+                    and a.ref < day
+                    and totals(b, a.ref)["paid"]
+                    and summary(group)["paid"],
+                    "Check both paid days first.",
+                )
+                b["pair"] = [a.ref, day]
             if key not in b["closed"]:
                 b["closed"].append(key)
         else:
@@ -341,6 +357,12 @@ def edit(b, audit, a, user, now, tier):
         audit.update(period=key, attestation=a.choice)
     elif a.op == "goal":
         b["goal"] = a.cents
+    elif a.op == "mark":
+        need(
+            b["skills"].get(user["id"])
+            and a.choice in ["🍋", "🌱", "🍪", "🧼", "🌻", "🎨"]
+        )
+        b.setdefault("marks", {})[user["id"]] = a.choice
     elif a.op == "skill":
         need(a.choice in SKILLS)
         done = b["skills"].setdefault(user["id"], [])
@@ -380,7 +402,19 @@ def edit(b, audit, a, user, now, tier):
             "Unavailable for this household.",
             403,
         )
-        need(a.values and all(0 <= v <= 100000000 for v in a.values))
+        width = {
+            "supplier": 4,
+            "setup": 3,
+            "price": 3,
+            "return": 2,
+            "capacity": 2,
+            "helper": 2,
+            "slow": 9,
+            "constraint": 3,
+        }
+        need(
+            len(a.values) == width[a.choice] and all(0 <= v <= 100000 for v in a.values)
+        )
         b["tools"].append(dict(tool=a.choice, values=a.values, day=day))
 
 
@@ -408,12 +442,25 @@ def bind(api, db, auth):
             closed=sorted(b["closed"]),
             months=b["months"],
             goal=b["goal"],
+            pair=b.get("pair", []),
+            mark=b.get("marks", {}).get(user["id"]),
             trials=b["trials"],
             tools=b["tools"],
             skills=b["skills"].get(user["id"], []),
             total=summary(b["rows"]),
             daily={d: totals(b, d) for d in set(x["day"] for x in b["rows"])},
-            advice=diagnostic(totals(b, now), now in b["closed"], b["goal"]),
+            advice=diagnostic(
+                totals(b, now),
+                now in b["closed"],
+                next(
+                    (
+                        t["target"]
+                        for t in reversed(b["trials"])
+                        if not t.get("stale") and not t.get("result")
+                    ),
+                    0,
+                ),
+            ),
         )
         if user["role"] == "parent":
             result.update(
@@ -421,6 +468,8 @@ def bind(api, db, auth):
                 tier=tier,
                 eligible=eligible(b),
                 prices=PRICES,
+                thresholds=[GROW, SCALE],
+                hasSkill=any(b["skills"].values()),
                 monthly={m: totals(b, m) for m in set(x["day"][:7] for x in b["rows"])},
             )
         else:
