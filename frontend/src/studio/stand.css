@@ -19,7 +19,7 @@
   background-image: radial-gradient(#e6e3d9 1px, transparent 1px);
   background-size: 19px 19px;
   font:
-    17px/1.45 Outfit,
+    17px/1.45 "Outfit Variable",
     Arial,
     sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -74,7 +74,7 @@
 .kc .total,
 .kc .answer,
 .kc .count {
-  font-family: Fredoka, Outfit, Arial, sans-serif;
+  font-family: "Fredoka Variable", "Outfit Variable", Arial, sans-serif;
   font-weight: 700;
 }
 .kc h1,
@@ -1120,4 +1120,30 @@
   .kc .brand {
     font-size: 18px;
   }
+}
+@media (max-width: 580px) {
+  .kc .bar {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+  }
+  .kc .miniNav {
+    justify-content: flex-end;
+    gap: 11px;
+  }
+  .kc .miniNav .pill {
+    display: none;
+  }
+  .kc .miniNav a {
+    white-space: nowrap;
+  }
+  .kc .brand {
+    font-size: 20px;
+  }
+  .kc .brand img {
+    width: 28px;
+  }
+}
+.kc .receipt:disabled {
+  cursor: default;
 }

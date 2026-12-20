@@ -1,0 +1,487 @@
+import { useState } from "react";
+import { usd } from "../pages/Landing";
+import { Game } from "../pages/Landing";
+import { toast } from "sonner";
+export const cents = (x) =>
+  /^\d{1,7}(\.\d{1,2})?$/.test(x) ? Math.round(Number(x) * 100) : null;
+export function Field({
+  label,
+  value,
+  onChange,
+  max,
+  required = true,
+  type = "text",
+  ...rest
+}) {
+  return (
+    <label>
+      {label}
+      <input
+        type={type}
+        required={required}
+        value={value}
+        max={max}
+        onChange={(e) => onChange(e.target.value)}
+        {...(type === "text"
+          ? { inputMode: "decimal", pattern: "[0-9]{1,7}([.][0-9]{1,2})?" }
+          : {})}
+        {...rest}
+      />
+    </label>
+  );
+}
+const kinds = {
+  sale: "Got paid",
+  cost: "Supplies or other cost",
+  owed: "Still owed",
+  startup: "Startup cost",
+  fee: "Fee",
+  tax: "Tax held separately",
+  save: "Set aside savings",
+  funding: "Funding or loan",
+  refund: "Refund",
+};
+export function Report({ s, pro = false, closed = false }) {
+  const net = s.paid - s.refund;
+  return (
+    <div className="pile">
+      <div className="head">
+        <span>{pro ? "Collected sales" : "Got paid"}</span>
+        <b>{usd(s.paid)}</b>
+      </div>
+      {!!s.refund && (
+        <div className="head">
+          <span>Refunds</span>
+          <b>− {usd(s.refund)}</b>
+        </div>
+      )}
+      <div className="head">
+        <span>
+          {pro ? "Cash expenses" : "Spent"} {s.fees > 0 && "(fees included)"}
+        </span>
+        <b>− {usd(s.cost)}</b>
+      </div>
+      <div className={"memo " + (closed ? (s.kept < 0 ? "loss" : "ok") : "")}>
+        <strong>
+          {closed
+            ? pro
+              ? "Cash result before income tax"
+              : "Kept"
+            : "So far · check all costs"}
+        </strong>
+        <div className="cash">{usd(s.kept)}</div>
+        {s.kept < 0 && (
+          <p>
+            You spent {usd(-s.kept)} more than you got. Which cost should we
+            check?
+          </p>
+        )}
+        {pro && (
+          <small>
+            {net > 0
+              ? "Cash margin " +
+                ((100 * s.kept) / net).toFixed(1) +
+                "% of net sales. "
+              : ""}
+            Cash moves when paid. Accounting profit can include unpaid sales and
+            costs over time.
+          </small>
+        )}
+      </div>
+      {!!s.owed && <p>Still owed · {usd(s.owed)}</p>}
+    </div>
+  );
+}
+export function Money({ b, book, adult, send, open, go }) {
+  const [d, date] = useState(book.today),
+    [kind, set] = useState(open || ""),
+    [amount, amt] = useState(""),
+    [units, qty] = useState("1"),
+    [ref, link] = useState(""),
+    [pro, terms] = useState(!b.kid_id),
+    [goal, target] = useState(""),
+    [fee, setFee] = useState(""),
+    [match, select] = useState(""),
+    [play, start] = useState(false),
+    [review, preview] = useState(false);
+  const s = book.daily[d],
+    m = d.slice(0, 7),
+    rows = book.rows.filter((x) => x.day === d),
+    closed = book.closed.includes(d);
+  const days = book.closed.filter((k) => book.daily[k]?.paid > 0).slice(-2);
+  const pair = days.map((k) => [
+    book.daily[k].paid,
+    book.daily[k].cost + book.daily[k].refund,
+  ]);
+  const ready = days.length === 2 && pair.flat().every((v) => v <= 99999);
+  function entry(k, r = "", val = "") {
+    set(k);
+    link(r);
+    amt(val);
+    qty("1");
+    preview(false);
+  }
+  async function save(e) {
+    e.preventDefault();
+    if (!cents(amount))
+      return toast.error("Use a positive amount with up to two decimals.");
+    if (!review) return preview(true);
+    if (
+      await send({
+        op: "entry",
+        day: d,
+        kind,
+        cents: cents(amount),
+        units: Number(units),
+        ref,
+      })
+    )
+      entry("");
+  }
+  if (play)
+    return (
+      <div className="kc">
+        <Game days={ready ? pair : undefined} exit={() => start(false)} />
+      </div>
+    );
+  if (kind)
+    return (
+      <form className="box" onSubmit={save}>
+        <h2>{kinds[kind]}</h2>
+        {!review ? (
+          <>
+            {!ref && (
+              <label>
+                What happened?
+                <select value={kind} onChange={(e) => entry(e.target.value)}>
+                  {Object.entries(kinds)
+                    .filter(
+                      ([k]) =>
+                        k !== "refund" &&
+                        (adult || ["sale", "cost", "owed"].includes(k)),
+                    )
+                    .map(([k, t]) => (
+                      <option key={k} value={k}>
+                        {t}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
+            <Field label="Total dollars" value={amount} onChange={amt} />
+            {kind === "sale" && (
+              <Field
+                type="number"
+                min="1"
+                step="1"
+                max="100000"
+                label="How many items or jobs?"
+                value={units}
+                onChange={qty}
+              />
+            )}
+            <Field
+              type="date"
+              label="Day"
+              value={d}
+              max={book.today}
+              onChange={date}
+            />
+            <small>
+              Use real amounts only. Leave out sales tax. Check for an existing
+              Stripe receipt first.
+            </small>
+          </>
+        ) : (
+          <>
+            <h1>{usd(cents(amount))}</h1>
+            <p>
+              {d} · {kind === "sale" ? units + " sold" : ""}
+            </p>
+            <button
+              type="button"
+              className="light"
+              onClick={() => preview(false)}
+            >
+              Edit
+            </button>
+          </>
+        )}
+        <button className="act">
+          {review
+            ? adult
+              ? "Confirm entry"
+              : "Send to a grown-up"
+            : "Check entry"}
+        </button>
+        <button type="button" className="sub" onClick={() => entry("")}>
+          Cancel
+        </button>
+      </form>
+    );
+  const pending = book.rows.filter((r) =>
+    ["draft", "check", "disputed"].includes(r.status),
+  );
+  return (
+    <>
+      <div className="box pile">
+        <h2>Money</h2>
+        <div className="pair">
+          <button className="act" onClick={() => entry("sale")}>
+            I got paid
+          </button>
+          <button className="light" onClick={() => entry("cost")}>
+            I spent money
+          </button>
+        </div>
+        <button className="sub" onClick={() => entry("owed")}>
+          Still owed
+        </button>
+        {adult && (
+          <label className="tick">
+            <input type="checkbox" checked={pro} onChange={() => terms(!pro)} />{" "}
+            Show business words
+          </label>
+        )}
+        {pending.length > 0 && (
+          <div className="memo">
+            {adult ? "Review needed" : "Waiting for a grown-up"} ·{" "}
+            {pending.length}
+            {adult &&
+              [...new Set(pending.map((r) => r.day))].map((x) => (
+                <button key={x} className="sub" onClick={() => date(x)}>
+                  Review {x}
+                </button>
+              ))}
+          </div>
+        )}
+        <Field
+          label="Choose day"
+          type="date"
+          max={book.today}
+          value={d}
+          onChange={date}
+        />
+        <div className="line">
+          {Object.keys(book.daily)
+            .sort()
+            .reverse()
+            .slice(0, 8)
+            .map((x) => (
+              <button className="light" key={x} onClick={() => date(x)}>
+                {x.slice(5)} {book.closed.includes(x) ? "✓" : ""}
+              </button>
+            ))}
+        </div>
+        {s ? (
+          <Report s={s} closed={closed} pro={pro} />
+        ) : (
+          <p>No entries this day. Did anyone pay you?</p>
+        )}
+        {rows.map((r, i) => (
+          <div key={i} className="item pile">
+            <div className="head">
+              <b>
+                {kinds[r.kind]} · {usd(r.cents)}
+              </b>
+              <small>
+                {r.status === "draft" ? "Waiting for a grown-up" : r.status}{" "}
+                {r.source}
+              </small>
+            </div>
+            {adult && (
+              <div className="line">
+                {r.status === "draft" && (
+                  <button
+                    className="light"
+                    onClick={() => send({ op: "approve", ref: r.id })}
+                  >
+                    Approve
+                  </button>
+                )}
+                {r.status === "check" && (
+                  <div className="pile">
+                    <p>
+                      Compare this Stripe payment with your records. Include its
+                      fee once, here only.
+                    </p>
+                    <Field
+                      label="Actual fee ($)"
+                      value={fee}
+                      onChange={setFee}
+                    />
+                    <label>
+                      Same sale already recorded?
+                      <select
+                        value={match}
+                        onChange={(e) => select(e.target.value)}
+                      >
+                        <option value="">No duplicate</option>
+                        {book.rows
+                          .filter(
+                            (x) =>
+                              x.kind === "sale" &&
+                              x.status === "confirmed" &&
+                              x.source === "manual" &&
+                              x.cents === r.cents,
+                          )
+                          .map((x) => (
+                            <option key={x.id} value={x.id}>
+                              {x.day} · {usd(x.cents)} · {x.id.slice(0, 5)}
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                    <button
+                      className="light"
+                      onClick={async () => {
+                        if (cents(fee) === null)
+                          return toast.error("Enter the fee, including zero.");
+                        if (
+                          await send({
+                            op: match ? "match" : "approve",
+                            ref: r.id,
+                            match_id: match,
+                            fee: cents(fee),
+                            choice: "fees_checked",
+                          })
+                        ) {
+                          setFee("");
+                          select("");
+                        }
+                      }}
+                    >
+                      Confirm fee and payment
+                    </button>
+                  </div>
+                )}
+                {r.status === "confirmed" && r.kind === "owed" && (
+                  <button
+                    className="light"
+                    onClick={() => {
+                      date(book.today);
+                      entry("sale", r.id, String(r.cents / 100));
+                    }}
+                  >
+                    Paid today
+                  </button>
+                )}
+                {r.source === "manual" &&
+                  r.status === "confirmed" &&
+                  r.kind === "sale" && (
+                    <button
+                      className="sub"
+                      onClick={() => entry("refund", r.id)}
+                    >
+                      Refund
+                    </button>
+                  )}
+                {r.source === "manual" &&
+                  ["confirmed", "draft"].includes(r.status) && (
+                    <button
+                      className="sub"
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            "Void this record? The history stays. Enter a corrected amount separately.",
+                          )
+                        )
+                          send({ op: "void", ref: r.id });
+                      }}
+                    >
+                      Void / correct
+                    </button>
+                  )}
+              </div>
+            )}
+          </div>
+        ))}
+        {s && adult && !closed && (
+          <button
+            className="act"
+            onClick={() =>
+              send({ op: "day", choice: s.cost ? "checked" : "zero", day: d })
+            }
+          >
+            {s.cost
+              ? "All costs recorded. Close day"
+              : "I checked. Zero costs. Close day"}
+          </button>
+        )}
+        <button className="sub" onClick={() => go("Learn")}>
+          How much did I keep?
+        </button>
+        <button className="light" onClick={() => start(true)}>
+          Stump a grown-up {ready ? "· last two paid days" : "· practice"}
+        </button>
+        <small>
+          {ready
+            ? "Compare two reviewed days with similar work. Only totals appear."
+            : "Practice until two comparable days are ready."}
+        </small>
+      </div>
+      <div className="box pile">
+        <h2>Savings goal</h2>
+        <p>
+          Set aside {usd(book.total.saved)}{" "}
+          {book.goal > 0 && "of " + usd(book.goal)}. Moving savings does not
+          change your costs.
+        </p>
+        {adult && (
+          <>
+            <Field label="Goal ($)" value={goal} onChange={target} />
+            <button
+              className="light"
+              onClick={() =>
+                cents(goal) !== null
+                  ? send({ op: "goal", cents: cents(goal) })
+                  : toast.error("Add an amount")
+              }
+            >
+              Set goal
+            </button>
+            <button className="sub" onClick={() => entry("save")}>
+              Set aside money
+            </button>
+          </>
+        )}
+      </div>
+      {adult && (
+        <div className="box pile">
+          <h2>Monthly review · {m}</h2>
+          {book.monthly[m] && (
+            <>
+              <Report
+                s={book.monthly[m]}
+                pro
+                closed={book.months.includes(m)}
+              />
+              {book.months.includes(m) ? (
+                <p>Reviewed ✓</p>
+              ) : (
+                m < book.today.slice(0, 7) && (
+                  <button
+                    className="act"
+                    onClick={() => send({ op: "month", day: d })}
+                  >
+                    Confirm all days and close month
+                  </button>
+                )
+              )}
+            </>
+          )}
+          <a
+            className="light"
+            download="my-cashbook.json"
+            href={
+              "data:application/json;charset=utf-8," +
+              encodeURIComponent(JSON.stringify(book, null, 2))
+            }
+          >
+            Download my records
+          </a>
+        </div>
+      )}
+    </>
+  );
+}

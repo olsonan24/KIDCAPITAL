@@ -40,8 +40,12 @@ export default function KidLogin() {
       <div className="relative mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
         <div className="mb-6 flex flex-col items-center">
           <KidCapitalLogo size={80} />
-          <h1 className="mt-4 font-play text-4xl font-black tracking-tight text-slate-900">Kid Log In</h1>
-          <p className="mt-2 font-play text-sm text-slate-500">Time to run the route!</p>
+          <h1 className="mt-4 font-play text-4xl font-black tracking-tight text-slate-900">
+            Kid Log In
+          </h1>
+          <p className="mt-2 font-play text-sm text-slate-500">
+            Open your business.
+          </p>
         </div>
         <div className="kid-card p-8">
           <form onSubmit={onSubmit} className="space-y-6">
@@ -62,7 +66,7 @@ export default function KidLogin() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="pin" className="font-play text-base">
-                Your 4-digit PIN
+                Your 4 to 6 digit PIN
               </Label>
               <Input
                 id="pin"
@@ -90,7 +94,11 @@ export default function KidLogin() {
         </div>
         <div className="mt-8 text-center text-sm text-slate-500">
           Parent?{" "}
-          <Link to="/login/parent" className="font-semibold text-slate-900 underline" data-testid="kid-to-parent-login">
+          <Link
+            to="/login/parent"
+            className="font-semibold text-slate-900 underline"
+            data-testid="kid-to-parent-login"
+          >
             Go to parent login
           </Link>
         </div>

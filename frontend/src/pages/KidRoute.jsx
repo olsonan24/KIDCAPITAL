@@ -1,17 +1,29 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Map, AdvancedMarker, useMap, useMapsLibrary } from "@vis.gl/react-google-maps";
+import {
+  Map,
+  AdvancedMarker,
+  useMap,
+  useMapsLibrary,
+} from "@vis.gl/react-google-maps";
 import { http } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { KidCapitalLogo } from "@/components/KidCapitalLogo";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { ArrowLeft, Sparkles, Play, MapPin, Loader2, AlertTriangle } from "lucide-react";
+import {
+  ArrowLeft,
+  Sparkles,
+  Play,
+  MapPin,
+  Loader2,
+  AlertTriangle,
+} from "lucide-react";
 
 const MAP_ID = "kidcapital_map";
 const FALLBACK_CENTER = { lat: 40.7128, lng: -74.006 }; // NYC default
 
-export default function KidRoute() {
+export default function KidRoute({ allowMaps = false }) {
   const nav = useNavigate();
   const [loading, setLoading] = useState(true);
   const [route, setRoute] = useState(null);
@@ -36,20 +48,21 @@ export default function KidRoute() {
             ...s,
             lat: s.lat ?? null,
             lng: s.lng ?? null,
-          }))
+          })),
         );
       })
       .catch(() => toast.error("Couldn't load route"))
       .finally(() => setLoading(false));
 
-    if ("geolocation" in navigator) {
+    if (allowMaps && "geolocation" in navigator) {
       navigator.geolocation.getCurrentPosition(
-        (p) => setUserCoords({ lat: p.coords.latitude, lng: p.coords.longitude }),
+        (p) =>
+          setUserCoords({ lat: p.coords.latitude, lng: p.coords.longitude }),
         () => {},
-        { timeout: 5000 }
+        { timeout: 5000 },
       );
     }
-  }, []);
+  }, [allowMaps]);
 
   // Geocode any stops that don't have lat/lng
   useEffect(() => {
@@ -67,20 +80,22 @@ export default function KidRoute() {
               const loc = res.results[0].geometry.location;
               return { ...s, lat: loc.lat(), lng: loc.lng() };
             }
-          } catch (e) {
-            console.warn("geocode failed for", s.address, e);
-          }
+          } catch (e) {}
           return s;
-        })
+        }),
       );
       setStops(updated);
     })();
   }, [geocodingLib, stops.length]); // eslint-disable-line
 
-  const pendingStops = useMemo(() => stops.filter((s) => !s.completed && s.lat != null && s.lng != null), [stops]);
+  const pendingStops = useMemo(
+    () => stops.filter((s) => !s.completed && s.lat != null && s.lng != null),
+    [stops],
+  );
   const center = useMemo(() => {
     if (userCoords) return userCoords;
-    if (pendingStops[0]) return { lat: pendingStops[0].lat, lng: pendingStops[0].lng };
+    if (pendingStops[0])
+      return { lat: pendingStops[0].lat, lng: pendingStops[0].lng };
     return FALLBACK_CENTER;
   }, [userCoords, pendingStops]);
 
@@ -92,8 +107,14 @@ export default function KidRoute() {
     setOptimizing(true);
     try {
       const ds = new routesLib.DirectionsService();
-      const origin = userCoords || { lat: pendingStops[0].lat, lng: pendingStops[0].lng };
-      const destination = { lat: pendingStops[pendingStops.length - 1].lat, lng: pendingStops[pendingStops.length - 1].lng };
+      const origin = userCoords || {
+        lat: pendingStops[0].lat,
+        lng: pendingStops[0].lng,
+      };
+      const destination = {
+        lat: pendingStops[pendingStops.length - 1].lat,
+        lng: pendingStops[pendingStops.length - 1].lng,
+      };
       const waypoints = pendingStops.slice(0, -1).map((s) => ({
         location: { lat: s.lat, lng: s.lng },
         stopover: true,
@@ -114,14 +135,19 @@ export default function KidRoute() {
 
       // Reorder stops according to waypoint_order
       const order = result.routes[0].waypoint_order || [];
-      const reorderedPending = [...order.map((i) => pendingStops[i]), pendingStops[pendingStops.length - 1]];
+      const reorderedPending = [
+        ...order.map((i) => pendingStops[i]),
+        pendingStops[pendingStops.length - 1],
+      ];
       const completed = stops.filter((s) => s.completed);
       const others = stops.filter(
-        (s) => !s.completed && (s.lat == null || s.lng == null)
+        (s) => !s.completed && (s.lat == null || s.lng == null),
       );
       setStops([...completed, ...reorderedPending, ...others]);
       setOptimized(true);
-      toast.success(`Route optimized — ${(meters / 1000).toFixed(2)} km, ~${Math.round(secs / 60)} min walking`);
+      toast.success(
+        `Route optimized — ${(meters / 1000).toFixed(2)} km, ~${Math.round(secs / 60)} min walking`,
+      );
     } catch (e) {
       toast.error("Couldn't optimize: " + (e.message || "unknown error"));
     } finally {
@@ -147,7 +173,8 @@ export default function KidRoute() {
     );
   }
 
-  const mapsEnabled = Boolean(process.env.REACT_APP_GOOGLE_MAPS_API_KEY);
+  const mapsEnabled =
+    allowMaps && Boolean(process.env.REACT_APP_GOOGLE_MAPS_API_KEY);
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-50 pb-10">
@@ -167,9 +194,12 @@ export default function KidRoute() {
         </div>
 
         <div className="mt-4 text-center">
-          <h1 className="font-play text-3xl font-black tracking-tight text-slate-900">My route</h1>
+          <h1 className="font-play text-3xl font-black tracking-tight text-slate-900">
+            My route
+          </h1>
           <p className="mt-1 font-play text-sm text-slate-500">
-            {stops.length} stop{stops.length === 1 ? "" : "s"} · {pendingStops.length} to go
+            {stops.length} stop{stops.length === 1 ? "" : "s"} ·{" "}
+            {pendingStops.length} to go
           </p>
         </div>
 
@@ -186,7 +216,11 @@ export default function KidRoute() {
                   disableDefaultUI={false}
                   style={{ width: "100%", height: "100%" }}
                 >
-                  <StopMarkers stops={stops} userCoords={userCoords} encodedPath={encodedPath} />
+                  <StopMarkers
+                    stops={stops}
+                    userCoords={userCoords}
+                    encodedPath={encodedPath}
+                  />
                 </Map>
               </ErrorBoundary>
             ) : (
@@ -198,9 +232,18 @@ export default function KidRoute() {
         {/* Stats strip */}
         {optimized && (
           <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-white p-3 shadow-sm">
-            <Stat label="Distance" value={`${(totalMeters / 1000).toFixed(2)} km`} />
-            <Stat label="Walking" value={`${Math.round(totalSeconds / 60)} min`} />
-            <Stat label="Earn" value={`$${pendingStops.reduce((s, x) => s + x.weekly_price, 0).toFixed(2)}`} />
+            <Stat
+              label="Distance"
+              value={`${(totalMeters / 1000).toFixed(2)} km`}
+            />
+            <Stat
+              label="Walking"
+              value={`${Math.round(totalSeconds / 60)} min`}
+            />
+            <Stat
+              label="Job prices"
+              value={`$${pendingStops.reduce((s, x) => s + x.weekly_price, 0).toFixed(2)}`}
+            />
           </div>
         )}
 
@@ -212,12 +255,16 @@ export default function KidRoute() {
             className="h-14 rounded-full bg-sky-500 font-play text-base font-bold text-white shadow-[0_6px_0_0_rgba(14,165,233,0.7)] hover:bg-sky-600"
             data-testid="optimize-btn"
           >
-            {optimizing ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Sparkles className="mr-2 h-5 w-5" />}
+            {optimizing ? (
+              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+            ) : (
+              <Sparkles className="mr-2 h-5 w-5" />
+            )}
             {optimized ? "Re-optimize route" : "Optimize with Google"}
           </Button>
           <Button
             onClick={startWork}
-            disabled={pendingStops.length === 0}
+            disabled={!stops.some((s) => !s.completed)}
             className="h-14 rounded-full bg-emerald-500 font-play text-base font-bold text-white shadow-[0_6px_0_0_rgba(16,185,129,0.7)] hover:bg-emerald-600"
             data-testid="start-work-btn"
           >
@@ -236,13 +283,17 @@ export default function KidRoute() {
             >
               <div
                 className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl font-play text-sm font-black ${
-                  s.completed ? "bg-emerald-400 text-white" : "bg-sky-100 text-sky-600"
+                  s.completed
+                    ? "bg-emerald-400 text-white"
+                    : "bg-sky-100 text-sky-600"
                 }`}
               >
                 {s.completed ? "✓" : i + 1}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="font-play text-sm font-bold text-slate-900">{s.neighbor_name}</div>
+                <div className="font-play text-sm font-bold text-slate-900">
+                  {s.neighbor_name}
+                </div>
                 <div className="flex items-center gap-1 text-[11px] text-slate-500">
                   <MapPin className="h-3 w-3" />
                   <span className="truncate">{s.address}</span>
@@ -310,7 +361,10 @@ function StopMarkers({ stops, userCoords, encodedPath }) {
       )}
       {stops.map((s, i) =>
         s.lat == null || s.lng == null ? null : (
-          <AdvancedMarker key={s.subscription_id} position={{ lat: s.lat, lng: s.lng }}>
+          <AdvancedMarker
+            key={s.subscription_id}
+            position={{ lat: s.lat, lng: s.lng }}
+          >
             <div
               className={`flex h-9 w-9 items-center justify-center rounded-full border-2 border-white font-play text-sm font-black text-white shadow-lg ${
                 s.completed ? "bg-emerald-500" : "bg-sky-500"
@@ -319,7 +373,7 @@ function StopMarkers({ stops, userCoords, encodedPath }) {
               {s.completed ? "✓" : i + 1}
             </div>
           </AdvancedMarker>
-        )
+        ),
       )}
     </>
   );
@@ -329,9 +383,11 @@ function MapFallback() {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-sky-50 to-yellow-50 p-6 text-center">
       <AlertTriangle className="h-6 w-6 text-yellow-500" />
-      <div className="font-play text-sm font-bold text-slate-700">Map needs Google billing</div>
+      <div className="font-play text-sm font-bold text-slate-700">
+        Use the job list
+      </div>
       <p className="max-w-[80%] text-xs text-slate-500">
-        Enable billing on your Google Cloud project to activate Maps. Your route still works — scroll to see the list.
+        Use the list below with a grown-up.
       </p>
     </div>
   );
@@ -340,8 +396,12 @@ function MapFallback() {
 function Stat({ label, value }) {
   return (
     <div className="text-center">
-      <div className="font-play text-[10px] font-semibold uppercase tracking-widest text-slate-400">{label}</div>
-      <div className="font-play text-base font-bold text-slate-900">{value}</div>
+      <div className="font-play text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+        {label}
+      </div>
+      <div className="font-play text-base font-bold text-slate-900">
+        {value}
+      </div>
     </div>
   );
 }

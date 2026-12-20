@@ -1,15 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { toPng } from "html-to-image";
-import { Map, AdvancedMarker, useMap, useMapsLibrary } from "@vis.gl/react-google-maps";
+import {
+  Map,
+  AdvancedMarker,
+  useMap,
+  useMapsLibrary,
+} from "@vis.gl/react-google-maps";
 import { http } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { KidCapitalLogo } from "@/components/KidCapitalLogo";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { ShiftCard } from "@/components/ShiftCard";
-import { Check, Play, Flag, ArrowLeft, Loader2, Trophy, Coins, Clock, TrendingUp, AlertTriangle, Download, Share2 } from "lucide-react";
+import {
+  Check,
+  Play,
+  Flag,
+  ArrowLeft,
+  Loader2,
+  AlertTriangle,
+} from "lucide-react";
 
 const MAP_ID = "kidcapital_work_map";
 const FALLBACK_CENTER = { lat: 40.7128, lng: -74.006 };
@@ -17,13 +27,9 @@ const FALLBACK_CENTER = { lat: 40.7128, lng: -74.006 };
 const BADGE_LABEL = {
   route_complete: "🏆 Route Complete!",
   five_star_hustler: "⚡ 5-Stop Hustler!",
-  fifty_dollar_day: "💰 $50 Day!",
-  speed_demon: "🚀 Speed Demon!",
-  quick_start: "👑 Quick Start!",
-  door_knocker: "🚪 Door Knocker!",
 };
 
-export default function KidWork() {
+export default function KidWork({ allowMaps = false }) {
   const nav = useNavigate();
   const [starting, setStarting] = useState(false);
   const [session, setSession] = useState(null);
@@ -38,9 +44,11 @@ export default function KidWork() {
 
   // On mount, check for existing active session
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       try {
         const { data } = await http.get("/work/active");
+        if (cancelled) return;
         if (data.active) {
           setSession(data.session);
           setRoute(data.route);
@@ -54,9 +62,13 @@ export default function KidWork() {
       }
     })();
     return () => {
-      if (watchId.current != null) navigator.geolocation.clearWatch(watchId.current);
+      cancelled = true;
+      if (watchId.current != null) {
+        navigator.geolocation.clearWatch(watchId.current);
+        watchId.current = null;
+      }
     };
-  }, []);
+  }, []); // eslint-disable-line
 
   // Geocode missing stops
   useEffect(() => {
@@ -76,7 +88,7 @@ export default function KidWork() {
             }
           } catch {}
           return s;
-        })
+        }),
       );
       setStops(updated);
     })();
@@ -86,11 +98,12 @@ export default function KidWork() {
   useEffect(() => {
     if (!session || session.ended_at) return;
 
-    if ("geolocation" in navigator && watchId.current == null) {
+    if (allowMaps && "geolocation" in navigator && watchId.current == null) {
       watchId.current = navigator.geolocation.watchPosition(
-        (p) => setUserCoords({ lat: p.coords.latitude, lng: p.coords.longitude }),
-        (err) => console.warn("GPS error", err),
-        { enableHighAccuracy: true, maximumAge: 2000 }
+        (p) =>
+          setUserCoords({ lat: p.coords.latitude, lng: p.coords.longitude }),
+        () => {},
+        { enableHighAccuracy: true, maximumAge: 2000 },
       );
     }
 
@@ -99,21 +112,28 @@ export default function KidWork() {
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [session]);
+  }, [session, allowMaps]);
 
   const startNewSession = async () => {
     setStarting(true);
     try {
       // Ask for GPS permission upfront
-      if ("geolocation" in navigator) {
+      if (allowMaps && "geolocation" in navigator) {
         navigator.geolocation.getCurrentPosition(
-          (p) => setUserCoords({ lat: p.coords.latitude, lng: p.coords.longitude }),
+          (p) =>
+            setUserCoords({ lat: p.coords.latitude, lng: p.coords.longitude }),
           () => {},
-          { timeout: 4000 }
+          { timeout: 4000 },
         );
       }
-      const { data } = await http.post("/work/start", { subscription_order: [] });
-      setSession({ id: data.session_id, started_at: data.started_at, ended_at: null });
+      const { data } = await http.post("/work/start", {
+        subscription_order: [],
+      });
+      setSession({
+        id: data.session_id,
+        started_at: data.started_at,
+        ended_at: null,
+      });
       setRoute(data.route);
       setStops(data.route?.stops || []);
     } catch (e) {
@@ -130,17 +150,21 @@ export default function KidWork() {
     try {
       const { data } = await http.post(`/work/${session.id}/complete`, {
         subscription_id: subId,
-        lat: userCoords?.lat ?? null,
-        lng: userCoords?.lng ?? null,
       });
       // Update local state
       setStops((arr) =>
-        arr.map((s) => (s.subscription_id === subId ? { ...s, completed: true, completed_at: new Date().toISOString() } : s))
+        arr.map((s) =>
+          s.subscription_id === subId
+            ? { ...s, completed: true, completed_at: new Date().toISOString() }
+            : s,
+        ),
       );
       if (data.new_badges?.length) {
-        data.new_badges.forEach((b) => toast.success(BADGE_LABEL[b] || `New badge: ${b}`));
+        data.new_badges.forEach((b) =>
+          toast.success(BADGE_LABEL[b] || `New badge: ${b}`),
+        );
       } else {
-        toast.success(`+$${(route?.stops?.find((x) => x.subscription_id === subId)?.weekly_price || 0).toFixed(2)}`);
+        toast.success("Job done");
       }
     } catch (e) {
       toast.error(e?.response?.data?.detail || "Couldn't complete");
@@ -158,7 +182,10 @@ export default function KidWork() {
         data._badges = g.data?.badges || [];
       } catch {}
       setRecap(data);
-      if (watchId.current != null) navigator.geolocation.clearWatch(watchId.current);
+      if (watchId.current != null) {
+        navigator.geolocation.clearWatch(watchId.current);
+        watchId.current = null;
+      }
     } catch (e) {
       toast.error(e?.response?.data?.detail || "Couldn't end");
     }
@@ -172,19 +199,29 @@ export default function KidWork() {
     );
   }
 
-  if (recap) return <Recap recap={recap} stops={stops} business={route?.business} />;
+  if (recap)
+    return <Recap recap={recap} stops={stops} business={route?.business} />;
   if (!session || !route) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-slate-500">Loading session…</div>
+      <div className="flex min-h-screen items-center justify-center text-slate-500">
+        Loading session…
+      </div>
     );
   }
 
-  const earned = stops.filter((s) => s.completed).reduce((sum, s) => sum + s.weekly_price, 0);
+  const earned = stops
+    .filter((s) => s.completed)
+    .reduce((sum, s) => sum + s.weekly_price, 0);
   const total = stops.reduce((sum, s) => sum + s.weekly_price, 0);
   const completedCount = stops.filter((s) => s.completed).length;
   const pct = stops.length === 0 ? 0 : (completedCount / stops.length) * 100;
-  const mapsEnabled = Boolean(process.env.REACT_APP_GOOGLE_MAPS_API_KEY);
-  const center = userCoords || (nextStop && nextStop.lat != null ? { lat: nextStop.lat, lng: nextStop.lng } : FALLBACK_CENTER);
+  const mapsEnabled =
+    allowMaps && Boolean(process.env.REACT_APP_GOOGLE_MAPS_API_KEY);
+  const center =
+    userCoords ||
+    (nextStop && nextStop.lat != null
+      ? { lat: nextStop.lat, lng: nextStop.lng }
+      : FALLBACK_CENTER);
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-emerald-50 via-white to-sky-50 pb-10">
@@ -210,7 +247,9 @@ export default function KidWork() {
         <div className="kid-card kid-card-green mt-5 p-5 text-center">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <div className="font-play text-xs font-bold uppercase tracking-widest text-slate-500">Earned</div>
+              <div className="font-play text-xs font-bold uppercase tracking-widest text-slate-500">
+                Job prices · unpaid or paid
+              </div>
               <div
                 key={earned}
                 className="countup mt-1 font-play text-4xl font-black tracking-tighter text-emerald-600"
@@ -220,8 +259,13 @@ export default function KidWork() {
               </div>
             </div>
             <div>
-              <div className="font-play text-xs font-bold uppercase tracking-widest text-slate-500">Time</div>
-              <div className="mt-1 font-play text-4xl font-black tracking-tighter text-slate-900" data-testid="work-timer">
+              <div className="font-play text-xs font-bold uppercase tracking-widest text-slate-500">
+                Time
+              </div>
+              <div
+                className="mt-1 font-play text-4xl font-black tracking-tighter text-slate-900"
+                data-testid="work-timer"
+              >
                 {fmtTime(elapsedSec)}
               </div>
             </div>
@@ -229,7 +273,8 @@ export default function KidWork() {
           <div className="mt-4">
             <Progress value={pct} className="h-3 rounded-full" />
             <div className="mt-2 font-play text-xs font-bold text-slate-500">
-              {completedCount} / {stops.length} stops · ${total.toFixed(2)} possible
+              {completedCount} / {stops.length} stops · ${total.toFixed(2)}{" "}
+              possible
             </div>
           </div>
         </div>
@@ -246,7 +291,11 @@ export default function KidWork() {
                   gestureHandling="greedy"
                   style={{ width: "100%", height: "100%" }}
                 >
-                  <WorkMarkers stops={stops} userCoords={userCoords} nextStop={nextStop} />
+                  <WorkMarkers
+                    stops={stops}
+                    userCoords={userCoords}
+                    nextStop={nextStop}
+                  />
                 </Map>
               </ErrorBoundary>
             ) : (
@@ -258,8 +307,12 @@ export default function KidWork() {
         {/* Next stop highlighted */}
         {nextStop && (
           <div className="kid-card kid-card-yellow mt-4 p-4">
-            <div className="font-play text-xs font-bold uppercase tracking-widest text-yellow-600">Next stop</div>
-            <div className="mt-1 font-play text-xl font-bold text-slate-900">{nextStop.neighbor_name}</div>
+            <div className="font-play text-xs font-bold uppercase tracking-widest text-yellow-600">
+              Next stop
+            </div>
+            <div className="mt-1 font-play text-xl font-bold text-slate-900">
+              {nextStop.neighbor_name}
+            </div>
             <div className="text-sm text-slate-600">{nextStop.address}</div>
             {nextStop.notes && (
               <div className="mt-2 rounded-lg bg-yellow-100 p-2 text-xs italic text-slate-700">
@@ -273,7 +326,7 @@ export default function KidWork() {
               data-testid={`work-complete-${nextStop.subscription_id}`}
             >
               <Check className="mr-2 h-6 w-6" />
-              {completing === nextStop.subscription_id ? "Saving…" : `Done — +$${nextStop.weekly_price.toFixed(2)}`}
+              {completing === nextStop.subscription_id ? "Saving…" : "Job done"}
             </Button>
           </div>
         )}
@@ -288,16 +341,22 @@ export default function KidWork() {
             >
               <div
                 className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl font-play text-sm font-black ${
-                  s.completed ? "bg-emerald-400 text-white" : "bg-slate-100 text-slate-500"
+                  s.completed
+                    ? "bg-emerald-400 text-white"
+                    : "bg-slate-100 text-slate-500"
                 }`}
               >
                 {s.completed ? <Check className="h-4 w-4" /> : i + 1}
               </div>
               <div className="min-w-0 flex-1">
-                <div className={`font-play text-sm font-bold ${s.completed ? "text-slate-500 line-through" : "text-slate-900"}`}>
+                <div
+                  className={`font-play text-sm font-bold ${s.completed ? "text-slate-500 line-through" : "text-slate-900"}`}
+                >
                   {s.neighbor_name}
                 </div>
-                <div className="truncate text-[11px] text-slate-500">{s.address}</div>
+                <div className="truncate text-[11px] text-slate-500">
+                  {s.address}
+                </div>
               </div>
               {!s.completed && (
                 <Button
@@ -360,7 +419,10 @@ function WorkMarkers({ stops, userCoords, nextStop }) {
       )}
       {stops.map((s, i) =>
         s.lat == null || s.lng == null ? null : (
-          <AdvancedMarker key={s.subscription_id} position={{ lat: s.lat, lng: s.lng }}>
+          <AdvancedMarker
+            key={s.subscription_id}
+            position={{ lat: s.lat, lng: s.lng }}
+          >
             <div
               className={`flex items-center justify-center rounded-full border-2 border-white font-play font-black text-white shadow-lg ${
                 s.completed
@@ -373,7 +435,7 @@ function WorkMarkers({ stops, userCoords, nextStop }) {
               {s.completed ? "✓" : i + 1}
             </div>
           </AdvancedMarker>
-        )
+        ),
       )}
     </>
   );
@@ -383,7 +445,9 @@ function MapFallback() {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-emerald-50 to-sky-50 p-6 text-center">
       <AlertTriangle className="h-6 w-6 text-yellow-500" />
-      <div className="font-play text-sm font-bold text-slate-700">Map needs Google billing</div>
+      <div className="font-play text-sm font-bold text-slate-700">
+        Use the job list
+      </div>
       <p className="max-w-[80%] text-xs text-slate-500">
         Session is running — scroll down to check off stops.
       </p>
@@ -391,148 +455,26 @@ function MapFallback() {
   );
 }
 
-function Recap({ recap, stops, business }) {
+function Recap({ recap }) {
   const nav = useNavigate();
-  const cardRef = useRef(null);
-  const [downloading, setDownloading] = useState(false);
-
-  const download = async () => {
-    if (!cardRef.current) return;
-    setDownloading(true);
-    try {
-      const dataUrl = await toPng(cardRef.current, {
-        pixelRatio: 2,
-        backgroundColor: "transparent",
-        cacheBust: true,
-      });
-      const link = document.createElement("a");
-      link.download = `kidcapital-shift-${new Date().toISOString().slice(0, 10)}.png`;
-      link.href = dataUrl;
-      link.click();
-      toast.success("Saved! Share it on socials 📲");
-    } catch (e) {
-      toast.error("Couldn't export card");
-    } finally {
-      setDownloading(false);
-    }
-  };
-
-  const nativeShare = async () => {
-    if (!cardRef.current) return;
-    try {
-      const dataUrl = await toPng(cardRef.current, { pixelRatio: 2, cacheBust: true });
-      const blob = await (await fetch(dataUrl)).blob();
-      const file = new File([blob], "kidcapital-shift.png", { type: "image/png" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: `${business?.kid_name || "Kid"}'s shift`,
-          text: `Just crushed a shift with ${business?.name || "my business"}!`,
-        });
-      } else {
-        await download();
-      }
-    } catch (e) {
-      if (e?.name !== "AbortError") await download();
-    }
-  };
-
-  const badges = recap?._badges || [];
-
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-yellow-50 via-white to-emerald-50">
-      <div className="blob left-[-60px] top-[100px] h-[260px] w-[260px] bg-yellow-300" />
-      <div className="blob right-[-60px] bottom-[100px] h-[240px] w-[240px] bg-emerald-300" />
-      <div className="relative mx-auto max-w-md px-4 py-10">
-        <div className="text-center">
-          <div className="pop mx-auto flex h-24 w-24 items-center justify-center rounded-3xl bg-yellow-400 shadow-[6px_6px_0_0_rgba(15,23,42,0.15)]">
-            <Trophy className="h-12 w-12 text-slate-900" strokeWidth={2.5} />
-          </div>
-          <h1 className="mt-5 font-play text-5xl font-black tracking-tight text-slate-900" data-testid="recap-title">
-            Shift complete!
-          </h1>
-          <p className="mt-2 font-play text-lg text-slate-600">That's how you hustle.</p>
-        </div>
-
-        <div className="kid-card kid-card-yellow mt-8 p-6 text-center">
-          <div className="font-play text-xs font-bold uppercase tracking-widest text-slate-500">You made</div>
-          <div className="mt-1 font-play text-6xl font-black tracking-tighter text-emerald-600" data-testid="recap-earned">
-            ${recap.total_earned.toFixed(2)}
-          </div>
-        </div>
-
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <RecapStat icon={Clock} label="Time" value={fmtTime(recap.duration_seconds)} />
-          <RecapStat icon={Check} label="Stops" value={`${recap.completed_count} / ${recap.total_count}`} />
-          <RecapStat icon={Coins} label="Per stop" value={`~${Math.round(recap.avg_seconds_per_stop)}s`} />
-          <RecapStat icon={TrendingUp} label="Hourly" value={`$${recap.hourly_rate.toFixed(2)}/hr`} />
-        </div>
-
-        {/* Shareable card (hidden off-screen, captured via ref) */}
-        <div className="mt-8">
-          <div className="mb-3 flex items-center justify-between">
-            <div className="font-play text-sm font-bold uppercase tracking-widest text-slate-600">
-              📣 Share your brag
-            </div>
-          </div>
-          <div className="overflow-hidden rounded-3xl bg-white p-4 shadow-sm">
-            <div className="mx-auto" style={{ maxWidth: 540 }}>
-              <div className="origin-top-left scale-[0.65] sm:scale-[0.8]" style={{ transformOrigin: "top left" }}>
-                <ShiftCard
-                  ref={cardRef}
-                  kidName={business?.kid_name || "Founder"}
-                  businessName={business?.name || "My Business"}
-                  recap={recap}
-                  badges={badges}
-                />
-              </div>
-              <div className="h-[220px] sm:h-0" />
-            </div>
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <Button
-              onClick={nativeShare}
-              className="h-12 rounded-full bg-sky-500 font-play text-sm font-bold text-white shadow-[0_4px_0_0_rgba(14,165,233,0.7)] hover:bg-sky-600"
-              data-testid="recap-share"
-            >
-              <Share2 className="mr-2 h-4 w-4" />
-              Share
-            </Button>
-            <Button
-              onClick={download}
-              disabled={downloading}
-              variant="outline"
-              className="h-12 rounded-full font-play text-sm font-bold"
-              data-testid="recap-download"
-            >
-              <Download className="mr-2 h-4 w-4" />
-              {downloading ? "…" : "Download PNG"}
-            </Button>
-          </div>
-        </div>
-
-        <Button
-          onClick={() => nav("/dashboard/kid")}
-          className="mt-8 h-14 w-full rounded-full bg-slate-900 font-play text-base font-bold text-white hover:bg-slate-800"
-          data-testid="recap-home"
-        >
-          Back to dashboard
-        </Button>
+    <main className="desk">
+      <div className="sheet box pile">
+        <h1>Work finished</h1>
+        <h2>
+          {recap.completed_count} of {recap.total_count} jobs done
+        </h2>
+        <p>Time together · {fmtTime(recap.duration_seconds)}</p>
+        <p>
+          Check Money with a grown-up. Finishing a job does not record payment.
+        </p>
+        <button className="act" onClick={() => nav("/dashboard/kid")}>
+          Back to Today
+        </button>
       </div>
-    </div>
+    </main>
   );
 }
-
-function RecapStat({ icon: Icon, label, value }) {
-  return (
-    <div className="kid-card p-4 text-center">
-      <Icon className="mx-auto h-5 w-5 text-slate-600" />
-      <div className="mt-1 font-play text-xl font-black text-slate-900">{value}</div>
-      <div className="font-play text-[10px] font-semibold uppercase tracking-widest text-slate-500">{label}</div>
-    </div>
-  );
-}
-
 function fmtTime(sec) {
   const m = Math.floor(sec / 60);
   const s = Math.floor(sec % 60);

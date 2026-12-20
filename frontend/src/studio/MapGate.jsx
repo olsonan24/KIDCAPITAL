@@ -1,5 +1,5 @@
 import { APIProvider } from "@vis.gl/react-google-maps";
-import { useEffect, useState } from "react";
+import { cloneElement, useEffect, useState } from "react";
 import { http } from "@/lib/api";
 import { Link } from "react-router-dom";
 export default function MapGate({ children }) {
@@ -20,7 +20,7 @@ export default function MapGate({ children }) {
     );
   return biz.maps && process.env.REACT_APP_GOOGLE_MAPS_API_KEY ? (
     <APIProvider apiKey={process.env.REACT_APP_GOOGLE_MAPS_API_KEY}>
-      {children}
+      {cloneElement(children, { allowMaps: true })}
     </APIProvider>
   ) : (
     children

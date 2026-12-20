@@ -20,7 +20,10 @@ export default function ParentLogin() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const { data } = await http.post("/auth/parent/login", { email, password });
+      const { data } = await http.post("/auth/parent/login", {
+        email,
+        password,
+      });
       login(data.token, data.user);
       toast.success(`Welcome back, ${data.user.name}`);
       nav("/dashboard/parent");
@@ -41,8 +44,12 @@ export default function ParentLogin() {
         </Link>
         <Card className="rounded-2xl border-slate-100 shadow-xl">
           <CardContent className="p-8">
-            <h1 className="font-play text-3xl font-black tracking-tight text-slate-900">Parent login</h1>
-            <p className="mt-2 text-sm text-slate-500">Run the books. Watch your kid hustle.</p>
+            <h1 className="font-play text-3xl font-black tracking-tight text-slate-900">
+              Adult login
+            </h1>
+            <p className="mt-2 text-sm text-slate-500">
+              Run the books. Watch your kid hustle.
+            </p>
             <form onSubmit={onSubmit} className="mt-8 space-y-5">
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
@@ -77,13 +84,21 @@ export default function ParentLogin() {
             </form>
             <div className="mt-6 text-center text-sm text-slate-500">
               New here?{" "}
-              <Link to="/register/parent" className="font-semibold text-slate-900 underline" data-testid="parent-to-register">
+              <Link
+                to="/register/parent"
+                className="font-semibold text-slate-900 underline"
+                data-testid="parent-to-register"
+              >
                 Create an account
               </Link>
             </div>
             <div className="mt-4 text-center text-xs text-slate-400">
               Are you the kid?{" "}
-              <Link to="/login/kid" className="font-semibold text-sky-600" data-testid="parent-to-kid-login">
+              <Link
+                to="/login/kid"
+                className="font-semibold text-sky-600"
+                data-testid="parent-to-kid-login"
+              >
                 Kid login →
               </Link>
             </div>
