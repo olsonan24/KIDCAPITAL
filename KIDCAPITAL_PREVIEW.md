@@ -1,0 +1,68 @@
+# KidCapital family preview
+
+This is a review branch based on `bf6acad3993d7d13e72c0374c68af3dd2b7d1af3`. Keep it out of production. Use a fresh local checkout for the steps below. The family game runs before login, has no API dependency and never posts practice money.
+
+## Try it on your own computer
+
+Use Node and Python with a fresh virtual environment. The review build used Node 24, npm 11 and Python 3.12. The existing backend hosting files target Python 3.11. The package manifest declares Yarn Classic, with no committed lockfile. The tested install uses npm with the repository's legacy peer dependency setting. Leave all provider credentials unset.
+
+```sh
+git switch feature/kidcapital-learn-by-doing
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements-dev.txt
+cd frontend
+npm install --legacy-peer-deps --no-package-lock
+CI=true npm test -- --watchAll=false --runInBand
+REACT_APP_BACKEND_URL='' CI=true GENERATE_SOURCEMAP=false npm run build
+cd ..
+python backend/tests/local_preview.py
+```
+
+Open [the local app](http://127.0.0.1:8731) and [API health](http://127.0.0.1:8731/api/health). The test launcher serves the actual static build, routes deep links and runs FastAPI against a fresh in-memory mock database. It binds only to loopback. Stopping the process clears the records. Never deploy this launcher or real credentials with these fixtures.
+
+| Synthetic account | Login | Password or PIN |
+| --- | --- | --- |
+| Start adult | test_parent@test.com | testpass123 |
+| Start child | maxninja | 1234 |
+| Grow adult | grow@example.org | testpass123 |
+| Scale adult | scale@example.org | testpass123 |
+
+Try Play together and ask for the costs. Next, log in as the child and record $30. Sign out, switch to the Start adult, approve the payment, enter $22 spent and close the day. Open Today and compare a $22 order to a $17 delivered quote. Test two extra sales at $2 with $1 cost each. Record your prediction. For a second checked day you can use the date control to enter the first day's figures on an earlier date. Use only invented numbers.
+
+## Run the checks
+
+Use a second terminal from the repository root with the virtual environment active. Start a fresh local server before each suite. The HTTP tests create records and must run only against disposable data. Leave `KC_STRIPE_INTEGRATION` unset.
+
+```sh
+source .venv/bin/activate
+REACT_APP_BACKEND_URL=http://127.0.0.1:8731 python -m pytest -q backend/tests
+python -m playwright install chromium
+KC_SHOTS=/tmp/kidcapital-screens python backend/tests/browser_check.py
+```
+
+The browser script accepts `CHROMIUM_BIN` for a locally installed Chromium. It exercises solo and handoff play, retries, a transfer question, keyboard focus, reduced motion, larger text, drafts and review, quotes and pricing, learning, work resume without maps, adult and family creation, a public link, a missing checkout identifier, certificates, family switching and the two advanced tool sets. It captures synthetic screens at 320, 390, 768 and 1440 CSS pixels. It blocks outside HTTPS. No external maps, real MongoDB, real checkout, real users or hosted API were used. Stripe state changes are simulated in unit tests. Four provider checks require separate Stripe test configuration.
+
+## Isolated hosted preview
+
+The existing Vercel team inventories showed no matching linked project. Confirm a team, a project linked to `olsonan24/KIDCAPITAL` and an isolated FastAPI hostname first. A new project can make its first deployment production. No project creation, DNS changes, production data access or promotion are part of this preview.
+
+- Configure the verified project's preview environment only. Frontend root is `frontend`, build command `npm run build`, output `build`. Verify the install command against the manifest and check the SPA rewrites in `frontend/vercel.json` on refresh. Set `REACT_APP_BACKEND_URL` to the API origin without `/api`. Leave `REACT_APP_GOOGLE_MAPS_API_KEY` unset for manual routes.
+- Run `uvicorn server:app --host 0.0.0.0 --port "$PORT"` from `backend` using `requirements.txt`. Provide fresh `MONGO_URL`, `DB_NAME`, `JWT_SECRET`, the exact comma-separated `CORS_ORIGINS` and a trusted `FRONTEND_ORIGIN`. Check `/api/health`, the deployed commit, guest and authenticated flows and public route before distributing the URL. Test two families against the real isolated MongoDB, including simultaneous approvals.
+- Service checkout uses a test-only `STRIPE_API_KEY` and `STRIPE_WEBHOOK_SECRET` for `/api/webhook/stripe`. Test completed and asynchronous payments, refund changes and dispute creation and closure. Check one payment per service period. A redirect, job or signup never counts as a payment. Confirm gross and actual fees with the adult, matching existing manual entries first.
+- Household billing is off by default. After owner approval use separate monthly USD `GROW_TEST_PRICE` and `SCALE_TEST_PRICE`, `PLAN_WEBHOOK_SECRET` for `/api/webhook/plans` and `KC_TEST_PLANS=enabled` on an isolated test environment only. Subscribe to invoice paid and failed, subscription updated and deleted, and expired checkout. Test purchase, duplicate events, cancellation, resume, failed renewal, plan change after expiry and reconciliation of abandoned checkout with Stripe before release. No live-key path is provided.
+- Optional pilot overrides in cents are `GROW_PRICE_CENTS`, `SCALE_PRICE_CENTS`, `GROW_THRESHOLD_CENTS` and `SCALE_THRESHOLD_CENTS`. Defaults are 900, 3900, 10000 and 100000 respectively. The higher monthly price replaces the lower one. Eligibility uses one business at a time. Paid access belongs to the household through its paid period. Plan changes wait until the prior subscription ends.
+
+## Migration and rollback
+
+Back up the isolated database before testing an upgrade. Reading an old record supplies defaults without a rewrite. Repeated reads do not import payments. A first write creates a revision-checked `books` document for one business. Memberships are separate. Existing certificates, names, logos, children and investors stay in place. Existing customer pages are private until reviewed and republished by an adult. Review the name, description, service label, slug and image first. Enable supervised jobs separately. Choose the time zone before entering money.
+
+Check historical receipts against statements by date. Enter only missing cash, actual costs and actual fees once. Compare Stripe items in Money before approving. Never treat old stops, subscription status or work estimates as deposits. Voids and corrections preserve history and reopen affected periods. Recheck affected experiments and adult invitations after changes. Savings and financing do not count as costs. The receipt is a pre-income-tax cash result. It can differ from accounting profit.
+
+To roll back this review, stop the local process or remove the isolated preview. Close the PR without merging. If testing on an isolated stack, stop writes and test webhooks first, export any needed records, then restore the prior frontend, backend and matching pre-test snapshot together. Avoid attaching an older build to these new records. No production rollback is needed.
+
+## Before a public launch
+
+- Review child privacy notices, consent, PIN protections, deletion and retention for accounts, addresses, payment events, old routes and exports. The preview has adult controls and a manual route alternative. It does not establish legal compliance or automate a full deletion workflow. Review legacy public assets manually.
+- Load-test the revision-checked journal. It currently keeps one document per business. Plan partitioning before reaching MongoDB's document limit. Check dispute adjustments, partial refunds, checkout reconciliation and actual processor fees with the provider. Check real maps with a restricted preview key and supervised adults if that option is needed.
+- Run the parent-observed pilot with permission. Give a new case without hints. Ask which day left more and why, then ask what to check next. Aim for eight independent explanations out of ten. With adults, count returns to compare an experiment within 14 days and ask which paid tool changed a decision. Use aggregate counts only. No pilot results or price validation are claimed.
