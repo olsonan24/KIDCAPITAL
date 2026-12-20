@@ -1,7 +1,7 @@
 import "@/App.css";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
-import { APIProvider } from "@vis.gl/react-google-maps";
+import { lazy, Suspense } from "react";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import Landing from "@/pages/Landing";
 import ParentLogin from "@/pages/ParentLogin";
@@ -10,25 +10,33 @@ import KidLogin from "@/pages/KidLogin";
 import ParentDashboard from "@/pages/ParentDashboard";
 import BusinessSetup from "@/pages/BusinessSetup";
 import KidDashboard from "@/pages/KidDashboard";
-import KidCanvass from "@/pages/KidCanvass";
-import KidRoute from "@/pages/KidRoute";
-import KidWork from "@/pages/KidWork";
+const KidCanvass = lazy(() => import("@/pages/KidCanvass"));
+const KidRoute = lazy(() => import("@/pages/KidRoute"));
+const KidWork = lazy(() => import("@/pages/KidWork"));
 import NeighborSignup from "@/pages/NeighborSignup";
 import PaymentSuccess from "@/pages/PaymentSuccess";
 
-const MAPS_KEY = process.env.REACT_APP_GOOGLE_MAPS_API_KEY;
+const MapGate = lazy(() => import("./studio/MapGate"));
 
 function Protected({ children, role }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="flex items-center justify-center min-h-screen text-slate-500">Loading…</div>;
-  if (!user) return <Navigate to={role === "kid" ? "/login/kid" : "/login/parent"} replace />;
+  if (loading)
+    return (
+      <div className="flex items-center justify-center min-h-screen text-slate-500">
+        Loading…
+      </div>
+    );
+  if (!user)
+    return (
+      <Navigate to={role === "kid" ? "/login/kid" : "/login/parent"} replace />
+    );
   if (role && user.role !== role) return <Navigate to="/" replace />;
   return children;
 }
 
 function App() {
   return (
-    <APIProvider apiKey={MAPS_KEY || ""} libraries={["places", "geometry", "routes"]}>
+    <Suspense fallback={<p>Opening…</p>}>
       <AuthProvider>
         <Toaster position="top-center" richColors />
         <div className="App">
@@ -66,7 +74,9 @@ function App() {
                 path="/kid/canvass"
                 element={
                   <Protected role="kid">
-                    <KidCanvass />
+                    <MapGate>
+                      <KidCanvass />
+                    </MapGate>
                   </Protected>
                 }
               />
@@ -74,7 +84,9 @@ function App() {
                 path="/kid/route"
                 element={
                   <Protected role="kid">
-                    <KidRoute />
+                    <MapGate>
+                      <KidRoute />
+                    </MapGate>
                   </Protected>
                 }
               />
@@ -82,18 +94,23 @@ function App() {
                 path="/kid/work"
                 element={
                   <Protected role="kid">
-                    <KidWork />
+                    <MapGate>
+                      <KidWork />
+                    </MapGate>
                   </Protected>
                 }
               />
               <Route path="/signup/:slug" element={<NeighborSignup />} />
-              <Route path="/signup/:slug/success" element={<PaymentSuccess />} />
+              <Route
+                path="/signup/:slug/success"
+                element={<PaymentSuccess />}
+              />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </BrowserRouter>
         </div>
       </AuthProvider>
-    </APIProvider>
+    </Suspense>
   );
 }
 

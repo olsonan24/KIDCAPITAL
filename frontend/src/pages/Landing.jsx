@@ -1,252 +1,370 @@
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { ArrowRight, Sparkles, Trophy, Wallet, Users, CheckCircle2 } from "lucide-react";
-import { KidCapitalLogo } from "@/components/KidCapitalLogo";
+import { ArrowRight, Search, Users, RotateCcw, Lock } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import "../studio/stand.css";
 
-const HERO_IMG =
-  "https://images.unsplash.com/photo-1765635648081-73f1e9e2189a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTF8MHwxfHNlYXJjaHwzfHxraWQlMjBzdXBlcmhlcm98ZW58MHx8fHwxNzc2NDUyNTE0fDA&ixlib=rb-4.1.0&q=85";
-const COIN_IMG =
-  "https://images.unsplash.com/photo-1691404819847-dab7d769aca7?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzd8MHwxfHNlYXJjaHwyfHxnb2xkJTIwY29pbiUyMDNkfGVufDB8fHx8MTc3NjQ1MjUxNHww&ixlib=rb-4.1.0&q=85";
-const HIGH_FIVE =
-  "https://images.unsplash.com/photo-1756982784534-ff7ba8b6daab?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHwzfHxwYXJlbnQlMjBhbmQlMjBraWQlMjBoaWdoJTIwZml2ZXxlbnwwfHx8fDE3NzY0NTI1MDd8MA&ixlib=rb-4.1.0&q=85";
-
-export default function Landing() {
+export const usd = (c) =>
+  (c < 0 ? "−" : "") + "$" + (Math.abs(c) / 100).toFixed(c % 100 ? 2 : 0);
+const example = [
+  [3000, 2200],
+  [2000, 800],
+];
+export function Game({ days = example, exit }) {
+  const [step, set] = useState("pick"),
+    [duo, together] = useState(false),
+    [votes, vote] = useState([]),
+    [answer, pick] = useState(null),
+    [trial, tryIt] = useState(null),
+    [cup, guess] = useState(null);
+  const ref = useRef();
+  const custom = days !== example;
+  const names = custom ? ["Day one", "Day two"] : ["Saturday", "Sunday"];
+  const kept = days.map(([a, b]) => a - b),
+    win = kept[0] === kept[1] ? 2 : +(kept[1] > kept[0]);
+  const phase = ["pick", "pass", "cost", "show"].includes(step)
+    ? 1
+    : step === "beat"
+      ? 2
+      : 3;
+  useEffect(() => {
+    ref.current?.focus({ preventScroll: true });
+  }, [step]);
+  function choose(i) {
+    if (step === "pick") {
+      vote([...votes, i]);
+      set(duo && !votes.length ? "pass" : "cost");
+    } else {
+      pick(i);
+      set("show");
+    }
+  }
+  const reset = () => {
+    set("pick");
+    together(false);
+    vote([]);
+    pick(null);
+    tryIt(null);
+    guess(null);
+  };
   return (
-    <div className="min-h-screen bg-white">
-      {/* NAV */}
-      <header
-        data-testid="landing-header"
-        className="sticky top-0 z-50 border-b border-slate-100 bg-white/70 backdrop-blur-xl"
-      >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 md:px-12">
-          <Link to="/" className="flex items-center gap-2" data-testid="brand-logo">
-            <KidCapitalLogo size={40} withWordmark />
-          </Link>
-          <nav className="hidden items-center gap-8 md:flex">
-            <a href="#how" className="text-sm font-medium text-slate-600 hover:text-slate-900">How it works</a>
-            <a href="#metrics" className="text-sm font-medium text-slate-600 hover:text-slate-900">Metrics</a>
-            <a href="#pricing" className="text-sm font-medium text-slate-600 hover:text-slate-900">For kids</a>
-          </nav>
-          <div className="flex items-center gap-2">
-            <Link to="/login/kid">
-              <Button variant="ghost" className="rounded-full" data-testid="nav-kid-login">
-                Kid login
-              </Button>
-            </Link>
-            <Link to="/login/parent">
-              <Button variant="outline" className="rounded-full" data-testid="nav-parent-login">
-                Parent login
-              </Button>
-            </Link>
-            <Link to="/register/parent">
-              <Button
-                className="rounded-full bg-slate-900 text-white hover:bg-slate-800"
-                data-testid="nav-get-started"
+    <section ref={ref} tabIndex={-1} className="content" aria-live="polite">
+      <div className="meta">
+        <span className="steps">
+          {[1, 2, 3].map((n) => (
+            <i key={n} className={n <= phase ? "on" : ""} />
+          ))}
+        </span>
+        {custom
+          ? "Family challenge"
+          : duo && step === "pick"
+            ? votes.length
+              ? "Grown-up’s turn"
+              : "Your turn"
+            : "Lemonade stand"}{" "}
+        {!custom && `· ${phase} of 3`}
+      </div>
+      {step === "pass" && (
+        <>
+          <h1>Pass the phone.</h1>
+          <p>Your choice is hidden. Let a grown-up pick next.</p>
+          <button className="primary" onClick={() => set("pick")}>
+            Ready to pick <ArrowRight />
+          </button>
+        </>
+      )}
+      {["pick", "cost", "show"].includes(step) && (
+        <>
+          <h1>
+            {step === "pick"
+              ? "Which day did you keep more money?"
+              : step === "cost"
+                ? "Which day left more?"
+                : win === 2
+                  ? "They tied!"
+                  : names[win] + " wins!"}
+          </h1>
+          <p className="intro">
+            {step === "pick"
+              ? "Pick a day or ask for a clue."
+              : step === "cost"
+                ? (votes.includes(2)
+                    ? "Good question! You needed the costs. "
+                    : "Check the costs. ") + "Take away what you spent."
+                : (answer === win
+                    ? "You got it. "
+                    : "Look at the money left. ") +
+                  (win === 2
+                    ? "Both days had the same result."
+                    : names[win] +
+                      " left " +
+                      usd(Math.abs(kept[1] - kept[0])) +
+                      " more.")}
+          </p>
+          <div className={custom ? "homecase receipts" : "receipts"}>
+            {days.map(([got, cost], i) => (
+              <button
+                key={i}
+                disabled={step === "show"}
+                className="receipt"
+                onClick={() => choose(i)}
               >
-                Get started
-              </Button>
-            </Link>
+                <span className="day">{names[i]}</span>
+                <span className="slip">
+                  {step === "show" ? (
+                    <>
+                      <span className="math">
+                        {usd(got)} − {usd(cost)}
+                      </span>
+                      <span className="balance">
+                        <i
+                          style={{
+                            width:
+                              (got ? Math.max(0, (kept[i] * 100) / got) : 0) +
+                              "%",
+                          }}
+                        />
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="help">Money in</span>
+                      <strong className="dollars">{usd(got)}</strong>
+                    </>
+                  )}
+                </span>
+                <span key={step} className="stub revealCost">
+                  {step === "show" ? (
+                    <b className="total">
+                      {kept[i] < 0 ? "Lost " : "Kept "}
+                      {usd(Math.abs(kept[i]))}
+                    </b>
+                  ) : (
+                    <>
+                      Spent{" "}
+                      {step === "pick" ? (
+                        <span className="qmark">?</span>
+                      ) : (
+                        usd(cost)
+                      )}
+                    </>
+                  )}
+                </span>
+              </button>
+            ))}
           </div>
+          {step === "pick" && (
+            <>
+              <button className="primary" onClick={() => choose(2)}>
+                <Search size={22} />
+                Show me the costs
+              </button>
+              {!duo && (
+                <button className="link" onClick={() => together(true)}>
+                  <Users size={21} />
+                  Play together
+                </button>
+              )}
+            </>
+          )}
+          {step === "cost" && (
+            <>
+              <button className="second" onClick={() => choose(2)}>
+                They tie
+              </button>
+              {duo && (
+                <p>
+                  First picks ·{" "}
+                  {votes.map((v) => names[v] || "Asked for costs").join(" / ")}
+                </p>
+              )}
+            </>
+          )}
+          {step === "show" && (
+            <>
+              {custom ? (
+                <p>Which number helped you decide? What would you change?</p>
+              ) : (
+                <>
+                  <details>
+                    <summary>What does “kept” mean?</summary>Profit is what’s
+                    left after all the costs.
+                  </details>
+                  <button className="primary" onClick={() => set("beat")}>
+                    Can you beat Sunday? <ArrowRight />
+                  </button>
+                </>
+              )}
+              <button className="link" onClick={() => set("cost")}>
+                Check the numbers again
+              </button>
+            </>
+          )}
+        </>
+      )}
+      {step === "beat" && (
+        <>
+          <h1>Can you beat $12?</h1>
+          <p>Start from Saturday’s $8 each time.</p>
+          {[
+            "Sell 2 more cups at $2 each. Each costs $1 to make.",
+            "Buy the same supplies for $5 less.",
+          ].map((s, i) => (
+            <button
+              className="option"
+              key={s}
+              aria-pressed={trial === i}
+              onClick={() => tryIt(i)}
+            >
+              {s}
+            </button>
+          ))}
+          {trial !== null && (
+            <>
+              <p className="note">
+                {trial
+                  ? "$30 − $17 = $13. You beat Sunday without selling another cup."
+                  : "$34 − $24 = $10. Two extra cups left $2 more. Try the other move."}
+              </p>
+              <button className="primary" onClick={() => set("teach")}>
+                Teach the trick <ArrowRight />
+              </button>
+            </>
+          )}
+        </>
+      )}
+      {step === "teach" && (
+        <>
+          <h1>How many more cups?</h1>
+          <p>
+            Each extra cup leaves $1. How many would give you the same $5 you
+            saved?
+          </p>
+          <div className="answers">
+            {[2, 5, 10].map((n) => (
+              <button
+                className="second answer"
+                key={n}
+                onClick={() => guess(n)}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+          {cup && (
+            <p className="note">
+              {cup} cups × $1 = {usd(cup * 100)}.{" "}
+              {cup === 5 ? "Exactly!" : "Try for $5."}
+            </p>
+          )}
+          {cup === 5 && (
+            <button className="primary" onClick={() => set("card")}>
+              Make my teaching card
+            </button>
+          )}
+        </>
+      )}
+      {step === "card" && (
+        <>
+          <span className="stamp">Profit</span>
+          <h1>You’re the teacher.</h1>
+          <p className="quote">
+            “I found $5 without selling another cup. Can you show me how?”
+          </p>
+          <details>
+            <summary>Show my answer</summary>I bought the same supplies for $17
+            instead of $22.
+          </details>
+          <button className="primary" onClick={() => set("transfer")}>
+            Try a different business
+          </button>
+        </>
+      )}
+      {step === "transfer" && (
+        <>
+          <h1>Which leaves more?</h1>
+          <p>
+            Two small bin jobs pay $6 each and cost $1 each. One big job pays
+            $10 and costs $2.
+          </p>
+          {["Two small jobs", "One big job"].map((x, i) => (
+            <button className="second" key={x} onClick={() => pick(i + 5)}>
+              {x}
+            </button>
+          ))}
+          {answer >= 5 && (
+            <p className="note">
+              {answer === 5 ? "Right!" : "Check both jobs."} $12 − $2 = $10. The
+              big job leaves $8. Would travel time change your choice?
+            </p>
+          )}
+          <Link className="primary" to="/register/parent">
+            Start a business
+          </Link>
+        </>
+      )}
+      {(step !== "pick" || duo || exit) && (
+        <button className="link" onClick={exit || reset}>
+          <RotateCcw size={19} />
+          {exit ? "Back to my business" : "Start over"}
+        </button>
+      )}
+    </section>
+  );
+}
+export default function Landing() {
+  const { user } = useAuth();
+  return (
+    <div className="kc">
+      <header>
+        <div className="wrap bar">
+          <div className="brand">
+            <img src="/logo.svg" alt="" width="34" />
+            <span>
+              Kid<span className="accent">Capital</span>
+            </span>
+          </div>
+          <nav className="miniNav">
+            {user ? (
+              <Link to={"/dashboard/" + user.role}>My business</Link>
+            ) : (
+              <>
+                <Link to="/login/kid">Kid login</Link>
+                <Link to="/login/parent">Adult login</Link>
+                <Link className="pill" to="/register/parent">
+                  Start free
+                </Link>
+              </>
+            )}
+          </nav>
         </div>
       </header>
-
-      {/* HERO */}
-      <section className="relative overflow-hidden grid-bg">
-        <div className="blob left-[-120px] top-[-120px] h-[360px] w-[360px] bg-sky-300" />
-        <div className="blob right-[-100px] top-[40px] h-[320px] w-[320px] bg-yellow-300" />
-        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 py-20 md:grid-cols-2 md:px-12 md:py-28">
-          <div>
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/70 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-slate-700 backdrop-blur">
-              <Sparkles className="h-3.5 w-3.5 text-yellow-500" />
-              Real businesses for real kids
-            </div>
-            <h1 className="font-play text-5xl font-black leading-[0.95] tracking-tighter text-slate-900 md:text-6xl lg:text-7xl">
-              Your kid's first
-              <br />
-              <span className="bg-gradient-to-br from-sky-500 via-sky-600 to-indigo-600 bg-clip-text text-transparent">
-                six-figure lesson.
-              </span>
-            </h1>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-600">
-              KidCapital turns your block into a subscription customer base.
-              Neighbors sign up for services like trash-take-out; your kid runs the route,
-              checks off stops, and watches their profit stack in real time.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link to="/register/parent">
-                <Button
-                  size="lg"
-                  className="w-full rounded-full bg-slate-900 px-8 text-base font-semibold text-white hover:bg-slate-800 sm:w-auto"
-                  data-testid="hero-get-started"
-                >
-                  Launch a business
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </Link>
-              <a href="#how">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="w-full rounded-full border-slate-300 px-8 text-base font-semibold sm:w-auto"
-                  data-testid="hero-learn"
-                >
-                  See how it works
-                </Button>
-              </a>
-            </div>
-            <div className="mt-10 flex items-center gap-6 text-xs font-medium text-slate-500">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                No crypto, no games
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                Stripe-powered
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                Parent supervised
-              </div>
+      <main className="wrap">
+        <div className="board">
+          <div className="art">
+            <picture>
+              <source media="(max-width:760px)" srcSet="/stand-wide.svg" />
+              <img
+                className="land"
+                src="/stand.svg"
+                alt="A lemonade stand selling cups for $2"
+              />
+            </picture>
+            <div className="badge">
+              <i />
+              Practice
             </div>
           </div>
-
-          <div className="relative">
-            <div className="absolute -left-4 -top-4 z-10 rotate-[-4deg] rounded-3xl border-2 border-slate-900 bg-white px-5 py-4 shadow-[6px_6px_0_0_rgba(15,23,42,1)]">
-              <div className="font-play text-xs font-bold uppercase text-slate-500">This week</div>
-              <div className="font-play text-3xl font-black text-slate-900">$312.00</div>
-              <div className="text-xs text-slate-500">26 active neighbors</div>
-            </div>
-            <div className="absolute -right-2 bottom-8 z-10 rotate-[3deg] rounded-3xl border-2 border-slate-900 bg-yellow-300 px-5 py-4 shadow-[6px_6px_0_0_rgba(15,23,42,1)]">
-              <div className="flex items-center gap-2">
-                <Trophy className="h-5 w-5" />
-                <div className="font-play text-sm font-bold">Route complete badge</div>
-              </div>
-              <div className="font-play text-xs font-medium text-slate-700">+50 hustle pts</div>
-            </div>
-            <div className="overflow-hidden rounded-[2rem] border-4 border-slate-900 shadow-[10px_10px_0_0_rgba(15,23,42,1)]">
-              <img src={HERO_IMG} alt="Young entrepreneur" className="h-[520px] w-full object-cover" />
-            </div>
-          </div>
+          <Game />
         </div>
-      </section>
-
-      {/* METRICS STRIP */}
-      <section id="metrics" className="border-y border-slate-100 bg-slate-900 text-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-6 py-12 md:grid-cols-4 md:px-12">
-          {[
-            { k: "Avg. weekly MRR", v: "$184" },
-            { k: "Stops per hour", v: "11" },
-            { k: "Profit margin", v: "78%" },
-            { k: "Retention", v: "94%" },
-          ].map((m) => (
-            <div key={m.k} data-testid={`stat-${m.k}`}>
-              <div className="font-pro text-xs uppercase tracking-[0.2em] text-slate-400">{m.k}</div>
-              <div className="font-pro text-4xl font-black tracking-tighter md:text-5xl">{m.v}</div>
-            </div>
-          ))}
+        <div className="foot">
+          <span className="combo">
+            <Lock size={15} />
+            Practice only. No data saved.
+          </span>
+          <Link to="/register/parent">Start a business →</Link>
         </div>
-      </section>
-
-      {/* HOW IT WORKS */}
-      <section id="how" className="mx-auto max-w-7xl px-6 py-24 md:px-12 md:py-32">
-        <div className="mb-16 max-w-2xl">
-          <div className="text-xs font-bold uppercase tracking-[0.2em] text-sky-600">How it works</div>
-          <h2 className="mt-3 font-play text-4xl font-black tracking-tight text-slate-900 md:text-5xl">
-            Three steps to a real P&amp;L.
-          </h2>
-        </div>
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-          {[
-            {
-              n: "01",
-              icon: Users,
-              t: "Recruit the block",
-              d: "Share your kid's signup page. Neighbors subscribe via Stripe for a weekly service — it's a real recurring business.",
-            },
-            {
-              n: "02",
-              icon: CheckCircle2,
-              t: "Run the route",
-              d: "Your kid opens their mobile dashboard and checks off addresses. Earnings tick up live. Badges unlock. Hustle becomes a habit.",
-            },
-            {
-              n: "03",
-              icon: Wallet,
-              t: "Read the numbers",
-              d: "You see gross revenue, fees, equipment, and net profit in your parent dashboard. Teach unit economics with real data.",
-            },
-          ].map((s) => (
-            <div
-              key={s.n}
-              className="group rounded-2xl border border-slate-100 bg-white p-8 transition-all hover:-translate-y-1 hover:shadow-xl"
-              data-testid={`step-${s.n}`}
-            >
-              <div className="mb-6 font-pro text-sm font-bold tracking-widest text-slate-400">{s.n}</div>
-              <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-sky-100 text-sky-600">
-                <s.icon className="h-6 w-6" />
-              </div>
-              <h3 className="mb-3 font-play text-2xl font-bold text-slate-900">{s.t}</h3>
-              <p className="text-slate-600">{s.d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* KID CALLOUT */}
-      <section id="pricing" className="bg-slate-50">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 py-24 md:grid-cols-2 md:px-12">
-          <div className="relative">
-            <img
-              src={HIGH_FIVE}
-              alt="Parent and kid high five"
-              className="rounded-[2rem] shadow-xl"
-            />
-            <img
-              src={COIN_IMG}
-              alt="Gold coins"
-              className="absolute -bottom-8 -right-6 h-32 w-32 rounded-3xl border-4 border-white object-cover shadow-2xl"
-            />
-          </div>
-          <div>
-            <div className="text-xs font-bold uppercase tracking-[0.2em] text-yellow-600">Built for ages 8–14</div>
-            <h2 className="mt-3 font-play text-4xl font-black tracking-tight text-slate-900 md:text-5xl">
-              A dashboard that feels like a game,
-              <br />taught by the numbers.
-            </h2>
-            <ul className="mt-8 space-y-4">
-              {[
-                "Tap-to-complete route checklist with bouncy animations",
-                "Live earnings counter (Hormozi-style, big and bold)",
-                "Daily streaks + route density + $50/day badges",
-                "No email needed — parent-created username & PIN",
-              ].map((t) => (
-                <li key={t} className="flex items-start gap-3 text-slate-700">
-                  <CheckCircle2 className="mt-1 h-5 w-5 flex-shrink-0 text-emerald-500" />
-                  <span>{t}</span>
-                </li>
-              ))}
-            </ul>
-            <Link to="/register/parent">
-              <Button
-                size="lg"
-                className="mt-10 rounded-full bg-slate-900 px-8 text-white hover:bg-slate-800"
-                data-testid="cta-start-business"
-              >
-                Start your kid's business
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* FOOTER */}
-      <footer className="border-t border-slate-100 bg-white py-12">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 md:flex-row md:px-12">
-          <KidCapitalLogo size={32} withWordmark />
-          <div className="text-xs text-slate-500">© {new Date().getFullYear()} KidCapital. Raising founders, one route at a time.</div>
-        </div>
-      </footer>
+      </main>
     </div>
   );
 }
