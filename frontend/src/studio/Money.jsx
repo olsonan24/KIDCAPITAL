@@ -93,15 +93,17 @@ export function Report({ s, pro = false, closed = false }) {
   );
 }
 export function Money({ b, book, adult, send, open, go }) {
-  const [d, date] = useState(book.today),
-    [kind, set] = useState(open || ""),
+  const firstReview =
+    open === "review"
+      ? book.rows.find((x) => ["draft", "check", "disputed"].includes(x.status))
+      : null;
+  const [d, date] = useState(firstReview?.day || book.today),
+    [kind, set] = useState(open === "sale" ? "sale" : ""),
     [amount, amt] = useState(""),
     [units, qty] = useState("1"),
     [ref, link] = useState(""),
     [pro, terms] = useState(adult && !b.kid_id),
     [goal, target] = useState(""),
-    [fee, setFee] = useState(""),
-    [match, select] = useState(""),
     [play, start] = useState(false),
     [agree, agreeTo] = useState(""),
     [review, preview] = useState(false);
@@ -128,6 +130,7 @@ export function Money({ b, book, adult, send, open, go }) {
   }
   async function save(e) {
     e.preventDefault();
+    if (!d) return toast.error("Pick a day first.");
     if (!cents(amount))
       return toast.error("Use a positive amount with up to two decimals.");
     if (!review) return preview(true);
@@ -193,8 +196,11 @@ export function Money({ b, book, adult, send, open, go }) {
               onChange={date}
             />
             <small>
-              Use real amounts only. Leave out sales tax. Check for an existing
-              Stripe receipt first.
+              {kind === "tax"
+                ? "Enter only the tax you collected."
+                : adult
+                  ? "Leave out sales tax. Check for an existing payment first."
+                  : "Use real amounts. Ask a grown-up if you’re unsure."}
             </small>
           </>
         ) : (
@@ -284,14 +290,22 @@ export function Money({ b, book, adult, send, open, go }) {
           <p>No entries this day. Did anyone pay you?</p>
         )}
         {rows.map((r, i) => (
-          <div key={i} className="item pile">
+          <div key={r.id || i} className="item pile">
             <div className="head">
               <b>
                 {kinds[r.kind]} · {usd(r.cents)}
               </b>
               <small>
-                {r.status === "draft" ? "Waiting for a grown-up" : r.status}{" "}
-                {r.source}
+                {{
+                  draft: "Waiting for a grown-up",
+                  confirmed: "Checked",
+                  check: "Check payment",
+                  settled: "Paid",
+                  void: "Removed",
+                  matched: "Matched",
+                  disputed: "Under review",
+                }[r.status] || r.status}
+                {r.source === "stripe" ? " · Stripe" : ""}
               </small>
             </div>
             {adult && (
@@ -305,60 +319,7 @@ export function Money({ b, book, adult, send, open, go }) {
                   </button>
                 )}
                 {r.status === "check" && (
-                  <div className="pile">
-                    <p>
-                      Compare this Stripe payment with your records. Include its
-                      fee once, here only.
-                    </p>
-                    <Field
-                      label="Actual fee ($)"
-                      value={fee}
-                      onChange={setFee}
-                    />
-                    <label>
-                      Same sale already recorded?
-                      <select
-                        value={match}
-                        onChange={(e) => select(e.target.value)}
-                      >
-                        <option value="">No duplicate</option>
-                        {book.rows
-                          .filter(
-                            (x) =>
-                              x.kind === "sale" &&
-                              x.status === "confirmed" &&
-                              x.source === "manual" &&
-                              x.cents === r.cents,
-                          )
-                          .map((x) => (
-                            <option key={x.id} value={x.id}>
-                              {x.day} · {usd(x.cents)} · {x.id.slice(0, 5)}
-                            </option>
-                          ))}
-                      </select>
-                    </label>
-                    <button
-                      className="light"
-                      onClick={async () => {
-                        if (cents(fee) === null)
-                          return toast.error("Enter the fee, including zero.");
-                        if (
-                          await send({
-                            op: match ? "match" : "approve",
-                            ref: r.id,
-                            match_id: match,
-                            fee: cents(fee),
-                            choice: "fees_checked",
-                          })
-                        ) {
-                          setFee("");
-                          select("");
-                        }
-                      }}
-                    >
-                      Confirm fee and payment
-                    </button>
-                  </div>
+                  <PaymentReview key={r.id} r={r} book={book} send={send} />
                 )}
                 {r.status === "confirmed" && r.kind === "owed" && (
                   <button
@@ -411,6 +372,21 @@ export function Money({ b, book, adult, send, open, go }) {
             Similar hours and work as {previous}. Use both days’ totals in our
             private challenge.
           </label>
+        )}
+        {!s && adult && d && (
+          <button
+            className="light"
+            onClick={() => {
+              if (
+                window.confirm(
+                  "No payments or costs on this day? Close it with zero for both.",
+                )
+              )
+                send({ op: "day", choice: "zero", day: d });
+            }}
+          >
+            Close a quiet day
+          </button>
         )}
         {s && adult && !closed && (
           <button
@@ -514,5 +490,59 @@ export function Money({ b, book, adult, send, open, go }) {
         </div>
       )}
     </>
+  );
+}
+
+function PaymentReview({ r, book, send }) {
+  const [fee, setFee] = useState(""),
+    [match, select] = useState("");
+  return (
+    <div className="pile">
+      <p>
+        Compare this Stripe payment with your records. Include its fee once,
+        here only.
+      </p>
+      <Field label="Actual fee ($)" value={fee} onChange={setFee} />
+      <label>
+        Same sale already recorded?
+        <select value={match} onChange={(e) => select(e.target.value)}>
+          <option value="">No duplicate</option>
+          {book.rows
+            .filter(
+              (x) =>
+                x.kind === "sale" &&
+                x.status === "confirmed" &&
+                x.source === "manual" &&
+                x.cents === r.cents,
+            )
+            .map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.day} · {usd(x.cents)} · {x.id.slice(0, 5)}
+              </option>
+            ))}
+        </select>
+      </label>
+      <button
+        className="light"
+        onClick={async () => {
+          if (cents(fee) === null)
+            return toast.error("Enter the fee, including zero.");
+          if (
+            await send({
+              op: match ? "match" : "approve",
+              ref: r.id,
+              match_id: match,
+              fee: cents(fee),
+              choice: "fees_checked",
+            })
+          ) {
+            setFee("");
+            select("");
+          }
+        }}
+      >
+        Confirm fee and payment
+      </button>
+    </div>
   );
 }

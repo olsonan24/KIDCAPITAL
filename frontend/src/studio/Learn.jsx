@@ -20,6 +20,7 @@ export function Learn({ book, send, adult, go }) {
     cases.find((c) => !passed(c)) ||
     cases[0];
   function open(c) {
+    window.scrollTo(0, 0);
     select(c);
     swap(false);
     answer(null);
@@ -30,9 +31,13 @@ export function Learn({ book, send, adult, go }) {
         <span className="tag">
           Learning center · {book.skills.length} of 12
         </span>
-        <h2>Try next</h2>
+        <h2>
+          {book.skills.length === cases.length
+            ? "All 12 skills learned. Play again?"
+            : "Try next"}
+        </h2>
         <button className="act" onClick={() => open(current)}>
-          {current.icon} {current.title}
+          {current.icon} {adult ? current.adult : current.title}
         </button>
         <small>
           Practice money only. Solve a new example to learn each skill.
@@ -63,6 +68,7 @@ export function Learn({ book, send, adult, go }) {
         {opts.map((x) => (
           <button
             className="light flex-1"
+            aria-pressed={hit === x}
             key={x}
             onClick={async () => {
               answer(x);
@@ -86,7 +92,18 @@ export function Learn({ book, send, adult, go }) {
           <>
             <h3>Try it for real</h3>
             <p>{item.act}</p>
-            <button className="act" onClick={() => go("Money")}>
+            <button
+              className="act"
+              onClick={() => {
+                const next = cases.find((c) => c !== item && !passed(c));
+                open(next || null);
+              }}
+            >
+              {cases.some((c) => c !== item && !passed(c))
+                ? "Next challenge"
+                : "Back to my skills"}
+            </button>
+            <button className="sub" onClick={() => go("Money")}>
               Open Money
             </button>
           </>

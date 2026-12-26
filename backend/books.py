@@ -327,7 +327,7 @@ def edit(b, audit, a, user, now, tier):
         key = day if a.op == "day" else day[:7]
         group = [x for x in rows if x["day"].startswith(key)]
         need(
-            group
+            (group or a.op == "day")
             and all(x["status"] not in ["draft", "check", "disputed"] for x in group),
             "Review every entry first.",
         )
@@ -448,7 +448,10 @@ def bind(api, db, auth):
             tools=b["tools"],
             skills=b["skills"].get(user["id"], []),
             total=summary(b["rows"]),
-            daily={d: totals(b, d) for d in set(x["day"] for x in b["rows"])},
+            daily={
+                d: totals(b, d)
+                for d in set(b["closed"]).union(x["day"] for x in b["rows"])
+            },
             advice=diagnostic(
                 totals(b, now),
                 now in b["closed"],

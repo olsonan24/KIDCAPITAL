@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/connection";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -77,7 +78,7 @@ export default function KidCanvass() {
       setCoords(null);
       await loadRoute();
     } catch (err) {
-      toast.error(err?.response?.data?.detail || "Couldn't add");
+      toast.error(errorText(err, "Couldn't add"));
     } finally {
       setSubmitting(false);
     }

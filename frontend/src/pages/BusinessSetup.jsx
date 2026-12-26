@@ -59,6 +59,15 @@ export default function BusinessSetup() {
   async function go(e) {
     e.preventDefault();
     warn("");
+    if (
+      step === 1 &&
+      !f.solo &&
+      (!f.kid_name?.trim() || (f.kid_username?.trim() || "").length < 3)
+    )
+      return warn("Use a nickname and a login name with at least 3 letters.");
+    if (step === 2 && !f.service_type.trim())
+      return warn("Tell us what you sell.");
+    if (step === 3 && !f.name.trim()) return warn("Choose a business name.");
     if (step < 3) {
       set(step + 1);
       return;
@@ -68,6 +77,10 @@ export default function BusinessSetup() {
     try {
       const { data } = await http.post("/businesses", {
         ...f,
+        name: f.name.trim(),
+        kid_name: f.kid_name?.trim(),
+        kid_username: f.kid_username?.trim(),
+        service_type: f.service_type.trim(),
         weekly_price: Number(f.weekly_price),
         description: f.service_type,
         ...(f.solo
@@ -81,6 +94,8 @@ export default function BusinessSetup() {
       });
       done({ ...data, kid_name: data.kid_name || user.name });
     } catch (err) {
+      if (err?.response?.data?.detail === "Kid username already taken")
+        setStep(1);
       warn(
         typeof err.response?.data.detail === "string"
           ? err.response.data.detail
@@ -131,6 +146,8 @@ export default function BusinessSetup() {
                         Kid login name
                         <input
                           required
+                          autoCorrect="off"
+                          autoCapitalize="off"
                           minLength="3"
                           maxLength="45"
                           autoComplete="off"
@@ -317,7 +334,12 @@ function CertificateStep({ biz }) {
         </Button>
         <Button
           variant="outline"
-          onClick={() => nav("/dashboard/parent")}
+          onClick={() =>
+            nav("/dashboard/parent", {
+              replace: true,
+              state: { business: biz.id },
+            })
+          }
           className="h-12 flex-1 rounded-lg"
           data-testid="cert-to-dashboard"
         >
@@ -332,7 +354,7 @@ function CertificateStep({ biz }) {
 export function Certificate({ biz, pretty }) {
   return (
     <div
-      className="relative mx-auto rounded-3xl border-[6px] border-double border-amber-700 bg-gradient-to-br from-amber-50 via-white to-amber-50 p-8 shadow-xl print:border-amber-700 print:shadow-none"
+      className="kc-certificate relative mx-auto rounded-3xl border-[6px] border-double border-amber-700 bg-gradient-to-br from-amber-50 via-white to-amber-50 p-8 shadow-xl print:border-amber-700 print:shadow-none"
 
       data-testid="certificate"
     >
@@ -368,7 +390,7 @@ export function Certificate({ biz, pretty }) {
           </div>
         </div>
 
-        <div className="flex w-full items-end justify-between">
+        <div className="cert-foot flex w-full items-end justify-between">
           <div className="text-left">
             <div className="h-[1px] w-28 bg-amber-600" />
             <div className="mt-1 font-play text-[10px] font-bold uppercase tracking-widest text-slate-500">

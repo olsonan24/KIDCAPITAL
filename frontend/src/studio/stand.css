@@ -1147,3 +1147,53 @@
 .kc .receipt:disabled {
   cursor: default;
 }
+
+.kc .foot {
+  margin: 14px auto 28px;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 16px;
+}
+.kc .foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  gap: 6px;
+  color: #15478c;
+  font-weight: 650;
+}
+.kc .foot .shoplink {
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 15px;
+  background: #bcecff;
+  box-shadow: 0 3px var(--ink);
+  padding: 10px 16px;
+}
+.kc .miniNav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+@media (max-width: 580px) {
+  .kc .miniNav .pill {
+    display: none;
+  }
+  .kc .foot {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .kc .foot .shoplink {
+    padding: 8px 11px;
+  }
+}
+@media (max-width: 360px) {
+  .kc .foot {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .kc .foot .shoplink {
+    padding: 8px 6px;
+    gap: 2px;
+  }
+}

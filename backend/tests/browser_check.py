@@ -83,8 +83,87 @@ with sync_playwright() as p:
             c for c in calls if any(k in c for k in ["/api/", "maps.google", "/ai/"])
         ]
         print("practice", width)
+        page.goto(url)
+        click("Try the practice shop")
+        wait("Make your first sale")
+        snap("Shop-" + str(width))
+        click("I got paid")
+        page.get_by_label("Got paid ($)").fill("6")
+        click("Save practice sale")
+        wait("Multiply")
+        page.get_by_label("Got paid ($)").fill("12")
+        click("Save practice sale")
+        wait("How much did you spend?")
+        page.reload()
+        page.get_by_label("Spent ($)").fill("5")
+        click("Check my receipt")
+        wait("Kept $7")
+        click("Close practice day")
+        wait("Spot a loss")
+        click("I got paid")
+        page.get_by_label("Got paid ($)").fill("8")
+        click("Save practice sale")
+        page.get_by_label("Spent ($)").fill("11")
+        click("Check my receipt")
+        wait("Lost $3")
+        click("Close practice day")
+        click("Compare the last two days")
+        click("Show me the costs")
+        click("Day one")
+        wait("Kept $7")
+        click("Back to my business")
+        click("Learn")
+        page.get_by_text("What if I lose money?", exact=False).first.click()
+        click("3")
+        click("Try new numbers")
+        click("7")
+        wait("Try it for real")
+        page.reload()
+        wait("1 of 12")
+        click("Today")
+        click("Start over")
+        click("Clear practice")
+        wait("Make your first sale")
+        assert not [c for c in calls if "/api/" in c]
+        print("no-account shop, receipts, lessons and reset", width)
         if width == 390:
+            page.goto(url + "/login/parent")
+            page.route(
+                "**/api/auth/parent/login",
+                lambda r: r.fulfill(
+                    status=422, json={"detail": [{"loc": ["body", "email"]}]}
+                ),
+            )
+            fill("parent-login-email", "demo@example.org")
+            fill("parent-login-password", "testpass123")
+            page.get_by_test_id("parent-login-submit").click()
+            wait("Enter a valid email")
+            page.unroute("**/api/auth/parent/login")
+            page.route(
+                "**/api/auth/parent/login",
+                lambda r: r.fulfill(
+                    status=200, content_type="text/html", body="<html></html>"
+                ),
+            )
+            page.get_by_test_id("parent-login-submit").click()
+            wait("account service")
+            page.unroute("**/api/auth/parent/login")
             login(True)
+            page.route("**/api/auth/me", lambda r: r.abort())
+            page.reload()
+            wait("Can’t reach your business")
+            page.unroute("**/api/auth/me")
+            click("Try again")
+            wait("Today")
+            page.route(
+                "**/api/work/active",
+                lambda r: r.fulfill(status=503, body="Unavailable"),
+            )
+            page.goto(url + "/kid/work")
+            wait("We couldn’t check your work shift")
+            page.unroute("**/api/work/active")
+            click("Back to Today")
+            wait("Today")
             snap("Today")
             click("Money")
             click("I got paid")
@@ -173,9 +252,15 @@ with sync_playwright() as p:
             click("Next")
             click("Open my business")
             wait("Congratulations")
+            snap("Certificate")
             click("Go to dashboard")
             wait("Today")
             snap("Solo")
+            click("Money")
+            page.once("dialog", lambda dialog: dialog.accept())
+            click("Close a quiet day")
+            wait("Cash result before income tax")
+            click("Today")
             click("+ Add business")
             page.get_by_label("Child’s nickname").fill("Demo")
             page.get_by_label("Kid login name").fill("samplechild")
@@ -187,7 +272,11 @@ with sync_playwright() as p:
             wait("Congratulations")
             click("Go to dashboard")
             wait("Today")
-            page.get_by_label("Business", exact=True).select_option("1")
+            assert page.get_by_label("Business", exact=True).input_value() == "1"
+            page.reload()
+            wait("Today")
+            assert page.get_by_label("Business", exact=True).input_value() == "1"
+            page.get_by_label("Business", exact=True).select_option("0")
             wait("Money")
             assert not [c for c in calls if "/ai/" in c or "maps.google" in c]
             print(

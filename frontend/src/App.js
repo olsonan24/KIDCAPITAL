@@ -1,8 +1,9 @@
 import "@/App.css";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { Link, BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 import { lazy, Suspense } from "react";
 import { AuthProvider, useAuth } from "@/lib/auth";
+import Practice from "./studio/Practice";
 import Landing from "@/pages/Landing";
 import ParentLogin from "@/pages/ParentLogin";
 import ParentRegister from "@/pages/ParentRegister";
@@ -19,12 +20,35 @@ import PaymentSuccess from "@/pages/PaymentSuccess";
 const MapGate = lazy(() => import("./studio/MapGate"));
 
 function Protected({ children, role }) {
-  const { user, loading } = useAuth();
+  const { user, loading, unavailable, refresh, logout } = useAuth();
   if (loading)
     return (
       <div className="flex items-center justify-center min-h-screen text-slate-500">
         Loading…
       </div>
+    );
+  if (unavailable)
+    return (
+      <main className="desk">
+        <div className="sheet">
+          <section className="box pile" role="alert">
+            <h1>Can’t reach your business</h1>
+            <p>
+              We couldn’t check your account. You can retry or practice while
+              you wait.
+            </p>
+            <button className="act" onClick={refresh}>
+              Try again
+            </button>
+            <Link className="light" to="/practice">
+              Open practice shop
+            </Link>
+            <button className="sub" onClick={logout}>
+              Sign out
+            </button>
+          </section>
+        </div>
+      </main>
     );
   if (!user)
     return (
@@ -43,6 +67,7 @@ function App() {
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Landing />} />
+              <Route path="/practice" element={<Practice />} />
               <Route path="/login/parent" element={<ParentLogin />} />
               <Route path="/register/parent" element={<ParentRegister />} />
               <Route path="/login/kid" element={<KidLogin />} />

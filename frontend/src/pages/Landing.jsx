@@ -61,7 +61,9 @@ export function Game({ days = example, exit }) {
             ? votes.length
               ? "Grown-up’s turn"
               : "Your turn"
-            : step === "transfer" ? "Bin jobs" : "Lemonade stand"}{" "}
+            : step === "transfer"
+              ? "Bin jobs"
+              : "Lemonade stand"}{" "}
         {!custom && (step === "transfer" ? " · bonus" : ` · ${phase} of 3`)}
       </div>
       {step === "pass" && (
@@ -301,8 +303,8 @@ export function Game({ days = example, exit }) {
               big job leaves $8. Would travel time change your choice?
             </p>
           )}
-          <Link className="primary" to="/register/parent">
-            Start a business
+          <Link className="primary" to="/practice">
+            Run a practice shop
           </Link>
         </>
       )}
@@ -354,18 +356,19 @@ export default function Landing() {
               />
             </picture>
             <div className="badge">
-              <i />
+              <Lock size={13} />
               Practice
             </div>
           </div>
           <Game />
         </div>
         <div className="foot">
-          <span className="combo">
-            <Lock size={15} />
-            Practice only. No data saved.
-          </span>
-          <Link to="/register/parent">Start a business →</Link>
+          <Link to="/practice" className="shoplink">
+            Try the practice shop <ArrowRight size={17} />
+          </Link>
+          <Link to={user ? "/dashboard/" + user.role : "/register/parent"}>
+            {user ? "My business" : "Start a business"} →
+          </Link>
         </div>
       </main>
     </div>

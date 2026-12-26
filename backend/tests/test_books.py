@@ -391,3 +391,16 @@ def test_pause_resume_and_checkout_retry(monkeypatch):
         assert change.await_args.kwargs["proration_behavior"] == "none"
         assert c.get("/plans").json()["ending"] == (tier == 0)
         assert c.get("/plans").json()["until"] == 9999999999
+
+
+def test_quiet_day_makes_no_sales_or_tier_progress():
+    b = books.new_book("quiet")
+    with pytest.raises(HTTPException):
+        act(b, "day", choice="zero", user=K)
+    with pytest.raises(HTTPException):
+        act(b, "day", choice="checked")
+    act(b, "day", choice="zero")
+    assert NOW in b["closed"] and not b["rows"]
+    assert books.totals(b, NOW)["days"] == 0 and books.eligible(b) == 0
+    act(b, cents=100)
+    assert NOW not in b["closed"]

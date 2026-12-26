@@ -2,7 +2,7 @@ import { Plans } from "./Plans";
 import { Meeting, Learn } from "./Learn";
 
 import { useState, useEffect, useRef } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import { Home, BookOpen, Wallet, Settings, LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { http } from "../lib/api";
@@ -24,15 +24,19 @@ export default function Desk() {
   const { user, logout } = useAuth(),
     adult = user.role === "parent",
     nav = useNavigate();
+  const { state: dest } = useLocation();
   const [list, setList] = useState(null),
-    [selected, choose] = useState(0),
+    [selected, choose] = useState(dest?.business),
     [error, fail] = useState(false);
   async function load() {
     try {
       const { data } = await http.get(
         adult ? "/businesses/mine" : "/businesses/kid",
       );
+      if (adult && !Array.isArray(data))
+        throw new Error("Invalid business list");
       setList(adult ? data : data ? [data] : []);
+      fail(false);
     } catch {
       fail(true);
     }
@@ -40,7 +44,7 @@ export default function Desk() {
   useEffect(() => {
     load();
   }, []); // eslint-disable-line
-  const b = list?.[selected];
+  const b = list?.find((x) => x.id === selected) || list?.[0];
   return (
     <div className={`desk ${b?.color || ""} ${adult ? "solo" : ""}`}>
       <div
@@ -93,8 +97,15 @@ export default function Desk() {
               <div className="pair no-print">
                 <select
                   aria-label="Business"
-                  value={selected}
-                  onChange={(e) => choose(+e.target.value)}
+                  value={list.indexOf(b)}
+                  onChange={(e) => {
+                    const business = list[+e.target.value].id;
+                    choose(business);
+                    nav("/dashboard/parent", {
+                      replace: true,
+                      state: { business },
+                    });
+                  }}
                 >
                   {list.map((x, i) => (
                     <option key={x.id} value={i}>
@@ -116,17 +127,37 @@ export default function Desk() {
 }
 function Workspace({ b, adult, user, load }) {
   const [book, set] = useState(null),
+    [syncProblem, setSyncProblem] = useState(false),
     [tab, setTab] = useState("Today"),
     [open, initial] = useState(""),
     [route, job] = useState(null);
   const saving = useRef(false),
-    nonce = useRef({});
+    nonce = useRef({}),
+    request = useRef(0);
   const api = "/books/" + b.id;
   async function refresh() {
-    set((await http.get(api)).data);
+    const version = ++request.current;
+    const { data } = await http.get(api);
+    if (!data?.today || !Array.isArray(data.rows))
+      throw new Error("Invalid cashbook");
+    if (version === request.current) {
+      set(data);
+      setSyncProblem(false);
+    }
   }
   useEffect(() => {
-    refresh().catch(() => set(false));
+    let done = false;
+    refresh().catch(() => {
+      if (!done) set(false);
+    });
+    const update = () => {
+      if (!done && !document.hidden && !saving.current)
+        refresh().catch(() => {
+          if (!done) setSyncProblem(true);
+        });
+    };
+    window.addEventListener("focus", update);
+    const timer = window.setInterval(update, 30000);
     if (b.supervised && !adult)
       Promise.all([http.get("/work/active"), http.get("/routes/today")])
         .then(([a, r]) =>
@@ -136,17 +167,28 @@ function Workspace({ b, adult, user, load }) {
           }),
         )
         .catch(message);
-  }, []); // eslint-disable-line
+    return () => {
+      done = true;
+      window.removeEventListener("focus", update);
+      window.clearInterval(timer);
+    };
+  }, [b.zone, b.supervised]); // eslint-disable-line
   async function send(a) {
     if (saving.current) return false;
     saving.current = true;
-    const sig = JSON.stringify(a);
-    if (nonce.current.sig !== sig)
-      nonce.current = { sig, id: crypto.randomUUID() };
     try {
+      const sig = JSON.stringify(a);
+      if (nonce.current.sig !== sig)
+        nonce.current = { sig, id: crypto.randomUUID() };
       await http.post(api, { ...a, id: nonce.current.id });
-      await refresh();
       nonce.current = {};
+      try {
+        await refresh();
+      } catch {
+        set(false);
+        toast.info("Saved. Reload to see the latest numbers.");
+        return true;
+      }
       toast.success(
         a.op === "entry" && !adult ? "Waiting for a grown-up" : "Saved",
       );
@@ -172,11 +214,12 @@ function Workspace({ b, adult, user, load }) {
     ) : (
       <p>Opening your book…</p>
     );
-  const props = { b, book, adult, user, go, send, load, open };
+  const props = { b, book, adult, user, go, send, load, open, refresh };
   const today = book.daily[book.today],
-    review = book.rows.filter((r) =>
-      ["draft", "check"].includes(r.status),
-    ).length;
+    waiting = book.rows.filter((r) =>
+      ["draft", "check", "disputed"].includes(r.status),
+    ),
+    review = waiting.length;
   const action = route?.active
     ? "Resume my shift"
     : route?.count
@@ -231,6 +274,14 @@ function Workspace({ b, adult, user, load }) {
           </button>
         ))}
       </nav>
+      {syncProblem && (
+        <div className="box pile" role="alert">
+          These numbers may be out of date.
+          <button className="light" onClick={() => refresh().catch(message)}>
+            Refresh records
+          </button>
+        </div>
+      )}
       {tab === "Today" && (
         <>
           <div className={"pile box " + (adult ? "" : "hero")}>
@@ -273,7 +324,11 @@ function Workspace({ b, adult, user, load }) {
                 onClick={() =>
                   go(
                     action === "Try a challenge" ? "Learn" : "Money",
-                    action === "I got paid" ? "sale" : "",
+                    action === "I got paid"
+                      ? "sale"
+                      : action === "Review entries"
+                        ? "review"
+                        : "",
                   )
                 }
               >
@@ -311,6 +366,21 @@ function Workspace({ b, adult, user, load }) {
                 ))}
               </div>
             </details>
+          )}
+          {today && book.closed.includes(book.today) && (
+            <div className="box pile">
+              <span className="tag">Your receipt</span>
+              <div className="head">
+                <span>Got paid {usd(today.paid)}</span>
+                <span>
+                  Spent {usd(today.cost)}
+                  {today.refund ? " · Refunded " + usd(today.refund) : ""}
+                </span>
+              </div>
+              <button className="light" onClick={() => go("Money")}>
+                See the numbers
+              </button>
+            </div>
           )}
           <details className="box">
             <summary>Find a problem at home</summary>

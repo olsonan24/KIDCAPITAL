@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/connection";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -153,7 +154,7 @@ export default function KidRoute({ allowMaps = false }) {
       await http.post("/work/start", { subscription_order: ids });
       nav("/kid/work");
     } catch (e) {
-      toast.error(e?.response?.data?.detail || "Couldn't start");
+      toast.error(errorText(e, "Couldn't start"));
     }
   };
 
@@ -165,6 +166,22 @@ export default function KidRoute({ allowMaps = false }) {
     );
   }
 
+  if (!route)
+    return (
+      <main className="desk">
+        <div className="sheet">
+          <div className="box pile" role="alert">
+            <h2>Couldn’t load this route.</h2>
+            <button className="act" onClick={() => window.location.reload()}>
+              Try again
+            </button>
+            <button className="sub" onClick={() => nav("/dashboard/kid")}>
+              Back to Today
+            </button>
+          </div>
+        </div>
+      </main>
+    );
   const mapsEnabled =
     allowMaps && Boolean(process.env.REACT_APP_GOOGLE_MAPS_API_KEY);
 

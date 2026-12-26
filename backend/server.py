@@ -267,6 +267,13 @@ def require_role(role: str):
 # -------- Auth routes --------
 @api_router.post("/auth/parent/register", response_model=AuthResponse)
 async def parent_register(body: ParentRegister):
+    books.need(
+        body.name.strip() and len(body.name.strip()) <= 80,
+        "Enter a name of up to 80 letters.",
+    )
+    books.need(
+        len(body.password.encode("utf-8")) <= 72, "Please use a shorter password."
+    )
     existing = await db.users.find_one({"email": body.email.lower()})
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
@@ -345,6 +352,14 @@ async def generate_unique_slug(base: str) -> str:
 @api_router.post("/businesses", response_model=BusinessPublic)
 async def create_business(body: BusinessCreate, parent=Depends(require_role("parent"))):
     books.need(body.consent, "Adult permission required")
+    body.service_type = body.service_type.strip()
+    body.name = body.name.strip()
+    books.need(body.service_type, "Enter a product or service.")
+    if body.kid_username:
+        body.kid_username = body.kid_username.strip()
+        books.need(
+            len(body.kid_username) >= 3, "Choose a login name with at least 3 letters."
+        )
     validate_settings(body, body.name, body.description)
     books.need(not body.published and not body.supervised and not body.maps)
     books.need(

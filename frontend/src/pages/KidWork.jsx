@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/connection";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -31,6 +32,7 @@ const BADGE_LABEL = {
 
 export default function KidWork({ allowMaps = false }) {
   const nav = useNavigate();
+  const [issue, setIssue] = useState("");
   const [starting, setStarting] = useState(false);
   const [session, setSession] = useState(null);
   const [route, setRoute] = useState(null);
@@ -59,7 +61,7 @@ export default function KidWork({ allowMaps = false }) {
           await startNewSession();
         }
       } catch (e) {
-        toast.error("Couldn't check active session");
+        setIssue("We couldn’t check your work shift.");
       }
     })();
     return () => {
@@ -139,7 +141,7 @@ export default function KidWork({ allowMaps = false }) {
       setRoute(data.route);
       setStops(data.route?.stops || []);
     } catch (e) {
-      toast.error(e?.response?.data?.detail || "Couldn't start session");
+      setIssue(errorText(e, "Couldn't start session"));
     } finally {
       setStarting(false);
     }
@@ -169,7 +171,7 @@ export default function KidWork({ allowMaps = false }) {
         toast.success("Job done");
       }
     } catch (e) {
-      toast.error(e?.response?.data?.detail || "Couldn't complete");
+      toast.error(errorText(e, "Couldn't complete"));
     } finally {
       setCompleting(null);
     }
@@ -189,10 +191,26 @@ export default function KidWork({ allowMaps = false }) {
         watchId.current = null;
       }
     } catch (e) {
-      toast.error(e?.response?.data?.detail || "Couldn't end");
+      toast.error(errorText(e, "Couldn't end"));
     }
   };
 
+  if (issue)
+    return (
+      <main className="desk">
+        <div className="sheet">
+          <div className="box pile" role="alert">
+            <h2>{issue}</h2>
+            <button className="act" onClick={() => window.location.reload()}>
+              Try again
+            </button>
+            <button className="sub" onClick={() => nav("/dashboard/kid")}>
+              Back to Today
+            </button>
+          </div>
+        </div>
+      </main>
+    );
   if (starting) {
     return (
       <div className="flex min-h-screen items-center justify-center">

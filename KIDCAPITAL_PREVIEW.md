@@ -2,9 +2,15 @@
 
 This is a review branch based on `bf6acad3993d7d13e72c0374c68af3dd2b7d1af3`. Keep it out of production. Use a fresh local checkout for the steps below. The family game runs before login, has no API dependency and never posts practice money.
 
+## Quick start
+
+Select **Try the practice shop** on the opening screen or go to `/practice`. Run four guided days, then enter your own pretend amounts. Check both days in a comparison, or open Learn to try any of the twelve lessons. Practice progress uses session storage for the current tab. Start over clears practice only. If storage is unavailable, practice lasts until refresh. The shop does not send entries to a server or unlock real plans.
+
+For family accounts, create the adult account first and choose **With my child**. Save a nickname, a separate kid login and a PIN. The dashboard opens the new business. An adult can close a quiet day from Money, review pending entries across days and check a receipt after recording costs. Returning to the tab refreshes the book, as does a 30-second check while visible.
+
 ## Try it on your own computer
 
-Use Node and Python with a fresh virtual environment. The review build used Node 24, npm 11 and Python 3.12. The existing backend hosting files target Python 3.11. The package manifest declares Yarn Classic, with no committed lockfile. The tested install uses npm with the repository's legacy peer dependency setting. Leave all provider credentials unset.
+Use Node and Python with a fresh virtual environment. The review build used Node 24, npm 11 and Python 3.12. The backend runtime file also selects Python 3.12. The package manifest declares Yarn Classic, with no committed lockfile. The tested install uses npm with the repository's legacy peer dependency setting. Leave all provider credentials unset.
 
 ```sh
 git switch feature/kidcapital-learn-by-doing
@@ -45,7 +51,7 @@ The browser script accepts `CHROMIUM_BIN` for a locally installed Chromium. It e
 
 ## Isolated hosted preview
 
-The existing Vercel team inventories showed no matching linked project. Confirm a team, a project linked to `olsonan24/KIDCAPITAL` and an isolated FastAPI hostname first. A new project can make its first deployment production. No project creation, DNS changes, production data access or promotion are part of this preview.
+GitHub PR #1 links the existing [KidCapital project](https://vercel.com/alex-olsons-projects-43241a84/kidcapital) on the owner-confirmed team. Update the feature branch to trigger the existing Git integration. The preview requires Vercel sign-in. A successful frontend deployment does not verify the account server. Test registration only against a confirmed isolated API. Keep production, domain settings and live billing unchanged.
 
 - Configure the verified project's preview environment only. Frontend root is `frontend`, build command `npm run build`, output `build`. Verify the install command against the manifest and check the SPA rewrites in `frontend/vercel.json` on refresh. Set `REACT_APP_BACKEND_URL` to the API origin without `/api`. Leave `REACT_APP_GOOGLE_MAPS_API_KEY` unset for manual routes.
 - Run `uvicorn server:app --host 0.0.0.0 --port "$PORT"` from `backend` using `requirements.txt`. Provide fresh `MONGO_URL`, `DB_NAME`, `JWT_SECRET`, the exact comma-separated `CORS_ORIGINS` and a trusted `FRONTEND_ORIGIN`. Check `/api/health`, the deployed commit, guest and authenticated flows and public route before distributing the URL. Test two families against the real isolated MongoDB, including simultaneous approvals.
