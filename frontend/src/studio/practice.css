@@ -43,7 +43,7 @@
 .shop .shop-hero h2 {
   font-size: clamp(25px, 5vw, 33px);
 }
-.shop .shop-learn {
+:is(.shop, .device) .shop-learn {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 15px;
@@ -51,7 +51,7 @@
   text-align: left;
   padding: 17px;
 }
-.shop .shop-icon {
+:is(.shop, .device) .shop-icon {
   height: 46px;
   width: 46px;
   border-radius: 15px;
@@ -59,12 +59,12 @@
   color: #5334b2;
   border: 0;
 }
-.shop .shop-stats {
+:is(.shop, .device) .shop-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
-.shop .shop-stats div {
+:is(.shop, .device) .shop-stats div {
   display: grid;
   gap: 2px;
   padding: 10px 4px;
@@ -72,13 +72,13 @@
   border-radius: 12px;
   background: #dbf1ff;
 }
-.shop .shop-stats div:nth-child(2) {
+:is(.shop, .device) .shop-stats div:nth-child(2) {
   background: #ffe1d3;
 }
-.shop .shop-stats div:nth-child(3) {
+:is(.shop, .device) .shop-stats div:nth-child(3) {
   background: #fff0aa;
 }
-.shop .shop-stats strong {
+:is(.shop, .device) .shop-stats strong {
   font-size: clamp(20px, 5vw, 32px);
   letter-spacing: -0.03em;
 }
@@ -105,4 +105,27 @@
     opacity: 1;
     transform: none;
   }
+}
+
+.device .sheet {
+  max-width: 665px;
+}
+.device .hero {
+  background: linear-gradient(150deg, #e6fff0, #c3f2d4);
+}
+.device .hero .shop-stats > div {
+  background: #fff;
+}
+.device .hero .shop-stats > div:last-child {
+  background: #fff4bc;
+}
+.device .hero,
+.device form {
+  animation: openShop 0.22s ease-out both;
+}
+.device .shop-learn {
+  border-color: #c6bbe7;
+}
+.device footer p {
+  font-size: 16px;
 }

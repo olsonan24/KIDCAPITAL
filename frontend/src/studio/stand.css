@@ -1197,3 +1197,16 @@
     gap: 2px;
   }
 }
+
+.kc .miniNav .bookEntry {
+  background:#142c46;
+  color:white;
+  padding:0 15px;
+  border-radius:15px;
+  font-weight:700;
+}
+.kc .otherPaths { display:flex;align-items:center;justify-content:center;margin: -12px auto 24px; }
+.kc .otherPaths a { display:inline-flex;align-items:center;min-height:48px;color:#375675;font-size:15px;text-decoration:underline; text-underline-offset:4px }
+@media (max-width:380px) {
+  .kc .miniNav .bookEntry {padding:0 9px}
+}

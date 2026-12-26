@@ -6,6 +6,12 @@ This is a review branch based on `bf6acad3993d7d13e72c0374c68af3dd2b7d1af3`. Kee
 
 Select **Try the practice shop** on the opening screen or go to `/practice`. Run four guided days, then enter your own pretend amounts. Check both days in a comparison, or open Learn to try any of the twelve lessons. Practice progress uses session storage for the current tab. Start over clears practice only. If storage is unavailable, practice lasts until refresh. The shop does not send entries to a server or unlock real plans.
 
+**My cashbook** at `/cashbook` is a separate device-only book for a grown-up to use alone or with a child. Select a stand, a job or a weekly service. Try a $12.50 sale and $5.25 in costs, then check the day and reopen it. The result is $7.25. Money has the history, corrections and goals. Today has a meeting after a checked day. Learn records progress independently of the practice shop.
+
+Use a private browser. Its IndexedDB stores a single book per origin and browser profile. Anyone using that profile can access, edit or clear the book. Use the same branch address each visit. Private browsing, a different preview URL or clearing site data can make a book inaccessible. Under **Where is my book saved?** export entries as CSV, save a JSON copy, change the type of work or remove the book. Exports are for viewing and records. There is no import, cloud sync, separate child login, billing or entitlement in this mode.
+
+The linked Vercel project currently has no account API configured. In an unconfigured Vercel deployment the home page highlights the device book. Account routes check for a healthy JSON response from FastAPI before requesting any credentials. A missing endpoint, HTML fallback or timeout offers practice, device storage and retry. Local or separately configured family accounts use the existing FastAPI and MongoDB flow.
+
 For family accounts, create the adult account first and choose **With my child**. Save a nickname, a separate kid login and a PIN. The dashboard opens the new business. An adult can close a quiet day from Money, review pending entries across days and check a receipt after recording costs. Returning to the tab refreshes the book, as does a 30-second check while visible.
 
 ## Try it on your own computer
@@ -47,7 +53,7 @@ python -m playwright install chromium
 KC_SHOTS=/tmp/kidcapital-screens python backend/tests/browser_check.py
 ```
 
-The browser script accepts `CHROMIUM_BIN` for a locally installed Chromium. It exercises solo and handoff play, retries, a transfer question, keyboard focus, reduced motion, larger text, drafts and review, quotes and pricing, learning, work resume without maps, adult and family creation, a public link, a missing checkout identifier, certificates, family switching and the two advanced tool sets. It captures synthetic screens at 320, 390, 768 and 1440 CSS pixels. It blocks outside HTTPS. No external maps, real MongoDB, real checkout, real users or hosted API were used. Stripe state changes are simulated in unit tests. Four provider checks require separate Stripe test configuration.
+The browser script checks the device book at all four viewport widths, including independent lesson progress, persistence across two tabs, CSV export, practice reset and confirmed removal. It also verifies the missing-API fallback and recovery. The browser script accepts `CHROMIUM_BIN` for a locally installed Chromium. It exercises solo and handoff play, retries, a transfer question, keyboard focus, reduced motion, larger text, drafts and review, quotes and pricing, learning, work resume without maps, adult and family creation, a public link, a missing checkout identifier, certificates, family switching and the two advanced tool sets. It captures synthetic screens at 320, 390, 768 and 1440 CSS pixels. It blocks outside HTTPS. No external maps, real MongoDB, real checkout, real users or hosted API were used. Stripe state changes are simulated in unit tests. Four provider checks require separate Stripe test configuration.
 
 ## Isolated hosted preview
 

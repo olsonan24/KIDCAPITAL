@@ -92,17 +92,17 @@ export function Report({ s, pro = false, closed = false }) {
     </div>
   );
 }
-export function Money({ b, book, adult, send, open, go }) {
+export function Money({ b, book, adult, send, open, go, device = false }) {
   const firstReview =
     open === "review"
       ? book.rows.find((x) => ["draft", "check", "disputed"].includes(x.status))
       : null;
   const [d, date] = useState(firstReview?.day || book.today),
-    [kind, set] = useState(open === "sale" ? "sale" : ""),
+    [kind, set] = useState(["sale", "cost", "owed"].includes(open) ? open : ""),
     [amount, amt] = useState(""),
     [units, qty] = useState("1"),
     [ref, link] = useState(""),
-    [pro, terms] = useState(adult && !b.kid_id),
+    [pro, terms] = useState(adult && !b.kid_id && !device),
     [goal, target] = useState(""),
     [play, start] = useState(false),
     [agree, agreeTo] = useState(""),
@@ -130,6 +130,8 @@ export function Money({ b, book, adult, send, open, go }) {
   }
   async function save(e) {
     e.preventDefault();
+    if (d && d > book.today)
+      return toast.error("Choose today or an earlier day.");
     if (!d) return toast.error("Pick a day first.");
     if (!cents(amount))
       return toast.error("Use a positive amount with up to two decimals.");
@@ -452,8 +454,9 @@ export function Money({ b, book, adult, send, open, go }) {
             <p>
               Compare your bank and checkout records with each date above. Enter
               missing receipts once, on the date paid, and record any fees once.
-              Match a checkout to its manual entry before approving. Jobs alone
-              do not count as money.
+              {!device &&
+                "Match a checkout to its manual entry before approving. "}{" "}
+              Jobs alone do not count as money.
             </p>
           </details>
           {book.monthly[m] && (

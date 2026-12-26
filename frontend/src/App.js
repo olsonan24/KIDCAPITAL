@@ -3,6 +3,7 @@ import { Link, BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 import { lazy, Suspense } from "react";
 import { AuthProvider, useAuth } from "@/lib/auth";
+import { AccountGate } from "./studio/AccountGate";
 import Practice from "./studio/Practice";
 import Landing from "@/pages/Landing";
 import ParentLogin from "@/pages/ParentLogin";
@@ -17,6 +18,7 @@ const KidWork = lazy(() => import("@/pages/KidWork"));
 import NeighborSignup from "@/pages/NeighborSignup";
 import PaymentSuccess from "@/pages/PaymentSuccess";
 
+const DeviceBook = lazy(() => import("./studio/DeviceBook"));
 const MapGate = lazy(() => import("./studio/MapGate"));
 
 function Protected({ children, role }) {
@@ -67,10 +69,32 @@ function App() {
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Landing />} />
+              <Route path="/cashbook" element={<DeviceBook />} />
               <Route path="/practice" element={<Practice />} />
-              <Route path="/login/parent" element={<ParentLogin />} />
-              <Route path="/register/parent" element={<ParentRegister />} />
-              <Route path="/login/kid" element={<KidLogin />} />
+              <Route
+                path="/login/parent"
+                element={
+                  <AccountGate>
+                    <ParentLogin />
+                  </AccountGate>
+                }
+              />
+              <Route
+                path="/register/parent"
+                element={
+                  <AccountGate>
+                    <ParentRegister />
+                  </AccountGate>
+                }
+              />
+              <Route
+                path="/login/kid"
+                element={
+                  <AccountGate>
+                    <KidLogin />
+                  </AccountGate>
+                }
+              />
               <Route
                 path="/dashboard/parent"
                 element={

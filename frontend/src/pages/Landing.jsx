@@ -319,6 +319,9 @@ export function Game({ days = example, exit }) {
 }
 export default function Landing() {
   const { user } = useAuth();
+  const deviceFirst =
+    !process.env.REACT_APP_BACKEND_URL?.trim() &&
+    window.location.hostname.endsWith(".vercel.app");
   return (
     <div className="kc">
       <header>
@@ -332,6 +335,13 @@ export default function Landing() {
           <nav className="miniNav">
             {user ? (
               <Link to={"/dashboard/" + user.role}>My business</Link>
+            ) : deviceFirst ? (
+              <>
+                <Link to="/practice?tab=Learn">Learn</Link>
+                <Link to="/cashbook" className="bookEntry">
+                  My cashbook
+                </Link>
+              </>
             ) : (
               <>
                 <Link to="/login/kid">Kid login</Link>
@@ -366,10 +376,27 @@ export default function Landing() {
           <Link to="/practice" className="shoplink">
             Try the practice shop <ArrowRight size={17} />
           </Link>
-          <Link to={user ? "/dashboard/" + user.role : "/register/parent"}>
+          <Link
+            to={
+              user
+                ? "/dashboard/" + user.role
+                : deviceFirst
+                  ? "/cashbook"
+                  : "/register/parent"
+            }
+          >
             {user ? "My business" : "Start a business"} →
           </Link>
         </div>
+        {!user && (
+          <div className="otherPaths">
+            {deviceFirst ? (
+              <Link to="/login/parent">Family accounts</Link>
+            ) : (
+              <Link to="/cashbook">Use a cashbook on this device</Link>
+            )}
+          </div>
+        )}
       </main>
     </div>
   );

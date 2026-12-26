@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/cashbook", "destination": "/index.html" },
     { "source": "/practice", "destination": "/index.html" },
     { "source": "/dashboard/:path*", "destination": "/index.html" },
     { "source": "/kid/:path*", "destination": "/index.html" },

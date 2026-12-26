@@ -39,10 +39,11 @@ with sync_playwright() as p:
         wait("Today")
 
     for width in (320, 390, 768, 1440):
-        page = b.new_page(
+        context = b.new_context(
             viewport={"width": width, "height": 864},
             reduced_motion="reduce" if width != 1440 else "no-preference",
         )
+        page = context.new_page()
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.set_default_timeout(4600)
         calls = []
@@ -126,7 +127,76 @@ with sync_playwright() as p:
         wait("Make your first sale")
         assert not [c for c in calls if "/api/" in c]
         print("no-account shop, receipts, lessons and reset", width)
+        page.goto(url + "/cashbook")
+        wait("What do you sell?")
+        snap("StartBook-" + str(width))
+        page.get_by_role("button", name="My stand").click()
+        wait("What happened today?")
+        snap("Book-" + str(width))
+        click("I got paid")
+        page.get_by_label("Total dollars").fill("12.50")
+        click("Check entry")
+        click("Confirm entry")
+        wait("So far · check all costs")
+        click("Today")
+        click("I spent money")
+        page.get_by_label("Total dollars").fill("5.25")
+        click("Check entry")
+        click("Confirm entry")
+        click("All costs recorded. Close day")
+        wait("Kept")
+        page.goto(url + "/cashbook")
+        wait("Day checked")
+        wait("$7.25")
+        snap("Checked-" + str(width))
+        click("Learn")
+        wait("0 of 12")
+        page.get_by_text("What did I keep?", exact=False).first.click()
+        click("12")
+        click("Try new numbers")
+        click("8")
+        wait("New skill learned!")
+        page.reload()
+        wait("1 of 12")
+        # Opening a new tab reads real entries, with independent practice data.
+        other = page.context.new_page()
+        other.goto(url + "/cashbook")
+        other.get_by_text("$7.25", exact=True).first.wait_for(timeout=5500)
+        other.close()
+        click("Where is my book saved?")
+        with page.expect_download() as export:
+            click("Download spreadsheet (CSV)")
+        assert "sale,12.50,1,confirmed,Yes" in export.value.path().read_text()
+        page.goto(url + "/practice")
+        wait("0 of 12")
+        click("Start over")
+        click("Clear practice")
+        page.goto(url + "/cashbook")
+        wait("Day checked")
+        click("Where is my book saved?")
+        click("Remove this book")
+        click("Keep my book")
+        click("Remove this book")
+        click("Yes, erase my cashbook")
+        page.get_by_text("What do you sell?",exact=True).wait_for()
+        page.reload()
+        wait("What do you sell?")
+        assert not [c for c in calls if "/api/" in c]
+        print("device cashbook, costs, reopening and lesson separation", width)
         if width == 390:
+            page.route(
+                "**/api/health",
+                lambda r: r.fulfill(
+                    status=200, content_type="text/html", body="<html>home</html>"
+                ),
+            )
+            for route in ("/login/parent", "/login/kid", "/register/parent"):
+                page.goto(url + route)
+                wait("Family accounts are offline")
+                assert not page.locator("input").count()
+            page.unroute("**/api/health")
+            click("Check again")
+            wait("Create your account")
             page.goto(url + "/login/parent")
             page.route(
                 "**/api/auth/parent/login",
@@ -303,6 +373,6 @@ with sync_playwright() as p:
             page.wait_for_selector(".receipt")
             page.add_style_tag(content="html {font-size: 125% !important}")
             snap("Large")
-        page.close()
+        context.close()
     assert not errors, errors
     b.close()
