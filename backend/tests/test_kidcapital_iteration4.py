@@ -350,10 +350,10 @@ class TestExistingFlows:
         )
         assert response.status_code == 200
         data = response.json()
-        assert "total_earned" in data
+        assert "work_value" in data
         assert "badges" in data
-        assert "streak_days" in data
-        print(f"Kid gamification: ${data['total_earned']} earned, {len(data['badges'])} badges")
+        assert "streak_days" not in data
+        print(f"Kid gamification: ${data['work_value']} in work, {len(data['badges'])} badges")
 
     def test_analytics_business(self, parent_token, parent_business_id):
         """GET /api/analytics/business/{id} still works"""
@@ -363,9 +363,9 @@ class TestExistingFlows:
         )
         assert response.status_code == 200
         data = response.json()
-        assert "gross_revenue" in data
-        assert "net_profit" in data
-        print(f"Analytics: gross=${data['gross_revenue']}, net=${data['net_profit']}")
+        assert "gross_revenue" not in data
+        assert "confirmed_cents" in data
+        assert data["confirmed_cents"]["kept"] == data["confirmed_cents"]["paid"] - data["confirmed_cents"]["cost"] - data["confirmed_cents"]["refund"]
 
     def test_ideas_business(self):
         """GET /api/ideas/business still works"""
@@ -403,21 +403,17 @@ class TestExistingFlows:
         response = requests.get(f"{BASE_URL}/api/businesses/public/trashninjas")
         assert response.status_code == 200
         data = response.json()
-        assert data["slug"] == "trashninjas"
+        assert set(data) == {"name","description","service_type","weekly_price","logo_base64"}
         print(f"Public business: {data['name']}")
 
     def test_ai_names_endpoint(self, parent_token):
-        """POST /api/ai/names still works (parent only)"""
+        """Generation is unavailable even with valid credentials."""
         response = requests.post(
             f"{BASE_URL}/api/ai/names",
             headers={"Authorization": f"Bearer {parent_token}"},
             json={"service_type": "Lawn Care", "kid_name": "Test"},
         )
-        assert response.status_code == 200
-        data = response.json()
-        assert "names" in data
-        assert len(data["names"]) > 0
-        print(f"AI names: {data['names'][:3]}...")
+        assert response.status_code in (404,405)
 
 
 class TestCanvassAndWorkSession:
@@ -468,9 +464,9 @@ class TestCanvassAndWorkSession:
         assert end_response.status_code == 200
         data = end_response.json()
         assert "duration_seconds" in data
-        assert "total_earned" in data
-        assert "hourly_rate" in data
-        print(f"Work session ended: {data['duration_seconds']}s, ${data['total_earned']} earned")
+        assert "work_value" in data
+        assert "estimated_work_value_per_hour" in data
+        print(f"Work session ended: {data['duration_seconds']}s, ${data['work_value']} earned")
 
 
 class TestCleanup:

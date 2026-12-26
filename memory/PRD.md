@@ -1,3 +1,17 @@
+# KidCapital family learning preview
+
+This review branch teaches one skill first. Find the missing cost and explain why higher sales can leave less. The lemonade challenge is available without an account. Practice, personal records and trial predictions are separate. No AI or external lesson service is used.
+
+- Children use Today, Money and Learn. Adults can run their own business or supervise a family. Supervised jobs, maps and publication start off. Review old listings before republishing.
+- An actual sale requires a confirmed payment. Children can draft sales, costs and money owed. The adult reviews, matches and corrects records. Explicit cost checks, private comparable days, meeting cards, a savings allocation, exports and all twelve changed-number lessons are free.
+- D.O.C.T.O.R.S. guides evidence gathering, comparing alternatives and revisiting a prediction after a comparable day. A loss is a valid learning result. A corrected baseline marks the prior test for review.
+- Start is free. Grow and Scale are household pilot plans for adults. Reviewed results for one business determine invitations. Children see no price targets. Selling is disabled. Existing service payments and plan invoices have separate flows.
+- See the [preview guide](../KIDCAPITAL_PREVIEW.md) for the isolated demo, checks, data changes, billing flags, open release work and rollback. Main and production are unchanged.
+
+## Historical product notes
+
+The remainder describes earlier versions. Some assumptions about AI, location, work value, public profiles and automatic renewals have been retired.
+
 # KidCapital — Product Requirements Document
 
 ## Original Problem Statement

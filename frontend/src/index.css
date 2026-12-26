@@ -21,7 +21,7 @@
 
 body {
   margin: 0;
-  font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Outfit Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: var(--kc-text-primary);
@@ -29,11 +29,11 @@ body {
 }
 
 .font-play {
-  font-family: "Fredoka", sans-serif;
+  font-family: "Fredoka Variable", sans-serif;
 }
 
 .font-pro {
-  font-family: "Outfit", sans-serif;
+  font-family: "Outfit Variable", sans-serif;
 }
 
 code {

@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/connection";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { toPng } from "html-to-image";
@@ -72,7 +73,7 @@ export default function InvestorLedger({ business }) {
       await load();
       setThankYou(data.investor);
     } catch (e) {
-      toast.error(e?.response?.data?.detail || "Couldn't add");
+      toast.error(errorText(e, "Couldn't add"));
     } finally {
       setSaving(false);
     }

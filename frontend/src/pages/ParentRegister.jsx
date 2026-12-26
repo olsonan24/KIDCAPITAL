@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/connection";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -11,22 +12,30 @@ import { KidCapitalLogo } from "@/components/KidCapitalLogo";
 
 export default function ParentRegister() {
   const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [problem, report] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const { login } = useAuth();
   const nav = useNavigate();
 
-  const onChange = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const onChange = (k) => (e) =>
+    setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+    report("");
     setSubmitting(true);
     try {
-      const { data } = await http.post("/auth/parent/register", form);
+      const { data } = await http.post("/auth/parent/register", {
+        ...form,
+        email: form.email.trim(),
+        name: form.name.trim(),
+      });
       login(data.token, data.user);
       toast.success("Welcome to KidCapital!");
       nav("/dashboard/parent/setup");
     } catch (err) {
-      toast.error(err?.response?.data?.detail || "Signup failed");
+      report(errorText(err, "Signup failed"));
     } finally {
       setSubmitting(false);
     }
@@ -42,17 +51,29 @@ export default function ParentRegister() {
         </Link>
         <Card className="rounded-2xl border-slate-100 shadow-xl">
           <CardContent className="p-8">
-            <h1 className="font-play text-3xl font-black tracking-tight text-slate-900">Create your account</h1>
-            <p className="mt-2 text-sm text-slate-500">Parent account — you'll set up your kid next.</p>
+            <h1 className="font-play text-3xl font-black tracking-tight text-slate-900">
+              Create your account
+            </h1>
+            <p className="mt-2 text-sm text-slate-500">
+              Start for yourself or with a child.
+            </p>
             <form onSubmit={onSubmit} className="mt-8 space-y-5">
               <div className="space-y-2">
                 <Label htmlFor="name">Your name</Label>
-                <Input id="name" value={form.name} onChange={onChange("name")} required data-testid="parent-reg-name" />
+                <Input
+                  id="name"
+                  value={form.name}
+                  onChange={onChange("name")}
+                  required
+                  data-testid="parent-reg-name"
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
+                  autoComplete="username"
+                  autoCapitalize="off"
                   type="email"
                   value={form.email}
                   onChange={onChange("email")}
@@ -64,6 +85,7 @@ export default function ParentRegister() {
                 <Label htmlFor="password">Password</Label>
                 <Input
                   id="password"
+                  autoComplete="new-password"
                   type="password"
                   value={form.password}
                   onChange={onChange("password")}
@@ -80,10 +102,28 @@ export default function ParentRegister() {
               >
                 {submitting ? "Creating…" : "Create account"}
               </Button>
+              {problem && (
+                <p
+                  role="alert"
+                  className="rounded-xl bg-rose-50 p-3 text-sm text-rose-900"
+                >
+                  {problem}
+                </p>
+              )}
             </form>
+            <Link
+              to="/practice"
+              className="mt-3 flex min-h-12 items-center justify-center text-center font-semibold text-blue-800 underline"
+            >
+              Try the practice shop without signing in
+            </Link>
             <div className="mt-6 text-center text-sm text-slate-500">
               Already have an account?{" "}
-              <Link to="/login/parent" className="font-semibold text-slate-900 underline" data-testid="parent-to-login">
+              <Link
+                to="/login/parent"
+                className="font-semibold text-slate-900 underline"
+                data-testid="parent-to-login"
+              >
                 Sign in
               </Link>
             </div>

@@ -53,10 +53,10 @@ export const ShiftCard = forwardRef(function ShiftCard(
       {/* Big stat */}
       <div className="relative mt-6 rounded-3xl bg-white/10 p-5 backdrop-blur-sm">
         <div className="text-[11px] font-bold uppercase tracking-[0.25em] text-white/70">
-          Total earned
+          Job prices · check payments
         </div>
         <div className="mt-1 text-7xl font-black tracking-tighter text-yellow-300">
-          ${(recap?.total_earned ?? 0).toFixed(2)}
+          ${(recap?.work_value ?? 0).toFixed(2)}
         </div>
         <div className="mt-1 text-sm font-semibold text-white/80">
           in {m}:{s.toString().padStart(2, "0")} minutes
@@ -67,7 +67,7 @@ export const ShiftCard = forwardRef(function ShiftCard(
       <div className="relative mt-5 grid grid-cols-3 gap-3">
         <MiniStat icon={Check} label="Stops" value={`${recap?.completed_count ?? 0}/${recap?.total_count ?? 0}`} />
         <MiniStat icon={Clock} label="Per stop" value={`~${Math.round(recap?.avg_seconds_per_stop || 0)}s`} />
-        <MiniStat icon={Coins} label="Rate" value={`$${(recap?.hourly_rate || 0).toFixed(0)}/hr`} />
+        <MiniStat icon={Coins} label="Rate" value={`$${(recap?.estimated_work_value_per_hour || 0).toFixed(0)}/hr`} />
       </div>
 
       {/* Badges */}

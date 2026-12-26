@@ -1,0 +1,131 @@
+.desk.shop {
+  background: linear-gradient(#d5f2ff, #fff9ed 650px);
+  min-height: 100dvh;
+}
+.shop .sheet {
+  max-width: 680px;
+}
+.shop-label,
+.shop-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #1e4166;
+  background: white;
+  border: 1.5px solid #163c5c;
+  border-radius: 50px;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.shop .shop-hero {
+  padding: 0;
+  border: 2px solid #142c46;
+  overflow: hidden;
+  box-shadow: 0 4px #142c46;
+}
+.shop .shop-hero img {
+  display: block;
+  width: 100%;
+  height: clamp(110px, 34vw, 219px);
+  object-fit: cover;
+  object-position: center 52%;
+  border-bottom: 2px solid #142c46;
+}
+.shop .shop-hero .pile {
+  gap: 10px;
+  padding: clamp(16px, 4vw, 25px);
+}
+.shop .shop-hero .tag {
+  color: #1556b6;
+}
+.shop .shop-hero h2 {
+  font-size: clamp(25px, 5vw, 33px);
+}
+:is(.shop, .device) .shop-learn {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 15px;
+  align-items: center;
+  text-align: left;
+  padding: 17px;
+}
+:is(.shop, .device) .shop-icon {
+  height: 46px;
+  width: 46px;
+  border-radius: 15px;
+  background: #e4ddff;
+  color: #5334b2;
+  border: 0;
+}
+:is(.shop, .device) .shop-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+:is(.shop, .device) .shop-stats div {
+  display: grid;
+  gap: 2px;
+  padding: 10px 4px;
+  text-align: center;
+  border-radius: 12px;
+  background: #dbf1ff;
+}
+:is(.shop, .device) .shop-stats div:nth-child(2) {
+  background: #ffe1d3;
+}
+:is(.shop, .device) .shop-stats div:nth-child(3) {
+  background: #fff0aa;
+}
+:is(.shop, .device) .shop-stats strong {
+  font-size: clamp(20px, 5vw, 32px);
+  letter-spacing: -0.03em;
+}
+.shop footer {
+  text-align: center;
+}
+.shop .kc {
+  background: #fff;
+  overflow: hidden;
+}
+.shop .kc .content {
+  padding: 6px;
+}
+.shop .shop-hero,
+.shop form {
+  animation: openShop 0.2s ease-out both;
+}
+@keyframes openShop {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.device .sheet {
+  max-width: 665px;
+}
+.device .hero {
+  background: linear-gradient(150deg, #e6fff0, #c3f2d4);
+}
+.device .hero .shop-stats > div {
+  background: #fff;
+}
+.device .hero .shop-stats > div:last-child {
+  background: #fff4bc;
+}
+.device .hero,
+.device form {
+  animation: openShop 0.22s ease-out both;
+}
+.device .shop-learn {
+  border-color: #c6bbe7;
+}
+.device footer p {
+  font-size: 16px;
+}

@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/connection";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -70,14 +71,14 @@ export default function KidCanvass() {
         lat: coords?.lat ?? null,
         lng: coords?.lng ?? null,
       });
-      toast.success(`✊ ${name} is in! +$${route?.business?.weekly_price?.toFixed(2) || "2.00"}/wk`);
+      toast.success("Job added. Record money when paid.");
       setName("");
       setAddress("");
       setNotes("");
       setCoords(null);
       await loadRoute();
     } catch (err) {
-      toast.error(err?.response?.data?.detail || "Couldn't add");
+      toast.error(errorText(err, "Couldn't add"));
     } finally {
       setSubmitting(false);
     }
@@ -109,16 +110,20 @@ export default function KidCanvass() {
           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-rose-400 shadow-[6px_6px_0_0_rgba(251,113,133,0.35)]">
             <DoorOpen className="h-10 w-10 text-white" strokeWidth={2.5} />
           </div>
-          <h1 className="mt-5 font-play text-4xl font-black tracking-tight text-slate-900">Knock doors</h1>
+          <h1 className="mt-5 font-play text-4xl font-black tracking-tight text-slate-900">
+            Agreed jobs
+          </h1>
           <p className="mt-1 font-play text-sm text-slate-500">
-            Add every neighbor who says <span className="font-bold text-rose-500">YES</span>.
+            Only add a job agreed on by both adults.
           </p>
         </div>
 
         <div className="kid-card kid-card-coral mt-6 p-6">
           <form onSubmit={addLead} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="n" className="font-play">Neighbor's name</Label>
+              <Label htmlFor="n" className="font-play">
+                Neighbor's name
+              </Label>
               <Input
                 id="n"
                 value={name}
@@ -129,7 +134,9 @@ export default function KidCanvass() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="a" className="font-play">Address</Label>
+              <Label htmlFor="a" className="font-play">
+                Address
+              </Label>
               <Input
                 id="a"
                 ref={inputRef}
@@ -139,10 +146,16 @@ export default function KidCanvass() {
                 className="h-12 rounded-2xl border-2 border-slate-200 text-base font-play"
                 data-testid="canvass-address"
               />
-              {!places && <p className="text-[11px] text-slate-400">Autocomplete loading…</p>}
+              {!places && (
+                <p className="text-[11px] text-slate-400">
+                  Type the address with your grown-up.
+                </p>
+              )}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="no" className="font-play">Notes (optional)</Label>
+              <Label htmlFor="no" className="font-play">
+                Notes (optional)
+              </Label>
               <Textarea
                 id="no"
                 value={notes}
@@ -159,7 +172,7 @@ export default function KidCanvass() {
               data-testid="canvass-submit"
             >
               <Plus className="mr-2 h-5 w-5" />
-              {submitting ? "Adding…" : "Got a YES!"}
+              {submitting ? "Adding…" : "Add agreed job"}
             </Button>
           </form>
         </div>
@@ -167,13 +180,17 @@ export default function KidCanvass() {
         {/* Leads today */}
         <div className="mt-8">
           <div className="mb-3 flex items-center justify-between">
-            <div className="font-play text-lg font-bold text-slate-900">Today's leads</div>
-            <div className="font-play text-xs font-bold text-slate-400">{stops.length} signed up</div>
+            <div className="font-play text-lg font-bold text-slate-900">
+              Today's leads
+            </div>
+            <div className="font-play text-xs font-bold text-slate-400">
+              {stops.length} signed up
+            </div>
           </div>
           {stops.length === 0 ? (
             <div className="kid-card p-6 text-center">
               <p className="font-play text-sm text-slate-500">
-                No doors yet. Smile big and go get 'em.
+                No jobs yet. Plan one with your grown-up.
               </p>
             </div>
           ) : (
@@ -186,20 +203,24 @@ export default function KidCanvass() {
                 >
                   <div
                     className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl font-play text-sm font-black ${
-                      s.completed ? "bg-emerald-400 text-white" : "bg-rose-100 text-rose-600"
+                      s.completed
+                        ? "bg-emerald-400 text-white"
+                        : "bg-rose-100 text-rose-600"
                     }`}
                   >
                     {s.completed ? <Check className="h-4 w-4" /> : i + 1}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="font-play text-sm font-bold text-slate-900">{s.neighbor_name}</div>
+                    <div className="font-play text-sm font-bold text-slate-900">
+                      {s.neighbor_name}
+                    </div>
                     <div className="flex items-center gap-1 text-[11px] text-slate-500">
                       <MapPin className="h-3 w-3" />
                       <span className="truncate">{s.address}</span>
                     </div>
                   </div>
                   <div className="font-play text-sm font-bold text-emerald-600">
-                    +${s.weekly_price.toFixed(2)}
+                    Price ${s.weekly_price.toFixed(2)}
                   </div>
                 </div>
               ))}

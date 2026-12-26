@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/connection";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -11,12 +12,15 @@ import { KidCapitalLogo } from "@/components/KidCapitalLogo";
 export default function KidLogin() {
   const [username, setUsername] = useState("");
   const [pin, setPin] = useState("");
+  const [problem, report] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const { login } = useAuth();
   const nav = useNavigate();
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+    report("");
     setSubmitting(true);
     try {
       const { data } = await http.post("/auth/kid/login", {
@@ -27,7 +31,7 @@ export default function KidLogin() {
       toast.success(`Let's go, ${data.user.name}!`);
       nav("/dashboard/kid");
     } catch (err) {
-      toast.error(err?.response?.data?.detail || "Login failed");
+      report(errorText(err, "Login failed"));
     } finally {
       setSubmitting(false);
     }
@@ -40,8 +44,12 @@ export default function KidLogin() {
       <div className="relative mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
         <div className="mb-6 flex flex-col items-center">
           <KidCapitalLogo size={80} />
-          <h1 className="mt-4 font-play text-4xl font-black tracking-tight text-slate-900">Kid Log In</h1>
-          <p className="mt-2 font-play text-sm text-slate-500">Time to run the route!</p>
+          <h1 className="mt-4 font-play text-4xl font-black tracking-tight text-slate-900">
+            Kid Log In
+          </h1>
+          <p className="mt-2 font-play text-sm text-slate-500">
+            Open your business.
+          </p>
         </div>
         <div className="kid-card p-8">
           <form onSubmit={onSubmit} className="space-y-6">
@@ -51,6 +59,8 @@ export default function KidLogin() {
               </Label>
               <Input
                 id="username"
+                autoComplete="username"
+                autoCorrect="off"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="e.g. maxthetrashninja"
@@ -62,13 +72,14 @@ export default function KidLogin() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="pin" className="font-play text-base">
-                Your 4-digit PIN
+                Your 4 to 6 digit PIN
               </Label>
               <Input
                 id="pin"
                 type="password"
                 inputMode="numeric"
-                pattern="[0-9]*"
+                pattern="[0-9]{4,6}"
+                minLength={4}
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
                 placeholder="••••"
@@ -86,11 +97,29 @@ export default function KidLogin() {
             >
               {submitting ? "Going…" : "Let's Go! →"}
             </Button>
+            {problem && (
+              <p
+                role="alert"
+                className="rounded-xl bg-rose-50 p-3 text-sm text-rose-900"
+              >
+                {problem}
+              </p>
+            )}
           </form>
+          <Link
+            to="/practice"
+            className="mt-3 flex min-h-12 items-center justify-center text-center font-semibold text-blue-800 underline"
+          >
+            Try the practice shop without signing in
+          </Link>
         </div>
         <div className="mt-8 text-center text-sm text-slate-500">
           Parent?{" "}
-          <Link to="/login/parent" className="font-semibold text-slate-900 underline" data-testid="kid-to-parent-login">
+          <Link
+            to="/login/parent"
+            className="font-semibold text-slate-900 underline"
+            data-testid="kid-to-parent-login"
+          >
             Go to parent login
           </Link>
         </div>
