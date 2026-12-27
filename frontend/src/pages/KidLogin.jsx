@@ -9,7 +9,7 @@ import { http } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { KidCapitalLogo } from "@/components/KidCapitalLogo";
 
-export default function KidLogin() {
+export default function KidLogin({ privateFamily }) {
   const [username, setUsername] = useState("");
   const [pin, setPin] = useState("");
   const [problem, report] = useState("");
@@ -72,17 +72,17 @@ export default function KidLogin() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="pin" className="font-play text-base">
-                Your 4 to 6 digit PIN
+                Your {privateFamily ? "6" : "4 to 6"} digit PIN
               </Label>
               <Input
                 id="pin"
                 type="password"
                 inputMode="numeric"
-                pattern="[0-9]{4,6}"
+                pattern={privateFamily ? "[0-9]{6}" : "[0-9]{4,6}"}
                 minLength={4}
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
-                placeholder="••••"
+                placeholder={privateFamily ? "••••••" : "••••"}
                 required
                 maxLength={6}
                 className="h-14 rounded-2xl border-2 border-slate-200 text-center text-2xl font-play tracking-[0.5em]"
@@ -106,6 +106,11 @@ export default function KidLogin() {
               </p>
             )}
           </form>
+          {privateFamily && (
+            <p className="mt-4 text-center text-sm">
+              Forgot your PIN? Ask your grown-up to change it under Manage.
+            </p>
+          )}
           <Link
             to="/practice"
             className="mt-3 flex min-h-12 items-center justify-center text-center font-semibold text-blue-800 underline"

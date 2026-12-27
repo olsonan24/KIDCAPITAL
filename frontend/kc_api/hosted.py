@@ -1,4 +1,5 @@
 """Private family features exposed by the same-origin deployment."""
+
 import asyncio
 import hashlib
 import hmac
@@ -47,7 +48,8 @@ class FamilyStore:
                 row = await db.configuration.find_one_and_update(
                     {"_id": "family-signing-key"},
                     {"$setOnInsert": {"key": secrets.token_urlsafe(64)}},
-                    upsert=True, return_document=ReturnDocument.AFTER,
+                    upsert=True,
+                    return_document=ReturnDocument.AFTER,
                 )
                 key = row["key"]
             if len(key) < 32:
@@ -58,7 +60,9 @@ class FamilyStore:
 
     def limit_query(self, label, seconds=900):
         window = int(time.time()) // seconds
-        digest = hmac.new(self.key.encode(), f"{window}:{label}".encode(), hashlib.sha256)
+        digest = hmac.new(
+            self.key.encode(), f"{window}:{label}".encode(), hashlib.sha256
+        )
         return {"_id": digest.hexdigest()}
 
     async def throttle(self, label, maximum, seconds=900):
@@ -86,7 +90,9 @@ def install(app, store, configure):
     @app.exception_handler(RequestValidationError)
     async def validation(request, exc):
         # Never reflect passwords, PINs or a full submitted object.
-        return JSONResponse({"detail": [{"loc": list(e["loc"])} for e in exc.errors()]}, 422)
+        return JSONResponse(
+            {"detail": [{"loc": list(e["loc"])} for e in exc.errors()]}, 422
+        )
 
     @app.exception_handler(DuplicateKeyError)
     async def duplicate(request, exc):
@@ -105,7 +111,9 @@ def install(app, store, configure):
         try:
             configure(await store.initialize())
             if request.method == "POST" and path.startswith("/api/auth/"):
-                address = request.headers.get("x-vercel-forwarded-for") or request.headers.get("x-forwarded-for", "")
+                address = request.headers.get(
+                    "x-vercel-forwarded-for"
+                ) or request.headers.get("x-forwarded-for", "")
                 await store.throttle("address:" + address.split(",")[0], 40)
             response = await call_next(request)
         except PyMongoError:
@@ -114,7 +122,6 @@ def install(app, store, configure):
             return JSONResponse({"detail": e.detail}, e.status_code)
         response.headers["Cache-Control"] = "private, no-store"
         return response
-
 
 
 class ParentPassword(BaseModel):

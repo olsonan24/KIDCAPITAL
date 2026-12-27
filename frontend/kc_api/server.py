@@ -31,12 +31,16 @@ HOSTED = os.getenv("KC_HOSTED") == "1"
 if HOSTED:
     import certifi
     from . import hosted
+
     # On preview the middleware stops every request before any database access.
     mongo_url = hosted.atlas_uri()
     client = AsyncIOMotorClient(
         mongo_url or "mongodb://localhost",
-        maxPoolSize=5, maxIdleTimeMS=30000, serverSelectionTimeoutMS=6500,
-        connectTimeoutMS=5500, socketTimeoutMS=9000,
+        maxPoolSize=5,
+        maxIdleTimeMS=30000,
+        serverSelectionTimeoutMS=6500,
+        connectTimeoutMS=5500,
+        socketTimeoutMS=9000,
         **({"tls": True, "tlsCAFile": certifi.where()} if mongo_url else {}),
     )
     db = client["kidcapital_families"]
@@ -52,6 +56,7 @@ from . import books, payments
 
 app = FastAPI(title="KidCapital API", docs_url=None, redoc_url=None, openapi_url=None)
 if HOSTED:
+
     def configure_signing_key(key):
         global JWT_SECRET
         JWT_SECRET = key
@@ -278,8 +283,11 @@ async def get_current_user(
     if not user_id or not role:
         raise HTTPException(status_code=401, detail="Invalid token payload")
     user = await db.users.find_one({"id": user_id}, {"_id": 0})
-    if (not user or role != user.get("role") or
-            payload.get("version", 0) != user.get("version", 0)):
+    if (
+        not user
+        or role != user.get("role")
+        or payload.get("version", 0) != user.get("version", 0)
+    ):
         raise HTTPException(status_code=401, detail="Please sign in again")
     return user
 
@@ -361,7 +369,9 @@ async def kid_login(body: KidLogin):
         raise HTTPException(status_code=401, detail="Invalid username or PIN")
     if HOSTED:
         await db.login_limits.delete_one(limit)
-    token = create_token({"sub": user["id"], "role": "kid", "version": user.get("version", 0)})
+    token = create_token(
+        {"sub": user["id"], "role": "kid", "version": user.get("version", 0)}
+    )
     return AuthResponse(
         token=token,
         user=UserPublic(
@@ -397,17 +407,32 @@ async def create_business(body: BusinessCreate, parent=Depends(require_role("par
     books.need(body.consent, "Adult permission required")
     if HOSTED:
         books.need(len(body.service_type) <= 50 and len(body.description) <= 80)
-        books.need(not any([body.logo_base64, body.investors, body.kid_gender,
-                           body.investor_target, body.llc_state, body.idea_id,
-                           body.earning_method, body.equipment_cost_weekly]))
+        books.need(
+            not any(
+                [
+                    body.logo_base64,
+                    body.investors,
+                    body.kid_gender,
+                    body.investor_target,
+                    body.llc_state,
+                    body.idea_id,
+                    body.earning_method,
+                    body.equipment_cost_weekly,
+                ]
+            )
+        )
         books.need(body.kid_age_range in (None, "4-7", "8-15"))
         if not body.solo:
             books.need(len(body.kid_pin or "") == 6, "Use a 6 digit PIN.")
             books.need(len(body.kid_name or "") <= 30)
-            books.need(re.fullmatch(r"[a-zA-Z0-9_-]{3,45}", (body.kid_username or "").strip()),
-                       "Use letters, numbers, dashes or underscores for kid login.")
-        books.need(await db.businesses.count_documents({"parent_id": parent["id"]}) < 30,
-                   "This account already has 30 businesses.")
+            books.need(
+                re.fullmatch(r"[a-zA-Z0-9_-]{3,45}", (body.kid_username or "").strip()),
+                "Use letters, numbers, dashes or underscores for kid login.",
+            )
+        books.need(
+            await db.businesses.count_documents({"parent_id": parent["id"]}) < 30,
+            "This account already has 30 businesses.",
+        )
     body.service_type = body.service_type.strip()
     body.name = body.name.strip()
     books.need(body.service_type, "Enter a product or service.")
@@ -532,7 +557,10 @@ async def settings(bid: str, body: Settings, parent=Depends(require_role("parent
     b = await db.businesses.find_one({"id": bid, "parent_id": parent["id"]})
     books.need(b, "Business missing", 404)
     if HOSTED:
-        books.need(not (body.published or body.supervised or body.maps), "This family book is private.")
+        books.need(
+            not (body.published or body.supervised or body.maps),
+            "This family book is private.",
+        )
     validate_settings(body, b["name"], b["description"] + " " + b["service_type"])
     if body.published and b.get("kid_name"):
         books.need(
@@ -1365,14 +1393,25 @@ async def checkout_adult(credentials=Depends(security)):
 if HOSTED:
     # No public listings, customer data, addresses or payment APIs on this deployment.
     api_router.routes = [
-        route for route in api_router.routes if route.path in {
-            "/api/health", "/api/auth/parent/register", "/api/auth/parent/login",
-            "/api/auth/kid/login", "/api/auth/me", "/api/businesses",
-            "/api/businesses/mine", "/api/businesses/kid",
-            "/api/businesses/{bid}/settings", "/api/books/{bid}",
+        route
+        for route in api_router.routes
+        if route.path
+        in {
+            "/api/health",
+            "/api/auth/parent/register",
+            "/api/auth/parent/login",
+            "/api/auth/kid/login",
+            "/api/auth/me",
+            "/api/businesses",
+            "/api/businesses/mine",
+            "/api/businesses/kid",
+            "/api/businesses/{bid}/settings",
+            "/api/books/{bid}",
         }
     ]
-    hosted.bind(api_router, client, store, require_role("parent"), verify_secret, hash_secret)
+    hosted.bind(
+        api_router, client, store, require_role("parent"), verify_secret, hash_secret
+    )
 else:
     payments.bind(
         api_router, db, require_role("parent"), SubscriptionCreate, checkout_adult

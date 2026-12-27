@@ -134,6 +134,11 @@ export default function DeviceBook() {
               these numbers. Use a private device. Clearing site data erases the
               book.
             </small>
+            {window.location.hostname === "kidcapital.vercel.app" && (
+              <Link to="/register/parent" className="sub">
+                Save across devices with a separate family account
+              </Link>
+            )}
             <Link className="sub" to="/practice">
               Use pretend money instead
             </Link>

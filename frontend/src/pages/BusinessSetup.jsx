@@ -94,8 +94,11 @@ export default function BusinessSetup() {
       });
       done({ ...data, kid_name: data.kid_name || user.name });
     } catch (err) {
-      if (err?.response?.data?.detail === "Kid username already taken")
-        setStep(1);
+      if (
+        err?.response?.status === 409 ||
+        err?.response?.data?.detail === "Kid username already taken"
+      )
+        set(1);
       warn(
         typeof err.response?.data.detail === "string"
           ? err.response.data.detail
@@ -150,16 +153,25 @@ export default function BusinessSetup() {
                           autoCapitalize="off"
                           minLength="3"
                           maxLength="45"
+                          pattern={
+                            user.private_family
+                              ? "[a-zA-Z0-9_\\-]{3,45}"
+                              : undefined
+                          }
+                          title="Use letters, numbers, dashes or underscores."
                           autoComplete="off"
                           {...attr("kid_username")}
                         />
                       </label>
                       <label>
-                        4 to 6 digit PIN
+                        {user.private_family ? "6" : "4 to 6"} digit PIN
                         <input
                           required
                           type="password"
-                          pattern="[0-9]{4,6}"
+                          pattern={
+                            user.private_family ? "[0-9]{6}" : "[0-9]{4,6}"
+                          }
+                          maxLength={6}
                           inputMode="numeric"
                           autoComplete="new-password"
                           {...attr("kid_pin")}
@@ -188,8 +200,9 @@ export default function BusinessSetup() {
                   and money records.
                 </label>
                 <small>
-                  Only use a nickname for a child. Maps, customer signup and
-                  sharing start off.
+                  {user.private_family
+                    ? "Choose a made-up nickname and login. Never add a full name, address or school. You can change a forgotten PIN under Manage."
+                    : "Only use a nickname for a child. Maps, customer signup and sharing start off."}
                 </small>
               </>
             ) : step === 2 ? (

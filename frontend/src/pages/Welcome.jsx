@@ -4,6 +4,7 @@ import {
   BookOpen,
   ChevronRight,
   Home,
+  LogIn,
   Play,
   X,
   Wallet,
@@ -15,6 +16,11 @@ import { useAuth } from "@/lib/auth";
 import { readShop } from "../studio/shopState";
 import "../studio/stand.css";
 import "../studio/welcome.css";
+
+const hasAccounts =
+  Boolean(process.env.REACT_APP_BACKEND_URL?.trim()) ||
+  window.location.hostname === "kidcapital.vercel.app" ||
+  !window.location.hostname.endsWith(".vercel.app");
 
 function ParentGuide({ guide }) {
   return (
@@ -45,13 +51,14 @@ function ParentGuide({ guide }) {
         </li>
         <li>
           <strong>Try it at home.</strong> Choose a small job together. Practice
-          with pretend money first. Use My cashbook together for real payments.
+          with pretend money first. Use the device cashbook together for real
+          payments.
         </li>
       </ol>
       <p className="guidePrivacy">
-        No account needed. Practice stays in this tab. Your cashbook stays in
-        this browser, where anyone using it can see it. Use a private device and
-        download a copy before clearing site data.
+        No account needed. Practice stays in this tab. Your device cashbook
+        stays in this browser, where anyone using it can see it. Use a private
+        device and download a copy before clearing site data.
       </p>
       <Link className="welcomePlay" to="/game">
         <Play fill="currentColor" size={18} />
@@ -61,7 +68,40 @@ function ParentGuide({ guide }) {
   );
 }
 
+function FamilyLogin({ dialog }) {
+  return (
+    <dialog aria-labelledby="login-title" className="parentGuide" ref={dialog}>
+      <div className="guideBar">
+        <h2 id="login-title">Who’s logging in?</h2>
+        <button
+          type="button"
+          aria-label="Close"
+          onClick={() => dialog.current.close()}
+        >
+          <X />
+        </button>
+      </div>
+      <Link className="welcomePlay" to="/login/kid">
+        Kid login <ArrowRight size={20} />
+      </Link>
+      <Link className="welcomePlay grownUp" to="/login/parent">
+        Adult login <ArrowRight size={20} />
+      </Link>
+      <p className="guidePrivacy">
+        First time? A grown-up can start a private family account for free. Your
+        device cashbook stays separate.
+      </p>
+      <Link className="familyLink" to="/register/parent">
+        Create a family account
+      </Link>
+      <Link className="familyLink" to="/cashbook">
+        Open my device cashbook
+      </Link>
+    </dialog>
+  );
+}
 export function SiteHeader({ game = false }) {
+  const signIn = useRef(null);
   const guide = useRef(null);
   const { user } = useAuth();
   const destination = user ? "/dashboard/" + user.role : "/cashbook";
@@ -89,13 +129,24 @@ export function SiteHeader({ game = false }) {
             <BookOpen size={19} />
             Learning Center
           </Link>
-          <Link className="kcLedger" to={destination}>
-            <Wallet size={19} />
-            {user ? "My business" : "My cashbook"}
-          </Link>
+          {!user && hasAccounts && !game ? (
+            <button
+              type="button"
+              className="kcLedger"
+              onClick={() => signIn.current.showModal()}
+            >
+              <LogIn size={19} /> Log in
+            </button>
+          ) : (
+            <Link className="kcLedger" to={destination}>
+              <Wallet size={19} />
+              {user ? "My business" : "My cashbook"}
+            </Link>
+          )}
         </nav>
       </div>
       {!game && <ParentGuide guide={guide} />}
+      {!game && !user && hasAccounts && <FamilyLogin dialog={signIn} />}
     </header>
   );
 }
@@ -169,9 +220,6 @@ export default function Welcome() {
     current.paid !== undefined ||
     current.spent !== undefined;
   const real = user ? "/dashboard/" + user.role : "/cashbook";
-  const connected =
-    !!process.env.REACT_APP_BACKEND_URL?.trim() ||
-    !window.location.hostname.endsWith(".vercel.app");
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -271,7 +319,7 @@ export default function Welcome() {
         </section>
       </main>
       <footer className="welcomeFoot wrap">
-        {!user && connected ? (
+        {!user && hasAccounts ? (
           <>
             <Link to="/login/parent">Adult login</Link>
             <Link to="/login/kid">Kid login</Link>

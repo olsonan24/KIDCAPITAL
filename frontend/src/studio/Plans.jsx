@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useAuth } from "../lib/auth";
 import { http } from "../lib/api";
 import { usd } from "../pages/Landing";
 import { Field, cents } from "./Money";
@@ -6,6 +7,7 @@ import { payoff } from "./numbers";
 import { toast } from "sonner";
 
 export function Plans({ b, book }) {
+  const { user } = useAuth();
   const [status, set] = useState({}),
     [saving, save] = useState("5"),
     [orders, count] = useState("1"),
@@ -24,8 +26,8 @@ export function Plans({ b, book }) {
     }
   }
   useEffect(() => {
-    refresh();
-  }, []);
+    if (!user.private_family) refresh();
+  }, [user.private_family]);
   async function act(n) {
     if (
       !window.confirm(

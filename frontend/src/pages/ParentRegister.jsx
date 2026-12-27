@@ -10,7 +10,7 @@ import { http } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { KidCapitalLogo } from "@/components/KidCapitalLogo";
 
-export default function ParentRegister() {
+export default function ParentRegister({ privateFamily }) {
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [problem, report] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -28,6 +28,7 @@ export default function ParentRegister() {
     try {
       const { data } = await http.post("/auth/parent/register", {
         ...form,
+        adult: Boolean(e.currentTarget.elements.adult?.checked),
         email: form.email.trim(),
         name: form.name.trim(),
       });
@@ -55,13 +56,15 @@ export default function ParentRegister() {
               Create your account
             </h1>
             <p className="mt-2 text-sm text-slate-500">
-              Start for yourself or with a child.
+              Grown-ups only. Start for yourself or with a child. Your family
+              book saves online. Your device cashbook stays separate.
             </p>
             <form onSubmit={onSubmit} className="mt-8 space-y-5">
               <div className="space-y-2">
-                <Label htmlFor="name">Your name</Label>
+                <Label htmlFor="name">Your nickname</Label>
                 <Input
                   id="name"
+                  maxLength={80}
                   value={form.name}
                   onChange={onChange("name")}
                   required
@@ -69,7 +72,7 @@ export default function ParentRegister() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">Adult email</Label>
                 <Input
                   id="email"
                   autoComplete="username"
@@ -82,7 +85,9 @@ export default function ParentRegister() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">
+                  Password {privateFamily && "(12+ characters)"}
+                </Label>
                 <Input
                   id="password"
                   autoComplete="new-password"
@@ -90,10 +95,31 @@ export default function ParentRegister() {
                   value={form.password}
                   onChange={onChange("password")}
                   required
-                  minLength={6}
+                  minLength={privateFamily ? 12 : 6}
+                  maxLength={72}
                   data-testid="parent-reg-password"
                 />
               </div>
+              {privateFamily && (
+                <>
+                  <p className="text-sm text-slate-600">
+                    Save your password. There is no email reset yet. Use
+                    nicknames only. We store your email, profiles, learning
+                    progress and business records until you delete your family
+                    account in the adult dashboard. Sign out on shared devices.
+                  </p>
+                  <label className="flex gap-3 items-start text-sm font-medium">
+                    <input
+                      required
+                      type="checkbox"
+                      className="h-5 w-5 shrink-0"
+                      name="adult"
+                      data-testid="adult-consent"
+                    />
+                    I’m an adult and agree to save these records online.
+                  </label>
+                </>
+              )}
               <Button
                 type="submit"
                 disabled={submitting}
