@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Search, Users, RotateCcw, Lock } from "lucide-react";
-import { useAuth } from "@/lib/auth";
-import "../studio/stand.css";
+import { SiteHeader } from "./Welcome";
 
 import { usd } from "../studio/numbers";
 export { usd };
@@ -88,7 +87,9 @@ export function Game({ days = example, exit }) {
           </h1>
           <p className="intro">
             {step === "pick"
-              ? "Pick a day or ask for a clue."
+              ? custom
+                ? "Pick a day or ask for a clue."
+                : "You sold lemonade for two days. Make a guess or look at the costs."
               : step === "cost"
                 ? (votes.includes(2)
                     ? "Good question! You needed the costs. "
@@ -317,43 +318,13 @@ export function Game({ days = example, exit }) {
     </section>
   );
 }
-export default function Landing() {
-  const { user } = useAuth();
-  const deviceFirst =
-    !process.env.REACT_APP_BACKEND_URL?.trim() &&
-    window.location.hostname.endsWith(".vercel.app");
+export function LemonadeGame() {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   return (
     <div className="kc">
-      <header>
-        <div className="wrap bar">
-          <div className="brand">
-            <img src="/logo.svg" alt="" width="34" />
-            <span>
-              Kid<span className="accent">Capital</span>
-            </span>
-          </div>
-          <nav className="miniNav">
-            {user ? (
-              <Link to={"/dashboard/" + user.role}>My business</Link>
-            ) : deviceFirst ? (
-              <>
-                <Link to="/practice?tab=Learn">Learn</Link>
-                <Link to="/cashbook" className="bookEntry">
-                  My cashbook
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link to="/login/kid">Kid login</Link>
-                <Link to="/login/parent">Adult login</Link>
-                <Link className="pill" to="/register/parent">
-                  Start free
-                </Link>
-              </>
-            )}
-          </nav>
-        </div>
-      </header>
+      <SiteHeader game />
       <main className="wrap">
         <div className="board">
           <div className="art">
@@ -376,27 +347,8 @@ export default function Landing() {
           <Link to="/practice" className="shoplink">
             Try the practice shop <ArrowRight size={17} />
           </Link>
-          <Link
-            to={
-              user
-                ? "/dashboard/" + user.role
-                : deviceFirst
-                  ? "/cashbook"
-                  : "/register/parent"
-            }
-          >
-            {user ? "My business" : "Start a business"} →
-          </Link>
+          <Link to="/">Back to home</Link>
         </div>
-        {!user && (
-          <div className="otherPaths">
-            {deviceFirst ? (
-              <Link to="/login/parent">Family accounts</Link>
-            ) : (
-              <Link to="/cashbook">Use a cashbook on this device</Link>
-            )}
-          </div>
-        )}
       </main>
     </div>
   );
