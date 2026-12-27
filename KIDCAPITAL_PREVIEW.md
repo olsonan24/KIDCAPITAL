@@ -1,6 +1,6 @@
-# KidCapital family preview
+# KidCapital family guide
 
-This is a review branch based on `bf6acad3993d7d13e72c0374c68af3dd2b7d1af3`. Keep it out of production. Use a fresh local checkout for the steps below. The family game runs before login, has no API dependency and never posts practice money.
+The [home page](https://kidcapital.vercel.app/) introduces the stand, the parent guide and the separate paths for practice and real money. Select **Play the lemonade game** or open `/game` to start the three challenges. The family game runs before login, has no API dependency and never posts practice money.
 
 ## Quick start
 
@@ -8,7 +8,7 @@ Select **Try the practice shop** on the opening screen or go to `/practice`. Run
 
 **My cashbook** at `/cashbook` is a separate device-only book for a grown-up to use alone or with a child. Select a stand, a job or a weekly service. Try a $12.50 sale and $5.25 in costs, then check the day and reopen it. The result is $7.25. Money has the history, corrections and goals. Today has a meeting after a checked day. Learn records progress independently of the practice shop.
 
-Use a private browser. Its IndexedDB stores a single book per origin and browser profile. Anyone using that profile can access, edit or clear the book. Use the same branch address each visit. Private browsing, a different preview URL or clearing site data can make a book inaccessible. Under **Where is my book saved?** export entries as CSV, save a JSON copy, change the type of work or remove the book. Exports are for viewing and records. There is no import, cloud sync, separate child login, billing or entitlement in this mode.
+Use a private browser. Its IndexedDB stores a single book per origin and browser profile. Anyone using that profile can access, edit or clear the book. Use the same site address each visit. Private browsing, a different preview URL or clearing site data can make a book inaccessible. Under **Where is my book saved?** export entries as CSV, save a JSON copy, change the type of work or remove the book. Exports are for viewing and records. There is no import, cloud sync, separate child login, billing or entitlement in this mode.
 
 The linked Vercel project currently has no account API configured. In an unconfigured Vercel deployment the home page highlights the device book. Account routes check for a healthy JSON response from FastAPI before requesting any credentials. A missing endpoint, HTML fallback or timeout offers practice, device storage and retry. Local or separately configured family accounts use the existing FastAPI and MongoDB flow.
 
@@ -19,7 +19,7 @@ For family accounts, create the adult account first and choose **With my child**
 Use Node and Python with a fresh virtual environment. The review build used Node 24, npm 11 and Python 3.12. The backend runtime file also selects Python 3.12. The package manifest declares Yarn Classic, with no committed lockfile. The tested install uses npm with the repository's legacy peer dependency setting. Leave all provider credentials unset.
 
 ```sh
-git switch feature/kidcapital-learn-by-doing
+git switch main
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r backend/requirements-dev.txt
@@ -71,9 +71,9 @@ Back up the isolated database before testing an upgrade. Reading an old record s
 
 Check historical receipts against statements by date. Enter only missing cash, actual costs and actual fees once. Compare Stripe items in Money before approving. Never treat old stops, subscription status or work estimates as deposits. Voids and corrections preserve history and reopen affected periods. Recheck affected experiments and adult invitations after changes. Savings and financing do not count as costs. The receipt is a pre-income-tax cash result. It can differ from accounting profit.
 
-To roll back this review, stop the local process or remove the isolated preview. Close the PR without merging. If testing on an isolated stack, stop writes and test webhooks first, export any needed records, then restore the prior frontend, backend and matching pre-test snapshot together. Avoid attaching an older build to these new records. No production rollback is needed.
+For a public rollback, promote the previous known-good deployment and revert the matching changes on GitHub. Preserve the origin and device data. If testing on an isolated stack, stop writes and test webhooks first, export any needed records, then restore the prior frontend, backend and matching pre-test snapshot together. Avoid attaching an older build to these new records.
 
-## Before a public launch
+## Before opening online services
 
 - Review child privacy notices, consent, PIN protections, deletion and retention for accounts, addresses, payment events, old routes and exports. The preview has adult controls and a manual route alternative. It does not establish legal compliance or automate a full deletion workflow. Review legacy public assets manually.
 - Load-test the revision-checked journal. It currently keeps one document per business. Plan partitioning before reaching MongoDB's document limit. Check dispute adjustments, partial refunds, checkout reconciliation and actual processor fees with the provider. Check real maps with a restricted preview key and supervised adults if that option is needed.

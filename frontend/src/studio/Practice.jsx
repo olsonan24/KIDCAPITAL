@@ -96,8 +96,8 @@ export default function Practice() {
             <img width="34" src="/logo.svg" alt="" />
             <strong>KidCapital</strong>
           </Link>
-          <Link to="/" className="sub">
-            Back to game
+          <Link to="/game" className="sub">
+            Play the game
           </Link>
         </header>
         <div className="head">

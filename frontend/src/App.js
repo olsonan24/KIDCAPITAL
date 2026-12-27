@@ -5,7 +5,8 @@ import { lazy, Suspense } from "react";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { AccountGate } from "./studio/AccountGate";
 import Practice from "./studio/Practice";
-import Landing from "@/pages/Landing";
+import { LemonadeGame } from "@/pages/Landing";
+import Welcome from "@/pages/Welcome";
 import ParentLogin from "@/pages/ParentLogin";
 import ParentRegister from "@/pages/ParentRegister";
 import KidLogin from "@/pages/KidLogin";
@@ -68,7 +69,8 @@ function App() {
         <div className="App">
           <BrowserRouter>
             <Routes>
-              <Route path="/" element={<Landing />} />
+              <Route path="/" element={<Welcome />} />
+              <Route path="/game" element={<LemonadeGame />} />
               <Route path="/cashbook" element={<DeviceBook />} />
               <Route path="/practice" element={<Practice />} />
               <Route

@@ -1,0 +1,563 @@
+.kc.welcome {
+  background:
+    radial-gradient(ellipse at 78% 28%, #fff6d9 0, transparent 55%), #fffdf6;
+}
+.kcHead .bar {
+  height: 80px;
+}
+.kcHead .brand {
+  font-weight: 700;
+  min-height: 48px;
+}
+.kcHead nav,
+.kcHead nav a,
+.kcHead nav button,
+.guideBar,
+.welcomeKicker,
+.welcomeFoot,
+.kc .welcomePlay,
+.welcomeFoot a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.kcHead nav {
+  gap: clamp(16px, 2.7vw, 42px);
+}
+.kcHead nav a,
+.kcHead nav button,
+.welcomeFoot a {
+  min-height: 48px;
+  font-weight: 600;
+}
+.kcHead .kcLedger {
+  background: #142c46;
+  color: white;
+  padding: 0 19px;
+  border-radius: 16px;
+}
+.kc a:focus-visible,
+.kcHead button:focus-visible {
+  outline: 3px solid #1767bf;
+  outline-offset: 5px;
+}
+.kcHead nav a:hover:not(.kcLedger),
+.kcHead nav button:hover,
+.welcomeFoot a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.kcHead .kcLedger:hover {
+  background: #214a6d;
+}
+.kc .welcomeHero.wrap {
+  display: grid;
+  grid-template-columns: 1.07fr 1fr;
+  grid-template-rows: auto auto;
+  padding-block: clamp(37px, 5.8vh, 70px) clamp(38px, 5.8vh, 74px);
+  align-items: center;
+  column-gap: 3.4%;
+}
+.welcomeIntro {
+  align-self: end;
+}
+.welcomeKicker {
+  color: #12624e;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  margin-bottom: 15px;
+}
+.kc .welcomeIntro h1 {
+  font-size: clamp(54px, 6.45vw, 88px);
+  line-height: 0.985;
+  letter-spacing: -0.04em;
+}
+.welcomeIntro h1 span {
+  position: relative;
+  color: #1365ba;
+  display: inline-block;
+}
+.welcomeIntro h1 svg {
+  width: 97%;
+  height: 0.245em;
+  position: absolute;
+  left: 2%;
+  bottom: -0.16em;
+  overflow: visible;
+  transform-origin: left;
+  animation: drawWelcome 0.45s 0.1s ease-out both;
+}
+.welcomeActions {
+  max-width: 480px;
+  align-self: start;
+  padding-top: 32px;
+}
+.welcomeActions p {
+  font-size: clamp(19px, 1.7vw, 23px);
+  line-height: 1.48;
+  color: #304c65;
+  max-width: 455px;
+}
+.kc .welcomePlay {
+  display: inline-flex;
+  justify-content: center;
+  gap: 12px;
+  background: var(--yellow);
+  color: var(--ink);
+  padding: 16px 26px;
+  border-radius: 18px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+  font-weight: 750;
+  font-size: 20px;
+  margin: 27px 0 0;
+  min-height: 56px;
+  line-height: 1.25;
+  transition:
+    transform 0.17s,
+    box-shadow 0.17s,
+    background 0.17s;
+}
+.kc .welcomePlay svg {
+  flex-shrink: 0;
+}
+.welcomeActions small {
+  display: block;
+  font-size: 15px;
+  color: #465c6d;
+  margin-top: 18px;
+}
+.welcomeScene {
+  width: 96%;
+  max-width: 505px;
+  grid-column: 2;
+  grid-row: 1/3;
+  position: relative;
+  aspect-ratio: 1;
+  justify-self: center;
+}
+.welcomeWindow {
+  border-radius: 53% 47% 43% 57%/55% 57% 43% 45%;
+  overflow: hidden;
+  position: absolute;
+  inset: 0;
+  background: #86daff;
+  box-shadow: 0 6px 0 var(--ink);
+  border: 3px solid var(--ink);
+  isolation: isolate;
+}
+.welcomeWindow img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 46%;
+}
+.welcomeCoin {
+  position: absolute;
+  bottom: 7%;
+  right: 1%;
+  width: 18%;
+  transform: rotate(17deg);
+  animation: coinBob 3.8s 0.35s ease-in-out 2;
+}
+.welcomeStar {
+  position: absolute;
+  top: 5%;
+  left: 1%;
+  width: 17%;
+  animation: shineWelcome 0.62s 0.22s ease-out both;
+}
+@keyframes drawWelcome {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes shineWelcome {
+  from {
+    transform: scale(0.4) rotate(-16deg);
+  }
+  65% {
+    transform: scale(1.1) rotate(5deg);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes coinBob {
+  50% {
+    transform: translateY(-8px) rotate(6deg);
+  }
+}
+.kc .welcomePaths.wrap {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.welcomePaths a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 15px;
+  align-items: center;
+  padding: 23px 20px;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 0 4px 0 var(--ink);
+  transition:
+    transform 0.17s,
+    box-shadow 0.17s;
+}
+.welcomePaths strong {
+  font:
+    650 clamp(20px, 1.77vw, 25px)/1.15 "Fredoka Variable",
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.welcomePaths small {
+  display: block;
+  font-weight: 450;
+  line-height: 1.32;
+  color: #324960;
+  font-size: 16px;
+  margin-top: 5px;
+}
+.pathSymbol {
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 17px;
+  background: #fffefa;
+  width: 52px;
+  height: 52px;
+  transform: rotate(-6deg);
+}
+.pathSymbol svg {
+  width: 29px;
+  height: 29px;
+  stroke-width: 2;
+  fill: var(--accentArt);
+}
+.welcomePaths .pathShop {
+  background: #d6f2ff;
+  --accentArt: #80d6ff;
+}
+.welcomePaths .pathLessons {
+  background: #eee5ff;
+  --accentArt: #ccb0ff;
+}
+.pathLessons .pathSymbol {
+  transform: rotate(6deg);
+}
+.welcomePaths .pathReal {
+  background: #d7f6df;
+  --accentArt: #8fe3a8;
+}
+.welcomePaths a > svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.7;
+}
+.welcomeFoot.wrap {
+  display: flex;
+  justify-content: center;
+  color: #455d72;
+  padding-block: 32px;
+  font-size: 15px;
+  gap: 16px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+.kc .parentGuide {
+  border: 2px solid var(--ink);
+  box-shadow: 0 6px 0 var(--ink);
+  color: var(--ink);
+  background: #fffef9;
+  border-radius: 26px;
+  max-width: min(92vw, 530px);
+  max-height: 90dvh;
+  padding: clamp(19px, 3vw, 32px);
+  margin: auto;
+}
+.parentGuide::backdrop {
+  background: #142c4680;
+}
+.parentGuide[open] {
+  display: grid;
+  gap: 14px;
+  animation: openShop 0.18s ease-out both;
+}
+.guideBar {
+  justify-content: space-between;
+}
+.kc .guideBar button {
+  width: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e4f4fe;
+}
+.parentGuide ol {
+  display: grid;
+  list-style: decimal;
+  gap: 10px;
+  padding-left: 24px;
+}
+.guidePrivacy {
+  background: #ecf7ff;
+  border-radius: 13px;
+  padding: 13px;
+  color: #2c4865;
+  font-size: 15px;
+}
+.kc .parentGuide .welcomePlay {
+  margin: 0 0 5px;
+  font-size: 17px;
+  padding: 13px 10px;
+}
+@media (hover: hover) {
+  .kc .welcomePlay:hover,
+  .welcomePaths a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 0 var(--ink);
+  }
+  .kc .welcomePlay:hover {
+    background: #ffe269;
+  }
+}
+.kc .welcomePlay:active,
+.welcomePaths a:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+@media (max-width: 1040px) {
+  .kc .welcomePaths.wrap {
+    gap: 12px;
+  }
+  .welcomePaths a {
+    padding: 17px 13px;
+    gap: 10px;
+  }
+  .pathSymbol {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+  }
+  .pathSymbol svg {
+    width: 24px;
+    height: 24px;
+  }
+  .welcomePaths small {
+    font-size: 14px;
+  }
+  .kc .welcomePlay {
+    font-size: 18px;
+    padding: 14px 20px;
+  }
+}
+@media (max-width: 850px) {
+  .kc .welcomeHero.wrap,
+  .kc .welcomePaths.wrap,
+  .kc .kcHead .wrap {
+    padding-inline: 22px;
+  }
+  .kc .kcHead .bar {
+    height: 68px;
+  }
+  .kc .kcHead nav {
+    gap: 17px;
+  }
+  .kc .kcHead nav > * {
+    font-size: 15px;
+  }
+  .kc .kcHead .brand {
+    font-size: 25px;
+  }
+  .kc .kcHead .brand img {
+    width: 30px;
+  }
+  .kcHead .kcLedger {
+    padding-inline: 12px;
+  }
+  .kc .welcomeHero.wrap {
+    column-gap: 10px;
+  }
+  .kc .welcomeIntro h1 {
+    font-size: clamp(45px, 6.6vw, 58px);
+  }
+  .kc .welcomePaths.wrap {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .welcomePaths a {
+    padding: 16px 18px;
+    gap: 17px;
+  }
+  .welcomePaths small {
+    font-size: 16px;
+  }
+}
+@media (max-width: 720px) {
+  .kc .kcHead nav .navLearn {
+    display: none;
+  }
+  .kc .welcomeHero.wrap,
+  .kc .welcomePaths.wrap {
+    max-width: 536px;
+  }
+  .kc .welcomeHero.wrap {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    padding-block: 26px 30px;
+    gap: 18px;
+  }
+  .welcomeIntro,
+  .welcomeActions {
+    align-self: center;
+  }
+  .welcomeKicker {
+    justify-content: center;
+    font-size: 15px;
+    margin-bottom: 9px;
+  }
+  .kc .welcomeIntro h1 {
+    font-size: clamp(43px, 11.9vw, 59px);
+  }
+  .welcomeActions {
+    padding-top: 0;
+    width: 100%;
+  }
+  .kc .welcomeActions p {
+    font-size: 18px;
+    line-height: 1.35;
+    margin: auto;
+    max-width: 355px;
+  }
+  .kc .welcomeActions .welcomePlay {
+    margin-top: 18px;
+    width: 100%;
+    max-width: 360px;
+  }
+  .welcomeActions small {
+    font-size: 14px;
+    margin-top: 14px;
+  }
+  .welcomeScene {
+    width: min(68%, 258px);
+  }
+  .welcomeStar {
+    left: -6%;
+    width: 21%;
+  }
+  .welcomeCoin {
+    right: -4%;
+    width: 21%;
+  }
+  .welcomeWindow {
+    border-width: 2px;
+    box-shadow: 0 4px 0 var(--ink);
+  }
+  .kc .kcHead .bar {
+    display: flex;
+    gap: 5px;
+    height: 64px;
+  }
+  .kc .kcHead .brand {
+    font-size: 21px;
+    letter-spacing: -1px;
+  }
+  .kc .kcHead .brand img {
+    width: 27px;
+  }
+  .kc .kcHead nav {
+    gap: 11px;
+  }
+  .kc .kcHead nav > * {
+    font-size: 14px;
+  }
+  .kc .kcHead .kcLedger {
+    padding: 0 10px;
+    border-radius: 12px;
+  }
+  .kc .kcHead nav svg {
+    display: none;
+  }
+}
+@media (max-width: 460px) {
+  .kc .kcHead .wrap {
+    padding-inline: 13px;
+  }
+  .kc .welcomeHero.wrap,
+  .kc .welcomePaths.wrap {
+    padding-inline: 17px;
+  }
+  .welcomePaths a {
+    gap: 12px;
+    padding: 14px;
+  }
+  .welcomePaths small {
+    font-size: 15px;
+  }
+}
+@media (max-width: 365px) {
+  .kc .kcHead .brand {
+    font-size: 18px;
+    gap: 3px;
+  }
+  .kc .kcHead .brand img {
+    width: 22px;
+  }
+  .kc .kcHead nav {
+    gap: 7px;
+  }
+  .kc .kcHead nav > * {
+    font-size: 13px;
+  }
+  .kc .kcHead .kcLedger {
+    padding-inline: 8px;
+  }
+  .kc .welcomeActions .welcomePlay {
+    font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kc .welcomePlay,
+  .welcomePaths a,
+  .welcomeCoin,
+  .welcomeStar,
+  .welcomeIntro h1 svg {
+    transition: none;
+    animation: none;
+  }
+}
+
+.kc .welcomeIntro h1 {
+  font-weight: 660;
+  letter-spacing: -0.03em;
+}
+.kc .kcHead .brand {
+  letter-spacing: -0.035em;
+  font-weight: 655;
+}
+.kc .welcomePaths strong {
+  font-weight: 610;
+  letter-spacing: -0.01em;
+}
+.kc .welcomeFoot.wrap {
+  padding-block: 28px;
+}
+@media (max-width: 365px) {
+  .kc .kcHead .brand {
+    font-size: 17px;
+  }
+  .kc .kcHead nav {
+    gap: 8px;
+  }
+  .kc .kcHead .wrap {
+    padding-inline: 10px;
+  }
+}
