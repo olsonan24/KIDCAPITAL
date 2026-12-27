@@ -26,15 +26,37 @@ ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / ".env")
 
 # -------- Config --------
-mongo_url = os.environ["MONGO_URL"]
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ["DB_NAME"]]
-
-JWT_SECRET = os.environ["JWT_SECRET"]
+HOSTED = os.getenv("KC_HOSTED") == "1"
+if HOSTED:
+    import certifi
+    import hosted
+    # On preview the middleware stops every request before any database access.
+    mongo_url = hosted.atlas_uri()
+    client = AsyncIOMotorClient(
+        mongo_url or "mongodb://localhost",
+        maxPoolSize=5, maxIdleTimeMS=30000, serverSelectionTimeoutMS=6500,
+        connectTimeoutMS=5500, socketTimeoutMS=9000,
+        **({"tls": True, "tlsCAFile": certifi.where()} if mongo_url else {}),
+    )
+    db = client["kidcapital_families"]
+    store = hosted.FamilyStore(db)
+    JWT_SECRET = None
+else:
+    mongo_url = os.environ["MONGO_URL"]
+    client = AsyncIOMotorClient(mongo_url)
+    db = client[os.environ["DB_NAME"]]
+    JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ALG = os.environ.get("JWT_ALGORITHM", "HS256")
 import books, payments
 
-app = FastAPI(title="KidCapital API")
+app = FastAPI(title="KidCapital API", docs_url=None, redoc_url=None, openapi_url=None)
+if HOSTED:
+    def configure_signing_key(key):
+        global JWT_SECRET
+        JWT_SECRET = key
+
+    hosted.install(app, store, configure_signing_key)
+
 api_router = APIRouter(prefix="/api")
 security = HTTPBearer(auto_error=False)
 

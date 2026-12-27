@@ -1,0 +1,111 @@
+"""Private family features exposed by the same-origin deployment."""
+import asyncio
+import hashlib
+import hmac
+import os
+import secrets
+import time
+from datetime import datetime, timezone
+
+from fastapi import HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from pymongo import ReturnDocument
+from pymongo.errors import DuplicateKeyError, PyMongoError
+from starlette.responses import JSONResponse
+
+
+def atlas_uri():
+    if os.getenv("VERCEL_ENV") == "production":
+        return os.getenv("MONGODB_URI")
+
+
+class FamilyStore:
+    """One warm function shares a small pool and a key with the other workers."""
+
+    def __init__(self, db):
+        self.db = db
+        self.ready = False
+        self.lock = asyncio.Lock()
+
+    async def initialize(self):
+        async with self.lock:
+            if self.ready:
+                return self.key
+            db = self.db
+            await db.users.create_index("email", unique=True, sparse=True)
+            await db.users.create_index("username", unique=True, sparse=True)
+            await db.users.create_index("id", unique=True)
+            await db.businesses.create_index("parent_id")
+            await db.businesses.create_index("kid_id")
+            await db.businesses.create_index("id", unique=True)
+            await db.login_limits.create_index("expires", expireAfterSeconds=0)
+            # Only the backend accesses this collection. Use a supplied secret if
+            # present, otherwise generate once, atomically, across cold starts.
+            key = os.getenv("JWT_SECRET")
+            if not key:
+                row = await db.configuration.find_one_and_update(
+                    {"_id": "family-signing-key"},
+                    {"$setOnInsert": {"key": secrets.token_urlsafe(64)}},
+                    upsert=True, return_document=ReturnDocument.AFTER,
+                )
+                key = row["key"]
+            if len(key) < 32:
+                raise RuntimeError("Family service configuration incomplete")
+            self.key = key
+            self.ready = True
+            return key
+
+    async def throttle(self, label, maximum, seconds=900):
+        window = int(time.time()) // seconds
+        digest = hmac.new(self.key.encode(), f"{window}:{label}".encode(), hashlib.sha256)
+        query = {"_id": digest.hexdigest()}
+        until = (window + 1) * seconds
+        update = {
+            "$inc": {"attempts": 1},
+            "$setOnInsert": {"expires": datetime.fromtimestamp(until, timezone.utc)},
+        }
+        try:
+            row = await self.db.login_limits.find_one_and_update(
+                query, update, upsert=True, return_document=ReturnDocument.AFTER
+            )
+        except DuplicateKeyError:
+            row = await self.db.login_limits.find_one_and_update(
+                query, update, return_document=ReturnDocument.AFTER
+            )
+        if not row or row["attempts"] > maximum:
+            raise HTTPException(429, "Too many tries. Wait 15 minutes and try again.")
+        return query
+
+
+def install(app, store, configure):
+    @app.exception_handler(RequestValidationError)
+    async def validation(request, exc):
+        # Never reflect passwords, PINs or a full submitted object.
+        return JSONResponse({"detail": [{"loc": list(e["loc"])} for e in exc.errors()]}, 422)
+
+    @app.exception_handler(DuplicateKeyError)
+    async def duplicate(request, exc):
+        return JSONResponse({"detail": "That login is taken. Choose another."}, 409)
+
+    @app.middleware("http")
+    async def private_api(request: Request, call_next):
+        path = request.url.path
+        if not atlas_uri():
+            return JSONResponse({"status": "unconfigured"}, 503)
+        if not path.startswith("/api/"):
+            return JSONResponse({"detail": "Not found"}, 404)
+        length = request.headers.get("content-length", "0")
+        if not length.isdigit() or int(length) > 32768:
+            return JSONResponse({"detail": "Please send a smaller entry."}, 413)
+        try:
+            configure(await store.initialize())
+            if request.method == "POST" and path.startswith("/api/auth/"):
+                address = request.headers.get("x-vercel-forwarded-for") or request.headers.get("x-forwarded-for", "")
+                await store.throttle("address:" + address.split(",")[0], 40)
+            response = await call_next(request)
+        except PyMongoError:
+            return JSONResponse({"status": "offline"}, 503)
+        except HTTPException as e:
+            return JSONResponse({"detail": e.detail}, e.status_code)
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
