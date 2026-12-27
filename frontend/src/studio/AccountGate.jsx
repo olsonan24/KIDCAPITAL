@@ -1,16 +1,17 @@
-import { useEffect, useState } from "react";
+import { cloneElement, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { API } from "../lib/api";
 
 // A static site's fallback can return the home page with HTTP 200.
 // Check the service before asking an adult or a child for credentials.
 export function AccountGate({ children }) {
+  const [family, setFamily] = useState(false);
   const [status, set] = useState("checking");
   useEffect(() => {
     if (status !== "checking") return;
     const controller = new AbortController();
     let active = true;
-    const timeout = setTimeout(() => controller.abort(), 6000);
+    const timeout = setTimeout(() => controller.abort(), 14000);
     fetch(API + "/health", {
       cache: "no-store",
       signal: controller.signal,
@@ -18,6 +19,7 @@ export function AccountGate({ children }) {
     })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
+        if (active) setFamily(data?.privateFamily === true);
         if (active) set(data?.status === "ok" ? "ready" : "offline");
       })
       .catch(() => {
@@ -30,7 +32,8 @@ export function AccountGate({ children }) {
       clearTimeout(timeout);
     };
   }, [status]);
-  if (status === "ready") return children;
+  if (status === "ready")
+    return cloneElement(children, { privateFamily: family });
   return (
     <main className="desk">
       <div className="sheet">

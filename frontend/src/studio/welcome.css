@@ -561,3 +561,20 @@
     padding-inline: 10px;
   }
 }
+.kc .parentGuide .grownUp {
+  background: #bdeaff;
+}
+.kc .familyLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  text-align: center;
+  color: #1555af;
+  text-decoration: underline;
+  font-weight: 600;
+}
+.kc .kcHead nav button.kcLedger:hover {
+  background: #214a6d;
+  text-decoration: none;
+}

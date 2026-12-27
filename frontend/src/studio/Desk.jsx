@@ -1,3 +1,4 @@
+import { FamilyAccess } from "./FamilyAccess";
 import { Plans } from "./Plans";
 import { Meeting, Learn } from "./Learn";
 
@@ -59,7 +60,7 @@ export default function Desk() {
             className="sub"
             onClick={() => {
               logout();
-              nav("/");
+              window.location.replace("/");
             }}
           >
             <LogOut size={18} />
@@ -121,6 +122,7 @@ export default function Desk() {
             <Workspace key={b.id} {...{ b, adult, user, load }} />
           </>
         )}
+        {adult && user.private_family && list && !b && <FamilyAccess />}
       </div>
     </div>
   );
@@ -410,7 +412,7 @@ function Manage({ b, user, load, book, send }) {
     customers((await http.get("/subscriptions/business/" + b.id)).data);
   }
   useEffect(() => {
-    fetchJobs().catch(message);
+    if (!user.private_family) fetchJobs().catch(message);
   }, []); // eslint-disable-line
   async function save() {
     const { supervised, maps, published, zone, mark, color, charging } = form;
@@ -466,7 +468,8 @@ function Manage({ b, user, load, book, send }) {
             ))}
           </select>
         </label>
-        {b.kid_id &&
+        {!user.private_family &&
+          b.kid_id &&
           tick(
             "supervised",
             "Allow supervised jobs and customer addresses. I will accompany my child.",
@@ -476,7 +479,7 @@ function Manage({ b, user, load, book, send }) {
             "maps",
             "Allow optional Google maps and address lookup for supervised jobs.",
           )}
-        {b.charging === "weekly" && (
+        {!user.private_family && b.charging === "weekly" && (
           <>
             <h3>Private preview of customer page</h3>
             <p>
@@ -550,29 +553,33 @@ function Manage({ b, user, load, book, send }) {
           Print certificate
         </button>
       </details>
-      <details className="box">
-        <summary>Funding and business setup</summary>
-        <p>
-          Contributions are separate from sales.{" "}
-          <a
-            className="underline"
-            href="https://www.sba.gov/business-guide/launch-your-business"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Business setup resources
-          </a>
-        </p>
-        <label className="tick">
-          <input
-            type="checkbox"
-            checked={approved}
-            onChange={() => accept(!approved)}
-          />
-          Show private funding records
-        </label>
-        {approved && <InvestorLedger business={b} />}
-      </details>
+      {user.private_family ? (
+        <FamilyAccess business={b} />
+      ) : (
+        <details className="box">
+          <summary>Funding and business setup</summary>
+          <p>
+            Contributions are separate from sales.{" "}
+            <a
+              className="underline"
+              href="https://www.sba.gov/business-guide/launch-your-business"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Business setup resources
+            </a>
+          </p>
+          <label className="tick">
+            <input
+              type="checkbox"
+              checked={approved}
+              onChange={() => accept(!approved)}
+            />
+            Show private funding records
+          </label>
+          {approved && <InvestorLedger business={b} />}
+        </details>
+      )}
       <Plans {...{ b, book, send }} />
     </>
   );

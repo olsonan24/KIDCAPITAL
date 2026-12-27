@@ -1,0 +1,496 @@
+"""Small-business cash journals. A revision check makes review and linked changes atomic."""
+
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
+from typing import Literal
+from pydantic import BaseModel, Field, ConfigDict
+from fastapi import HTTPException, Depends
+from pymongo.errors import DuplicateKeyError
+import os
+
+GROW = int(os.getenv("GROW_THRESHOLD_CENTS", "10000"))
+SCALE = int(os.getenv("SCALE_THRESHOLD_CENTS", "100000"))
+PRICES = [
+    0,
+    int(os.getenv("GROW_PRICE_CENTS", "900")),
+    int(os.getenv("SCALE_PRICE_CENTS", "3900")),
+]
+EXPENSES = {"cost", "startup", "fee"}
+SKILLS = [
+    "profit",
+    "paid",
+    "loss",
+    "save",
+    "supplier",
+    "setup",
+    "price",
+    "return",
+    "capacity",
+    "helper",
+    "slow",
+    "constraint",
+]
+
+
+def need(ok, detail="Check the amount and date.", status=422):
+    if not ok:
+        raise HTTPException(status, detail)
+
+
+def today(b, now=None):
+    return (
+        (now or datetime.now(timezone.utc))
+        .astimezone(ZoneInfo(b.get("zone", "UTC")))
+        .date()
+        .isoformat()
+    )
+
+
+def summary(rows):
+    paid = cost = fees = units = refund = owed = reserved = 0
+    sales = set()
+    for r in rows:
+        if r["status"] != "confirmed":
+            continue
+        k, v = r["kind"], r["cents"]
+        if k == "sale":
+            paid += v
+            units += r["units"]
+            sales.add(r["day"])
+            fees += r.get("fee", 0)
+        if k == "fee":
+            fees += v
+        if k in ("cost", "startup"):
+            cost += v
+        if k == "refund":
+            refund += v
+        if k == "owed":
+            owed += v
+        if k == "save":
+            reserved += v
+    return dict(
+        paid=paid,
+        cost=cost + fees,
+        fees=fees,
+        refund=refund,
+        units=units,
+        kept=paid - refund - cost - fees,
+        owed=owed,
+        saved=reserved,
+        days=len(sales),
+    )
+
+
+def totals(book, key):
+    return summary([x for x in book["rows"] if x["day"].startswith(key)])
+
+
+def next_month(month):
+    y, m = map(int, month.split("-"))
+    return f"{y+(m==12):04}-{m%12+1:02}"
+
+
+def eligible(book):
+    data = {k: totals(book, k) for k in book["months"]}
+    grow = any(m["kept"] >= GROW and m["days"] >= 3 for m in data.values())
+    if not grow:
+        return 0
+    consecutive = any(
+        v["kept"] >= SCALE and data.get(next_month(k), {}).get("kept", -1) >= SCALE
+        for k, v in data.items()
+    )
+    return (
+        2
+        if consecutive
+        and any(
+            t.get("result") and t.get("comparable") and not t.get("stale")
+            for t in book["trials"]
+        )
+        else 1
+    )
+
+
+def diagnostic(s, closed, goal):
+    gap = goal - s["kept"]
+    if not closed:
+        q = "Have you listed every cost, even if it was zero?"
+    elif s["kept"] < 0:
+        q = "You spent more than you got. Which cost could you check?"
+    elif not s["paid"]:
+        q = "Was a job finished but still unpaid?"
+    elif s["kept"] == 0:
+        q = "You broke even. What does one more item cost?"
+    elif gap > 0:
+        q = "Can you find a second price for the same supplies, including delivery?"
+    else:
+        q = "What helped this time? Try it on another day."
+    return dict(
+        question=q,
+        amounts=s,
+        gap=gap,
+        review="Compare the next full day with similar work and hours.",
+    )
+
+
+class Action(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    id: str = Field(pattern=r"^[a-zA-Z0-9_-]{8,80}$")
+    op: Literal[
+        "entry",
+        "approve",
+        "void",
+        "day",
+        "month",
+        "goal",
+        "skill",
+        "mark",
+        "plan",
+        "result",
+        "save_tool",
+        "match",
+    ]
+    kind: Literal[
+        "sale", "cost", "startup", "fee", "refund", "save", "owed", "tax", "funding"
+    ] = "sale"
+    cents: int = Field(0, ge=0, le=100000000)
+    units: int = Field(1, ge=1, le=100000)
+    match_id: str = Field("", max_length=100)
+    day: str = ""
+    ref: str = Field("", max_length=100)
+    choice: str = Field("", max_length=50)
+    fee: int = Field(0, ge=0, le=100000000)
+    comparable: bool = False
+    values: list[int] = Field(default_factory=list, max_length=10)
+
+
+def new_book(bid):
+    return dict(
+        _id=bid,
+        rev=0,
+        rows=[],
+        closed=[],
+        months=[],
+        skills={},
+        goal=0,
+        trials=[],
+        history=[],
+        tools=[],
+    )
+
+
+async def get_book(db, bid):
+    return await db.books.find_one({"_id": bid}) or new_book(bid)
+
+
+async def change(db, bid, event, actor, apply):
+    for _ in range(8):
+        book = await get_book(db, bid)
+        if any(x["event"] == event for x in book["history"]):
+            return
+        old = book["rev"]
+        audit = dict(
+            event=event, actor=actor, at=datetime.now(timezone.utc).isoformat()
+        )
+        apply(book, audit)
+        book["history"].append(audit)
+        book["rev"] += 1
+        try:
+            if not old:
+                await db.books.insert_one(book)
+                return
+            if (
+                await db.books.replace_one({"_id": bid, "rev": old}, book)
+            ).matched_count:
+                return
+        except DuplicateKeyError:
+            pass
+    raise HTTPException(409, "Records changed. Please try again.")
+
+
+def reopen(b, day):
+    if day in b.get("pair", []):
+        b["pair"] = []
+    b["months"] = [m for m in b["months"] if m != day[:7]]
+    b["closed"] = [d for d in b["closed"] if d != day]
+    for t in b["trials"]:
+        if day in [t["day"], t.get("end")]:
+            t["stale"] = True
+
+
+def edit(b, audit, a, user, now, tier):
+    parent = user["role"] == "parent"
+    need(
+        parent or a.op in ["entry", "skill", "mark"],
+        "Ask your grown-up to review this.",
+        403,
+    )
+    day = a.day or now
+    try:
+        valid = date.fromisoformat(day).isoformat() == day and day <= now
+    except ValueError:
+        valid = False
+    need(valid)
+    audit.update(op=a.op, ref=a.ref)
+    rows = b["rows"]
+    ref = next((x for x in rows if x["id"] == a.ref), None)
+    if a.op == "entry":
+        need(a.cents > 0 and (parent or a.kind in ["cost", "sale", "owed"]))
+        if a.kind == "refund":
+            need(
+                ref
+                and ref["kind"] == "sale"
+                and ref["status"] == "confirmed"
+                and day >= ref["day"],
+                "Choose a confirmed sale.",
+            )
+            used = sum(
+                x["cents"]
+                for x in rows
+                if x.get("ref") == a.ref
+                and x["kind"] == "refund"
+                and x["status"] == "confirmed"
+            )
+            need(used + a.cents <= ref["cents"], "Refund exceeds the sale.")
+        elif a.ref:
+            need(
+                parent
+                and ref
+                and ref["kind"] == "owed"
+                and ref["status"] == "confirmed"
+                and a.kind == "sale"
+                and ref["cents"] == a.cents
+                and day >= ref["day"]
+            )
+            ref["status"] = "settled"
+            reopen(b, ref["day"])
+        rows.append(
+            dict(
+                id=a.id,
+                actor=user["id"],
+                at=audit["at"],
+                kind=a.kind,
+                cents=a.cents,
+                units=a.units,
+                day=day,
+                ref=a.ref,
+                source="manual",
+                status="confirmed" if parent else "draft",
+            )
+        )
+        reopen(b, day)
+    elif a.op in ("approve", "void", "match"):
+        need(
+            ref and ref["status"] in ("draft", "confirmed", "check"),
+            "Already reviewed.",
+            409,
+        )
+        if a.op == "void":
+            need(
+                ref["source"] == "manual"
+                and not any(
+                    x.get("ref") == ref["id"] and x["status"] != "void" for x in rows
+                ),
+                "Reverse linked items first.",
+            )
+            ref["status"] = "void"
+            for x in rows:
+                if x["id"] == ref["ref"] and x["kind"] == "owed":
+                    x["status"] = "confirmed"
+                    reopen(b, x["day"])
+        else:
+            need(ref["status"] in ("draft", "check"))
+            if ref["source"] == "stripe":
+                need(
+                    a.choice == "fees_checked" and a.fee <= ref["cents"],
+                    "Confirm the actual fee.",
+                )
+                ref["fee"] = a.fee
+                if a.op == "match":
+                    other = next((x for x in rows if x["id"] == a.match_id), None)
+                    need(
+                        other
+                        and other["source"] == "manual"
+                        and other["status"] == "confirmed"
+                        and other["kind"] == "sale"
+                        and other["cents"] == ref["cents"]
+                        and not any(x.get("ref") == other["id"] for x in rows)
+                    )
+                    other["status"] = "matched"
+                    other["ref"] = ref["id"]
+                    reopen(b, other["day"])
+            else:
+                need(a.op == "approve")
+            ref["status"] = "confirmed"
+        ref["reviewed_by"] = user["id"]
+        reopen(b, ref["day"])
+    elif a.op in ("day", "month"):
+        key = day if a.op == "day" else day[:7]
+        group = [x for x in rows if x["day"].startswith(key)]
+        need(
+            (group or a.op == "day")
+            and all(x["status"] not in ["draft", "check", "disputed"] for x in group),
+            "Review every entry first.",
+        )
+        if a.op == "day":
+            need(
+                a.choice == ("checked" if summary(group)["cost"] else "zero"),
+                "Check costs first.",
+            )
+            if a.comparable:
+                need(
+                    a.ref in b["closed"]
+                    and a.ref < day
+                    and totals(b, a.ref)["paid"]
+                    and summary(group)["paid"],
+                    "Check both paid days first.",
+                )
+                b["pair"] = [a.ref, day]
+            if key not in b["closed"]:
+                b["closed"].append(key)
+        else:
+            need(
+                key < now[:7] and all(x["day"] in b["closed"] for x in group),
+                "Close all days in a finished month first.",
+            )
+            if key not in b["months"]:
+                b["months"].append(key)
+        audit.update(period=key, attestation=a.choice)
+    elif a.op == "goal":
+        b["goal"] = a.cents
+    elif a.op == "mark":
+        need(
+            b["skills"].get(user["id"])
+            and a.choice in ["🍋", "🌱", "🍪", "🧼", "🌻", "🎨"]
+        )
+        b.setdefault("marks", {})[user["id"]] = a.choice
+    elif a.op == "skill":
+        need(a.choice in SKILLS)
+        done = b["skills"].setdefault(user["id"], [])
+        if a.choice not in done:
+            done.append(a.choice)
+    elif a.op == "plan":
+        need(
+            a.choice
+            in ["Compare supplies", "Test a price", "Track time", "Check demand"]
+            and day in b["closed"]
+        )
+        need(
+            tier
+            or not any(not t.get("result") and not t.get("stale") for t in b["trials"]),
+            "Finish your current test first.",
+        )
+        b["trials"].append(
+            dict(day=day, id=a.id, move=a.choice, before=totals(b, day), target=a.cents)
+        )
+    elif a.op == "result":
+        tr = next((t for t in b["trials"] if t["id"] == a.ref), None)
+        need(
+            tr
+            and not tr.get("result")
+            and not tr.get("stale")
+            and day in b["closed"]
+            and day > tr["day"]
+            and a.choice in ["Keep", "Change", "Drop"],
+            "Use a later closed day.",
+        )
+        tr.update(
+            end=day, result=totals(b, day), decision=a.choice, comparable=a.comparable
+        )
+    elif a.op == "save_tool":
+        need(
+            a.choice in SKILLS[4:] and tier >= (1 if a.choice in SKILLS[4:8] else 2),
+            "Unavailable for this household.",
+            403,
+        )
+        width = {
+            "supplier": 4,
+            "setup": 3,
+            "price": 3,
+            "return": 2,
+            "capacity": 2,
+            "helper": 2,
+            "slow": 9,
+            "constraint": 3,
+        }
+        need(
+            len(a.values) == width[a.choice] and all(0 <= v <= 100000 for v in a.values)
+        )
+        b["tools"].append(dict(tool=a.choice, values=a.values, day=day))
+
+
+def bind(api, db, auth):
+    async def owner(bid: str, user=Depends(auth)):
+        key = "parent_id" if user["role"] == "parent" else "kid_id"
+        biz = await db.businesses.find_one({"id": bid, key: user["id"]})
+        need(biz, "Unknown business", 404)
+        sub = await db.memberships.find_one({"_id": biz["parent_id"]}) or {}
+        tier = (
+            sub.get("tier", 0)
+            if sub.get("until", 0) > datetime.now(timezone.utc).timestamp()
+            else 0
+        )
+        return user, biz, tier
+
+    @api.get("/books/{bid}")
+    async def read(bid: str, ctx=Depends(owner)):
+        user, biz, tier = ctx
+        b = await get_book(db, bid)
+        now = today(biz)
+        result = dict(
+            today=now,
+            rows=b["rows"],
+            closed=sorted(b["closed"]),
+            months=b["months"],
+            goal=b["goal"],
+            pair=b.get("pair", []),
+            mark=b.get("marks", {}).get(user["id"]),
+            trials=b["trials"],
+            tools=b["tools"],
+            skills=b["skills"].get(user["id"], []),
+            total=summary(b["rows"]),
+            daily={
+                d: totals(b, d)
+                for d in set(b["closed"]).union(x["day"] for x in b["rows"])
+            },
+            advice=diagnostic(
+                totals(b, now),
+                now in b["closed"],
+                next(
+                    (
+                        t["target"]
+                        for t in reversed(b["trials"])
+                        if not t.get("stale") and not t.get("result")
+                    ),
+                    0,
+                ),
+            ),
+        )
+        if user["role"] == "parent":
+            result.update(
+                history=b["history"],
+                tier=tier,
+                eligible=eligible(b),
+                prices=PRICES,
+                thresholds=[GROW, SCALE],
+                hasSkill=any(b["skills"].values()),
+                monthly={m: totals(b, m) for m in set(x["day"][:7] for x in b["rows"])},
+            )
+        else:
+            result["rows"] = [
+                {k: x[k] for k in ("day", "kind", "status", "cents", "units")}
+                for x in b["rows"]
+            ]
+            result["tools"] = []
+        return result
+
+    @api.post("/books/{bid}")
+    async def post(bid: str, a: Action, ctx=Depends(owner)):
+        user, biz, tier = ctx
+        await change(
+            db,
+            bid,
+            a.id,
+            user["id"],
+            lambda b, h: edit(b, h, a, user, today(biz), tier),
+        )
+        return {"ok": True}
