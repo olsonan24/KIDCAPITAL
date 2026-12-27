@@ -1,15 +1,16 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Search, Users, RotateCcw, Lock } from "lucide-react";
+import { ArrowRight, Search, Users, RotateCcw, Coins } from "lucide-react";
 import { SiteHeader } from "./Welcome";
 
+import FirstStand from "../studio/FirstStand";
 import { usd } from "../studio/numbers";
 export { usd };
 const example = [
   [3000, 2200],
   [2000, 800],
 ];
-export function Game({ days = example, exit }) {
+export function Game({ days = example, exit, restart }) {
   const [step, set] = useState("pick"),
     [duo, together] = useState(false),
     [votes, vote] = useState([]),
@@ -28,6 +29,8 @@ export function Game({ days = example, exit }) {
       : 3;
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
+    if (ref.current?.getBoundingClientRect().top < -10)
+      ref.current.scrollIntoView({ block: "start" });
   }, [step]);
   function choose(i) {
     if (step === "pick") {
@@ -59,16 +62,19 @@ export function Game({ days = example, exit }) {
           : duo && step === "pick"
             ? votes.length
               ? "Grown-up’s turn"
-              : "Your turn"
+              : "Kid’s turn"
             : step === "transfer"
               ? "Bin jobs"
-              : "Lemonade stand"}{" "}
+              : "Weekend challenge"}{" "}
         {!custom && (step === "transfer" ? " · bonus" : ` · ${phase} of 3`)}
       </div>
       {step === "pass" && (
         <>
           <h1>Pass the phone.</h1>
-          <p>Your choice is hidden. Let a grown-up pick next.</p>
+          <p>
+            Your pick is secret. Give the screen to a grown-up. You’ll see the
+            costs after their turn.
+          </p>
           <button className="primary" onClick={() => set("pick")}>
             Ready to pick <ArrowRight />
           </button>
@@ -89,11 +95,16 @@ export function Game({ days = example, exit }) {
             {step === "pick"
               ? custom
                 ? "Pick a day or ask for a clue."
-                : "You sold lemonade for two days. Make a guess or look at the costs."
+                : duo
+                  ? votes.length
+                    ? "Grown-up, tap a day to guess or ask for the costs. Then compare the days together."
+                    : "Kids go first. Tap a day to guess or ask for the costs. We’ll hide your pick until the grown-up chooses."
+                  : "These are two new days. The costs are hidden. Tap a day to guess, or show the costs first."
               : step === "cost"
                 ? (votes.includes(2)
                     ? "Good question! You needed the costs. "
-                    : "Check the costs. ") + "Take away what you spent."
+                    : "Now you know the costs. ") +
+                  "Take away what you spent. Tap the day with more left, or pick a tie."
                 : (answer === win
                     ? "You got it. "
                     : "Look at the money left. ") +
@@ -160,7 +171,9 @@ export function Game({ days = example, exit }) {
             <>
               <button className="primary" onClick={() => choose(2)}>
                 <Search size={22} />
-                Show me the costs
+                {duo && !votes.length
+                  ? "I need the costs"
+                  : "Show me the costs"}
               </button>
               {!duo && (
                 <button className="link" onClick={() => together(true)}>
@@ -177,8 +190,8 @@ export function Game({ days = example, exit }) {
               </button>
               {duo && (
                 <p>
-                  First picks ·{" "}
-                  {votes.map((v) => names[v] || "Asked for costs").join(" / ")}
+                  Kid picked {names[votes[0]] || "“I need the costs”"}. Grown-up
+                  picked {names[votes[1]] || "“Show me the costs”"}.
                 </p>
               )}
             </>
@@ -209,8 +222,8 @@ export function Game({ days = example, exit }) {
         <>
           <h1>Can you beat $12?</h1>
           <p>
-            Start from Saturday’s $8 each time. A cheaper order keeps sales the
-            same.
+            You kept $8 on Saturday. Tap a change to see if you can keep more
+            than Sunday’s $12. Each try starts at $8.
           </p>
           {[
             "Sell 2 more cups at $2 each. Each costs $1 to make.",
@@ -232,9 +245,11 @@ export function Game({ days = example, exit }) {
                   ? "$30 − $17 = $13. You beat Sunday without selling another cup."
                   : "$34 − $24 = $10. Two extra cups left $2 more. Try the other move."}
               </p>
-              <button className="primary" onClick={() => set("teach")}>
-                Teach the trick <ArrowRight />
-              </button>
+              {trial === 1 && (
+                <button className="primary" onClick={() => set("teach")}>
+                  Teach the trick <ArrowRight />
+                </button>
+              )}
             </>
           )}
         </>
@@ -243,8 +258,8 @@ export function Game({ days = example, exit }) {
         <>
           <h1>How many more cups?</h1>
           <p>
-            Each extra cup leaves $1. How many would give you the same $5 you
-            saved?
+            Each extra cup sells for $2 and costs $1 to make. You keep $1. How
+            many cups would give you the same $5 you saved?
           </p>
           <div className="answers">
             {[2, 5, 10].map((n) => (
@@ -309,8 +324,8 @@ export function Game({ days = example, exit }) {
           </Link>
         </>
       )}
-      {(step !== "pick" || duo || exit) && (
-        <button className="link" onClick={exit || reset}>
+      {(step !== "pick" || duo || exit || restart) && (
+        <button className="link" onClick={exit || restart || reset}>
           <RotateCcw size={19} />
           {exit ? "Back to my business" : "Start over"}
         </button>
@@ -319,6 +334,7 @@ export function Game({ days = example, exit }) {
   );
 }
 export function LemonadeGame() {
+  const [weekend, setWeekend] = useState(false);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -337,16 +353,22 @@ export function LemonadeGame() {
               />
             </picture>
             <div className="badge">
-              <Lock size={13} />
-              Practice
+              <Coins size={14} />
+              Lemonade game
             </div>
           </div>
-          <Game />
+          {weekend ? (
+            <Game restart={() => setWeekend(false)} />
+          ) : (
+            <FirstStand challenge={() => setWeekend(true)} />
+          )}
         </div>
         <div className="foot">
-          <Link to="/practice" className="shoplink">
-            Try the practice shop <ArrowRight size={17} />
-          </Link>
+          {weekend && (
+            <Link to="/practice" className="shoplink">
+              Try the practice shop <ArrowRight size={17} />
+            </Link>
+          )}
           <Link to="/">Back to home</Link>
         </div>
       </main>
