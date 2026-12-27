@@ -39,8 +39,8 @@
   ],
   "functions": {
     "api/index.py": {
-      "includeFiles": "../backend/{server,books,payments,hosted}.py",
-      "maxDuration": 30
+      "maxDuration": 30,
+      "excludeFiles": "{node_modules,build,src,public,plugins}/**"
     }
   },
   "headers": [
