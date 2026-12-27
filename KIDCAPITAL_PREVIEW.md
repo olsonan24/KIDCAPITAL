@@ -1,6 +1,6 @@
 # KidCapital family guide
 
-The [home page](https://kidcapital.vercel.app/) introduces the stand, the parent guide and the separate paths for practice and real money. Select **Play the lemonade game** or open `/game` to start the three challenges. The family game runs before login, has no API dependency and never posts practice money.
+The [home page](https://kidcapital.vercel.app/) introduces the stand, the parent guide and the separate paths for practice and real money. Select **Play the lemonade game** or open `/game` to buy pretend supplies, serve two customers, explain profit and then try the weekend challenge. Returning players can skip ahead. The family game runs before login, has no API dependency and never posts practice money.
 
 ## Quick start
 

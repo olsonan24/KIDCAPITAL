@@ -36,23 +36,22 @@ function ParentGuide({ guide }) {
         </button>
       </div>
       <p>
-        Let your child be the boss. Ask one question at a time and give them a
-        chance to explain.
+        Your child runs a pretend lemonade stand. The goal is to explain why
+        they only keep part of the money customers pay.
       </p>
       <ol>
         <li>
-          <strong>Play together.</strong> In the lemonade game, tap “Play
-          together” and pass the phone. Each person picks a day before you
-          reveal the costs.
+          <strong>Let them run the stand.</strong> Tap “Open my stand.” Let your
+          child pick the supplies, then serve two customers.
         </li>
         <li>
-          <strong>Ask what changed.</strong> “Which day kept more money? What
-          did we have to buy?” Let them show you with the two receipts.
+          <strong>Ask before the answer appears.</strong> “We collected $10. Do
+          we keep it all? What did we have to buy?” Give them time to explain.
         </li>
         <li>
-          <strong>Try it at home.</strong> Choose a small job together. Practice
-          with pretend money first. Use the device cashbook together for real
-          payments.
+          <strong>Compare two new days.</strong> In the weekend challenge, tap
+          “Play together.” Your child picks first, then passes the screen to
+          you. Compare the costs together.
         </li>
       </ol>
       <p className="guidePrivacy">
