@@ -1,6 +1,6 @@
 # KidCapital family guide
 
-The [home page](https://kidcapital.vercel.app/) introduces the stand, the parent guide and the separate paths for practice and real money. Select **Play the lemonade game** or open `/game` to buy pretend supplies, serve two customers, explain profit and then try the weekend challenge. Returning players can skip ahead. The family game runs before login, has no API dependency and never posts practice money.
+The [home page](https://kidcapital.vercel.app/) introduces the stand, the parent guide and the separate paths for practice and real money. Select **Play the lemonade game** or open `/game` to buy pretend supplies, serve two customers, explain profit and then try the weekend challenge. Returning players can skip ahead. From Money, choose **Play the lemonade game** to practice without touching the family book. The two-day comparison uses approved totals separately. The family game runs before login, has no API dependency and never posts practice money.
 
 ## Quick start
 
@@ -61,7 +61,7 @@ The existing [KidCapital project](https://vercel.com/alex-olsons-projects-43241a
 
 Only the production environment uses the sensitive Atlas integration variable `MONGODB_URI`. A preview responds with an unconfigured status. The first authorized environment cold start initializes indexes and a persistent signing key in a private collection unless an independent server-only `JWT_SECRET` is set. Changing this key invalidates existing sessions. No client or build output should expose either credential. To check availability open `/api/health` and verify a JSON status of `ok` with `privateFamily` true.
 
-The hosted API exposes private accounts, business settings, a family cashbook, learning, adult PIN reset and family account removal. Child logins use six digits and a nickname. Parent passwords require at least 12 characters and have no email reset. Use **Manage** in the adult dashboard to see the kid login, reset a PIN, or remove family records. Short-lived login limits use keyed digests with expiry. The hosted routes omit customer signup, location data, public sharing, payment collection and paid subscription management. The standalone development server retains those test paths.
+The hosted API exposes private accounts, business settings, a family cashbook, learning, adult PIN reset and family account removal. Child logins use six digits and a nickname. Parent passwords require at least 6 characters and have no email reset. Use **Manage** in the adult dashboard to see the kid login, reset a PIN, or remove family records. Short-lived login limits use keyed digests with expiry. The hosted routes omit customer signup, location data, public sharing, payment collection and paid subscription management. The standalone development server retains those test paths.
 
 ## Separate test environments
 

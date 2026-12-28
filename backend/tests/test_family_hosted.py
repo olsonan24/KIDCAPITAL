@@ -51,13 +51,15 @@ def test_private_family(monkeypatch):
         assert c.get("/api/plans").status_code == 404
         assert c.post("/api/subscriptions/checkout").status_code == 404
         account = dict(
-            email="test-owner@example.org", name="Owner", password="a test-only phrase"
+            email="test-owner@example.org", name="Owner", password="abc123"
         )
         registration = "/api/auth/parent/register"
         assert c.post(registration, json=account).status_code == 422
         malformed = c.post(registration, json={"password": "tiny"})
         assert malformed.status_code == 422 and "tiny" not in malformed.text
         account["adult"] = True
+        short = c.post(registration, json=dict(account, password="abc12"))
+        assert short.status_code == 422 and "abc12" not in short.text
         parent = c.post(registration, json=account).json()
         assert parent["user"]["private_family"]
         adult = {"authorization": "Bearer " + parent["token"]}

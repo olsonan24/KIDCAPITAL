@@ -313,7 +313,6 @@ async def parent_register(body: ParentRegister):
     )
     if HOSTED:
         books.need(body.adult, "An adult needs to set up this account.")
-        books.need(len(body.password) >= 12, "Use at least 12 characters.")
     existing = await db.users.find_one({"email": body.email.lower()})
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")

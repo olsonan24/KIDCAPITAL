@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { usd } from "../pages/Landing";
-import { Game } from "../pages/Landing";
+import { Game, usd } from "../pages/Landing";
+import FirstStand from "./FirstStand";
 import { toast } from "sonner";
 import { cents } from "./numbers";
 export { cents };
@@ -104,7 +104,7 @@ export function Money({ b, book, adult, send, open, go, device = false }) {
     [ref, link] = useState(""),
     [pro, terms] = useState(adult && !b.kid_id && !device),
     [goal, target] = useState(""),
-    [play, start] = useState(false),
+    [play, start] = useState(null),
     [agree, agreeTo] = useState(""),
     [review, preview] = useState(false);
   const s = book.daily[d],
@@ -150,8 +150,20 @@ export function Money({ b, book, adult, send, open, go, device = false }) {
   }
   if (play)
     return (
-      <div className="kc">
-        <Game days={ready ? pair : undefined} exit={() => start(false)} />
+      <div className="kc moneyGame">
+        {play === "stand" ? (
+          <>
+            <FirstStand challenge={() => start("weekend")} />
+            <button className="link" onClick={() => start(null)}>
+              Back to my business
+            </button>
+          </>
+        ) : (
+          <Game
+            days={play === "compare" && ready ? pair : undefined}
+            exit={() => start(null)}
+          />
+        )}
       </div>
     );
   if (kind)
@@ -411,14 +423,20 @@ export function Money({ b, book, adult, send, open, go, device = false }) {
         <button className="sub" onClick={() => go("Learn")}>
           How much did I keep?
         </button>
-        <button className="light" onClick={() => start(true)}>
-          Stump a grown-up {ready ? "· two approved days" : "· practice"}
+        <button className="light" onClick={() => start("stand")}>
+          Play the lemonade game
         </button>
-        <small>
-          {ready
-            ? "Compare two reviewed days with similar work. Only totals appear."
-            : "Practice until two comparable days are ready."}
-        </small>
+        <small>Practice with pretend money. Your book stays the same.</small>
+        {ready && (
+          <>
+            <button className="light" onClick={() => start("compare")}>
+              Stump a grown-up · two approved days
+            </button>
+            <small>
+              Compare two reviewed days with similar work. Only totals appear.
+            </small>
+          </>
+        )}
       </div>
       <div className="box pile">
         <h2>Savings goal</h2>

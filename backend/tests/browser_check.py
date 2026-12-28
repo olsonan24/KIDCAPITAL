@@ -195,6 +195,14 @@ with sync_playwright() as p:
         wait("Day checked")
         wait("$7.25")
         snap("Checked-" + str(width))
+        click("Money")
+        click("Play the lemonade game")
+        wait("Open my stand")
+        snap("Money-stand-" + str(width))
+        click("Skip to the weekend challenge")
+        wait("Which day did you keep")
+        click("Back to my business")
+        wait("$7.25")
         click("Learn")
         wait("0 of 12")
         page.get_by_text("What did I keep?", exact=False).first.click()
@@ -243,6 +251,19 @@ with sync_playwright() as p:
             page.unroute("**/api/health")
             click("Check again")
             wait("Create your account")
+            page.route(
+                "**/api/health",
+                lambda r: r.fulfill(json={"status": "ok", "privateFamily": True}),
+            )
+            page.reload()
+            wait("Password (6+ characters)")
+            password = page.get_by_test_id("parent-reg-password")
+            password.fill("abc12")
+            assert not password.evaluate("el => el.checkValidity()")
+            password.fill("abc123")
+            assert password.evaluate("el => el.checkValidity()")
+            page.get_by_test_id("adult-consent").wait_for()
+            page.unroute("**/api/health")
             page.goto(url + "/login/parent")
             page.route(
                 "**/api/auth/parent/login",

@@ -45,6 +45,13 @@
   box-shadow: 0 4px #142c460c;
   min-width: 0;
 }
+.desk .moneyGame {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: 23px;
+  padding-bottom: 12px;
+}
 .desk .hero {
   background: var(--shade);
   border: 2px solid #142c46;

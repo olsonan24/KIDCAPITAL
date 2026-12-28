@@ -85,9 +85,7 @@ export default function ParentRegister({ privateFamily }) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">
-                  Password {privateFamily && "(12+ characters)"}
-                </Label>
+                <Label htmlFor="password">Password (6+ characters)</Label>
                 <Input
                   id="password"
                   autoComplete="new-password"
@@ -95,7 +93,7 @@ export default function ParentRegister({ privateFamily }) {
                   value={form.password}
                   onChange={onChange("password")}
                   required
-                  minLength={privateFamily ? 12 : 6}
+                  minLength={6}
                   maxLength={72}
                   data-testid="parent-reg-password"
                 />
