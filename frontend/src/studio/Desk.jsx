@@ -1,3 +1,4 @@
+import { StudyProvider } from "./Academy";
 import { Overview, Tour } from "./Overview";
 import { levels, assistance } from "./Guide";
 import { FamilyAccess } from "./FamilyAccess";
@@ -199,11 +200,12 @@ function Workspace({ b, adult, user, load }) {
         toast.info("Saved. Reload to see the latest numbers.");
         return true;
       }
-      toast.success(
-        ["record", "entry"].includes(a.op) && !adult
-          ? "Waiting for a grown-up"
-          : "Saved",
-      );
+      if (a.op !== "lesson" || a.ref === "finish")
+        toast.success(
+          ["record", "entry"].includes(a.op) && !adult
+            ? "Waiting for a grown-up"
+            : "Saved",
+        );
       return true;
     } catch (err) {
       message(err);
@@ -241,7 +243,7 @@ function Workspace({ b, adult, user, load }) {
   };
   const today = book.daily[book.today];
   return (
-    <>
+    <StudyProvider {...props}>
       <div className="head no-print">
         <h1 className="line">
           {book.mark ? (
@@ -389,7 +391,7 @@ function Workspace({ b, adult, user, load }) {
       )}
       {tab === "Learn" && <Learn {...props} />}
       {adult && tab === "Settings" && <Manage {...props} />}
-    </>
+    </StudyProvider>
   );
 }
 function Manage({ b, user, load, book, send }) {

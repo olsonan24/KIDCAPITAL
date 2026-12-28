@@ -1,3 +1,5 @@
+import { balance } from "./finance";
+import { study } from "./education";
 // One adult-managed ledger per browser origin. Never includes account details.
 import { cases } from "./lessons";
 
@@ -46,6 +48,7 @@ function include(s, r) {
   }
   if (r.kind === "refund") s.refund += amount;
   if (r.kind === "owed") s.owed += amount;
+  if (r.kind === "allocation") s.saved += r.parts[0];
   if (r.kind === "save") s.saved += amount;
   if (r.kind === "fee") s.fees += amount;
   if (["cost", "startup", "fee"].includes(r.kind)) s.cost += amount;
@@ -123,7 +126,60 @@ export function applyChange(book, a, today = dayHere()) {
   const linked = book.rows.filter((r) => r.ref === ref && r.status !== "void");
   const valid = Number.isSafeInteger(cents) && cents >= 0 && cents <= 100000000;
   if (op === "clear") return null;
-  if (op === "record") {
+  if (op === "lesson") {
+    book.learning = study(book.learning, a, today);
+  } else if (op === "basis") {
+    check(
+      row?.kind === "sale" &&
+        row.status === "confirmed" &&
+        row.price &&
+        valid &&
+        a.revision === book.rev,
+    );
+    (book.history ||= []).push({
+      op,
+      ref,
+      before: row.unit_cost,
+      unit_cost: cents,
+      rev: book.rev + 1,
+    });
+    row.unit_cost = cents;
+  } else if (op === "badge") {
+    const [price, cost, fixed, count] = a.values || [];
+    check(
+      choice === "report"
+        ? book.closed.length || book.rows.some((r) => r.status === "confirmed")
+        : choice === "calculator" &&
+            price > cost &&
+            fixed > 0 &&
+            count === Math.ceil(fixed / (price - cost)),
+    );
+    book.badges = { ...book.badges, [choice]: today };
+  } else if (op === "allocate") {
+    check(
+      a.revision === book.rev &&
+        a.values.length === 5 &&
+        a.values.every(
+          (n) => Number.isSafeInteger(n) && n >= 0 && n <= 100000000,
+        ),
+    );
+    const amount = a.values.reduce((s, n) => s + n, 0);
+    check(
+      amount > 0 && amount <= balance(book.rows),
+      "Check available profit first.",
+    );
+    book.rows.push({
+      id,
+      day: today,
+      kind: "allocation",
+      parts: a.values,
+      cents: amount,
+      units: 1,
+      source: "manual",
+      status: "confirmed",
+      ref: "",
+    });
+  } else if (op === "record") {
     check(a.revision === book.rev, "Reopen the day to see the latest changes.");
     check(
       a.lines.length <= 80 &&
@@ -206,6 +262,8 @@ export function applyChange(book, a, today = dayHere()) {
         "refund",
       ].includes(kind),
     );
+    if (kind === "save")
+      check(cents <= balance(book.rows, true), "Check available cash first.");
     if (kind === "refund") {
       check(
         row?.kind === "sale" && row.status === "confirmed" && day >= row.day,
@@ -225,7 +283,7 @@ export function applyChange(book, a, today = dayHere()) {
         "Match the full amount owed and check the date.",
       );
       row.status = "settled";
-      reopen(book, row.day);
+      if (row.kind !== "allocation") reopen(book, row.day);
     }
     book.rows.push({
       id,
@@ -249,7 +307,7 @@ export function applyChange(book, a, today = dayHere()) {
       debt.status = "confirmed";
       reopen(book, debt.day);
     }
-    reopen(book, row.day);
+    if (row.kind !== "allocation") reopen(book, row.day);
   } else if (op === "day") {
     const { daily } = receiptBook(book, today);
     check(

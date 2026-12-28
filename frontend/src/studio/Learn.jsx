@@ -1,3 +1,4 @@
+import { Library } from "./Academy";
 import { Link } from "react-router-dom";
 import { Listen } from "./Guide";
 import { useState } from "react";
@@ -37,34 +38,40 @@ export function Learn({ book, send, adult, go, b }) {
   }
   if (!item)
     return (
-      <div className="box pile">
-        <span className="tag">
-          Learning center · {book.skills.length} of 12
-        </span>
-        <Link className="light" to="/game">
-          🍋 Play the lemonade game
-        </Link>
-        {advanced && <p>Strategy lab · Compare prices and plan a budget.</p>}
-        <h2>
-          {book.skills.length === cases.length
-            ? "All 12 skills learned. Play again?"
-            : "Try next"}
-        </h2>
-        <button className="act" onClick={() => open(current)}>
-          {current.icon} {detailed ? current.adult : current.title}
-        </button>
-        <small>
-          Practice money only. Solve a new example to learn each skill.
-        </small>
-        {course
-          .filter((c) => c !== current)
-          .map((c) => (
-            <button className="light" key={c.id} onClick={() => open(c)}>
-              <span className="pic">{c.icon}</span>
-              {detailed ? c.adult : c.title} {passed(c) && "✓"}
-            </button>
-          ))}
-      </div>
+      <>
+        <Library />
+        <div className="box pile">
+          <span className="tag">
+            Learning center · {book.skills.length} of 12
+          </span>
+          <Link className="light" to="/game">
+            🍋 Play the lemonade game
+          </Link>
+          <Link className="sub" to="/#ideas">
+            Explore business ideas
+          </Link>
+          {advanced && <p>Strategy lab · Compare prices and plan a budget.</p>}
+          <h2>
+            {book.skills.length === cases.length
+              ? "All 12 skills learned. Play again?"
+              : "Try next"}
+          </h2>
+          <button className="act" onClick={() => open(current)}>
+            {current.icon} {detailed ? current.adult : current.title}
+          </button>
+          <small>
+            Practice money only. Solve a new example to learn each skill.
+          </small>
+          {course
+            .filter((c) => c !== current)
+            .map((c) => (
+              <button className="light" key={c.id} onClick={() => open(c)}>
+                <span className="pic">{c.icon}</span>
+                {detailed ? c.adult : c.title} {passed(c) && "✓"}
+              </button>
+            ))}
+        </div>
+      </>
     );
   const simple = guided && ["profit", "paid", "loss", "save"].includes(item.id);
   const example = simple

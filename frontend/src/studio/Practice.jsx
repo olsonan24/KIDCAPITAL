@@ -1,3 +1,5 @@
+import { StudyProvider } from "./Academy";
+import { study } from "./education";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -130,16 +132,31 @@ export default function Practice() {
           </small>
         )}
         {tab === "Learn" ? (
-          <Learn
-            adult={false}
-            go={go}
-            book={{ skills, total: { owed: 0, kept: numbers.kept ?? 0 } }}
-            send={({ op, choice }) => {
-              if (op === "skill" && !skills.includes(choice))
-                write({ ...state, skills: [...skills, choice] });
+          <StudyProvider
+            book={{ learning: state.learning }}
+            send={(action) => {
+              write({
+                ...state,
+                learning: study(
+                  state.learning,
+                  action,
+                  new Date().toISOString().slice(0, 10),
+                ),
+              });
               return true;
             }}
-          />
+          >
+            <Learn
+              adult={false}
+              go={go}
+              book={{ skills, total: { owed: 0, kept: numbers.kept ?? 0 } }}
+              send={({ op, choice }) => {
+                if (op === "skill" && !skills.includes(choice))
+                  write({ ...state, skills: [...skills, choice] });
+                return true;
+              }}
+            />
+          </StudyProvider>
         ) : tab === "Money" && !full ? (
           <form className="box pile" onSubmit={submit}>
             <span className="tag">

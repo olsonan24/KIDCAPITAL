@@ -40,7 +40,8 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 30,
-      "excludeFiles": "{node_modules,build,src,public,plugins}/**"
+      "includeFiles": "src/studio/library.json",
+      "excludeFiles": "{node_modules,build,public,plugins}/**"
     }
   },
   "headers": [

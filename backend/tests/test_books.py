@@ -455,3 +455,97 @@ def test_batch_requires_explicit_zero():
         act(b, "record", revision=0, lines=lines)
     act(b, "record", revision=0, lines=lines, zero=True)
     assert books.summary(b["rows"])["kept"] == 100
+
+
+def test_child_split_reserves_funds_and_needs_an_adult():
+    b = books.new_book("b")
+    act(b, cents=10000)
+    amounts = [4000, 2000, 3000, 500, 500]
+    proposal = act(b, "allocate", user=K, revision=0, values=amounts)
+    assert books.available(b["rows"]) == 0
+    assert books.summary(b["rows"])["saved"] == 0
+    with pytest.raises(HTTPException):
+        act(b, "approve", user=K, ref=proposal)
+    with pytest.raises(HTTPException):
+        act(b, "allocate", revision=0, values=[1, 0, 0, 0, 0])
+    with pytest.raises(HTTPException):
+        act(b, kind="save", cents=1)
+    act(b, "approve", ref=proposal)
+    assert books.summary(b["rows"])["saved"] == 4000
+    assert books.summary(b["rows"])["kept"] == 10000
+    act(b, "void", ref=proposal)
+    assert books.available(b["rows"]) == 10000
+    assert books.summary(b["rows"])["saved"] == 0
+
+
+def test_split_revalidates_after_loss_and_preserves_prior_savings():
+    b = books.new_book("b")
+    act(b, cents=500)
+    act(b, kind="save", cents=100)
+    proposal = act(b, "allocate", user=K, revision=0, values=[400, 0, 0, 0, 0])
+    act(b, kind="cost", cents=100)
+    with pytest.raises(HTTPException):
+        act(b, "approve", ref=proposal)
+    act(b, "void", ref=proposal)
+    assert books.available(b["rows"]) == 300
+    for values in [[301, 0, 0, 0, 0], [-1, 0, 0, 0, 3], [1], [0] * 5]:
+        with pytest.raises(HTTPException):
+            act(b, "allocate", revision=0, values=values)
+    with pytest.raises(HTTPException):
+        act(b, "allocate", revision=1, values=[1] * 5)
+
+
+def test_curriculum_all_tracks_and_profile_isolation():
+    assert len(books.LIBRARY) == 56
+    b = books.new_book("b")
+    for key, lesson in books.LIBRARY.items():
+        for track in ["young", "base", "advanced"]:
+            tasks = lesson.get(track, lesson)
+            answers = [tasks[k][1] for k in ("practice", "prove")]
+
+            def answer(stage, picks):
+                act(
+                    b,
+                    "lesson",
+                    user=K,
+                    choice=key,
+                    track=track,
+                    answers=picks,
+                    ref=stage,
+                )
+
+            answer("practice", [tasks["practice"][2]])
+            assert b["learning"]["k"][key]["practice"]
+            answer("practice", answers[:1])
+            answer("prove", answers)
+            answer("finish", answers)
+            assert b["learning"]["k"][key]["completed"] == NOW
+            assert not b["learning"]["k"][key]["practice"]
+    assert "p" not in b["learning"]
+    assert b["rows"] == []
+    with pytest.raises(HTTPException):
+        act(
+            b, "lesson", choice="money", ref="finish", answers=["Two dollars", "The $3"]
+        )
+    with pytest.raises(HTTPException):
+        act(b, "lesson", choice="money", ref="prove", answers=["fake", "The $3"])
+    with pytest.raises(HTTPException):
+        act(b, "badge", choice="calculator", values=[300, 100, 10000, 49])
+    act(b, "badge", choice="calculator", values=[300, 100, 10000, 50])
+    assert b["badges"]["p"]["calculator"] == NOW
+
+
+def test_cost_note_requires_adult_and_never_posts_an_expense():
+    b = books.new_book("b")
+    sale = act(
+        b,
+        "record",
+        lines=[dict(kind="sale", label="Cup", price=300, units=10)],
+        revision=0,
+        zero=True,
+    )
+    with pytest.raises(HTTPException):
+        act(b, "basis", user=K, revision=0, ref=sale + ":0", cents=100)
+    act(b, "basis", revision=0, ref=sale + ":0", cents=100)
+    assert b["rows"][0]["unit_cost"] == 100
+    assert books.summary(b["rows"])["kept"] == 3000

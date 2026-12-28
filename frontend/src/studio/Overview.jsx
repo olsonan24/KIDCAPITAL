@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { ArrowRight, Volume2 } from "lucide-react";
 import { usd } from "./numbers";
-import { Term } from "./RecordDay";
+import { Term } from "./Academy";
+import { Coaching } from "./Tools";
 import { levels, voice } from "./Guide";
 const pending = (r) => ["draft", "check", "disputed"].includes(r.status);
-export function Overview({ user, b, book, go, adult }) {
+export function Overview({ user, b, book, go, adult, send }) {
   const m = book.monthly?.[book.today.slice(0, 7)] || {
     paid: 0,
     cost: 0,
@@ -101,6 +102,7 @@ export function Overview({ user, b, book, go, adult }) {
           </button>
         )}
       </div>
+      <Coaching {...{ book, b, adult, send }} />
       <section className="box pile">
         <h2>Recent activity</h2>
         {!book.rows.some((r) => r.status === "confirmed") && (

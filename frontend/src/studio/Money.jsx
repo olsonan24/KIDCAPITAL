@@ -1,3 +1,6 @@
+import { Term } from "./Academy";
+import { MoneyTools } from "./Tools";
+import { buckets } from "./finance";
 import { useState, useRef, useEffect } from "react";
 import { Game, usd } from "../pages/Landing";
 import RecordDay from "./RecordDay";
@@ -46,18 +49,18 @@ export function Report({ s, pro = false, closed = false }) {
   return (
     <div className="pile">
       <div className="head">
-        <span>{"Sales"}</span>
+        <Term name="Sales" />
         <b>{usd(s.paid)}</b>
       </div>
       {!!s.refund && (
         <div className="head">
-          <span>Refunds</span>
+          <Term name="Refunds" />
           <b>− {usd(s.refund)}</b>
         </div>
       )}
       <div className="head">
         <span>
-          {"Expenses"} {s.fees > 0 && "(fees included)"}
+          <Term name="Expenses" /> {s.fees > 0 && "(fees included)"}
         </span>
         <b>− {usd(s.cost)}</b>
       </div>
@@ -275,6 +278,7 @@ export function Money({
         >
           Record My Day
         </button>
+        <MoneyTools {...{ book, b, adult, send }} />
         <details>
           <summary>More Options</summary>
           <div className="pile">
@@ -347,7 +351,7 @@ export function Money({
             <div key={r.id || i} className="item pile">
               <div className="head">
                 <b>
-                  {r.label || kinds[r.kind]} · {usd(r.cents)}
+                  {r.label || kinds[r.kind] || "Profit split"} · {usd(r.cents)}
                 </b>
                 <small>
                   {{
@@ -362,6 +366,14 @@ export function Money({
                   {r.source === "stripe" ? " · Stripe" : ""}
                 </small>
               </div>
+              {r.parts && (
+                <p>
+                  {r.parts
+                    .map((v, i) => (v ? buckets[i] + " " + usd(v) : null))
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              )}
               {adult && (
                 <div className="line">
                   {r.status === "draft" && (

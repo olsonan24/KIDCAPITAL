@@ -1,3 +1,4 @@
+import { StudyProvider } from "./Academy";
 import { Overview, Tour } from "./Overview";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -72,7 +73,7 @@ export default function DeviceBook({ demoStore }) {
         plan: "Prediction saved",
         result: "Result saved",
       };
-      toast.success(feedback[a.op]);
+      if (feedback[a.op]) toast.success(feedback[a.op]);
       if (a.op === "create" || a.op === "clear") go("Today");
       if (a.op === "entry" || a.op === "day") window.scrollTo(0, 0);
       return true;
@@ -154,7 +155,7 @@ export default function DeviceBook({ demoStore }) {
           </section>
         )}
         {book && (
-          <>
+          <StudyProvider {...shared} b={{}} adult>
             <h1>
               {icon} {title}
             </h1>
@@ -307,7 +308,7 @@ export default function DeviceBook({ demoStore }) {
                 </div>
               </details>
             </footer>
-          </>
+          </StudyProvider>
         )}
       </div>
     </main>

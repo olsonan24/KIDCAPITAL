@@ -1,29 +1,7 @@
 import { useState, useRef } from "react";
 import { cents, usd } from "./numbers";
 import { Step } from "./Guide";
-export function Term({ name }) {
-  const [open, set] = useState(false);
-  const meaning = {
-    Sales: "Money customers paid your business.",
-    Expenses: "Money your business spent.",
-    Profit: "Money remaining after refunds and business expenses.",
-    Loss: "When expenses exceed sales after refunds.",
-    Savings: "Money you have chosen to set aside.",
-  };
-  return (
-    <span>
-      <button
-        type="button"
-        className="gloss"
-        aria-expanded={open}
-        onClick={() => set(!open)}
-      >
-        {name}
-      </button>
-      {open && <small className="definition">{meaning[name]}</small>}
-    </span>
-  );
-}
+import { Term } from "./Academy";
 const dollars = (v) =>
   (v < 0 ? "−" : "") + "$" + (Math.abs(v) / 100).toFixed(2);
 export function Result({ sales, cost, refund = 0 }) {

@@ -7,6 +7,17 @@ from pydantic import BaseModel, Field, ConfigDict
 from fastapi import HTTPException, Depends
 from pymongo.errors import DuplicateKeyError
 import os
+import json
+from pathlib import Path
+
+LIBRARY = {
+    x["id"]: x
+    for x in json.loads(
+        (Path(__file__).resolve().parents[1] / "src/studio/library.json").read_text(
+            encoding="utf-8"
+        )
+    )
+}
 
 GROW = int(os.getenv("GROW_THRESHOLD_CENTS", "10000"))
 SCALE = int(os.getenv("SCALE_THRESHOLD_CENTS", "100000"))
@@ -66,6 +77,8 @@ def summary(rows):
             refund += v
         if k == "owed":
             owed += v
+        if k == "allocation":
+            reserved += r["parts"][0]
         if k == "save":
             reserved += v
     return dict(
@@ -141,6 +154,8 @@ class DayLine(BaseModel):
 
 
 class Action(BaseModel):
+    track: Literal["base", "young", "advanced"] = "base"
+    answers: list[str] = Field(default_factory=list, max_length=2)
     revision: int | None = Field(None, ge=0)
     lines: list[DayLine] = Field(default_factory=list, max_length=80)
     zero: bool = False
@@ -148,6 +163,10 @@ class Action(BaseModel):
     id: str = Field(pattern=r"^[a-zA-Z0-9_-]{8,80}$")
     op: Literal[
         "record",
+        "allocate",
+        "basis",
+        "lesson",
+        "badge",
         "tour",
         "entry",
         "approve",
@@ -298,10 +317,51 @@ def record(b, audit, a, user, day):
         b["closed"].append(day)
 
 
+def available(rows, include_funding=False):
+    # Reserve child proposals until a parent decides. A correction can create a
+    # shortfall, but cannot stop the family recording a real loss or refund.
+    balance = summary(rows)["kept"]
+    for r in rows:
+        if r["status"] in ("draft", "confirmed") and r["kind"] in (
+            "save",
+            "allocation",
+        ):
+            balance -= r["cents"]
+        if include_funding and r["status"] == "confirmed" and r["kind"] == "funding":
+            balance += r["cents"]
+    return balance
+
+
+def study(progress, a, now):
+    lesson = LIBRARY.get(a.choice)
+    need(lesson and a.answers and a.ref in ("practice", "prove", "finish"))
+    lesson = lesson.get(a.track, lesson)
+    checks = [lesson["practice"], lesson["prove"]]
+    need(len(a.answers) == (1 if a.ref == "practice" else 2))
+    need(all(ans in task[1:] for task, ans in zip(checks, a.answers)))
+    good = all(ans == task[1] for task, ans in zip(checks, a.answers))
+    item = progress.setdefault(a.choice, {"misses": 0})
+    if a.ref == "finish":
+        need(
+            good and item.get("proved") and a.track == item.get("track"),
+            "Try both examples first.",
+        )
+        item["completed"] = now
+    elif good and a.ref == "prove":
+        item["proved"] = True
+        item["track"] = a.track
+        item["practice"] = False
+    elif not good:
+        item["misses"] += 1
+        item["practice"] = True
+
+
 def edit(b, audit, a, user, now, tier):
     parent = user["role"] == "parent"
     need(
-        parent or a.op in ["entry", "skill", "mark", "record", "tour"],
+        parent
+        or a.op
+        in ["entry", "skill", "mark", "record", "tour", "lesson", "allocate", "badge"],
         "Ask your grown-up to review this.",
         403,
     )
@@ -314,12 +374,61 @@ def edit(b, audit, a, user, now, tier):
     audit.update(op=a.op, ref=a.ref)
     rows = b["rows"]
     ref = next((x for x in rows if x["id"] == a.ref), None)
-    if a.op == "record":
+    if a.op == "lesson":
+        study(b.setdefault("learning", {}).setdefault(user["id"], {}), a, now)
+        audit.update(lesson=a.choice)
+    elif a.op == "basis":
+        need(
+            ref
+            and ref["kind"] == "sale"
+            and ref["status"] == "confirmed"
+            and ref.get("price")
+            and a.revision == b["rev"],
+            "Check the sale first.",
+        )
+        audit.update(before=ref.get("unit_cost"), unit_cost=a.cents)
+        ref["unit_cost"] = a.cents
+    elif a.op == "badge":
+        if a.choice == "report":
+            need(b["closed"] or any(r["status"] == "confirmed" for r in rows))
+        else:
+            need(a.choice == "calculator" and len(a.values) == 4)
+            price, cost, fixed, count = a.values
+            need(
+                0 <= cost < price <= 100000000
+                and 0 < fixed <= 200000000
+                and count == (fixed + price - cost - 1) // (price - cost)
+            )
+        b.setdefault("badges", {}).setdefault(user["id"], {})[a.choice] = now
+        audit.update(badge=a.choice)
+    elif a.op == "allocate":
+        need(a.revision == b["rev"], "Refresh before splitting funds.", 409)
+        need(len(a.values) == 5 and all(0 <= n <= 100000000 for n in a.values))
+        amount = sum(a.values)
+        need(0 < amount <= available(rows), "Check available profit first.")
+        rows.append(
+            dict(
+                id=a.id,
+                actor=user["id"],
+                at=audit["at"],
+                day=now,
+                kind="allocation",
+                parts=a.values,
+                cents=amount,
+                units=1,
+                source="manual",
+                ref="",
+                status="confirmed" if parent else "draft",
+            )
+        )
+    elif a.op == "record":
         record(b, audit, a, user, day)
     elif a.op == "tour":
         need(a.choice in ("complete", "skipped"))
         b.setdefault("tours", {})[user["id"]] = a.choice
     elif a.op == "entry":
+        if a.kind == "save":
+            need(a.cents <= available(rows, True), "This exceeds unassigned cash.")
         need(a.cents > 0 and (parent or a.kind in ["cost", "sale", "owed"]))
         if a.kind == "refund":
             need(
@@ -406,9 +515,15 @@ def edit(b, audit, a, user, now, tier):
                     reopen(b, other["day"])
             else:
                 need(a.op == "approve")
+            if ref["kind"] == "allocation":
+                need(
+                    available(rows) >= 0,
+                    "Funds changed. Void the proposal and split again.",
+                )
             ref["status"] = "confirmed"
         ref["reviewed_by"] = user["id"]
-        reopen(b, ref["day"])
+        if ref["kind"] != "allocation":
+            reopen(b, ref["day"])
     elif a.op in ("day", "month"):
         key = day if a.op == "day" else day[:7]
         group = [x for x in rows if x["day"].startswith(key)]
@@ -528,6 +643,8 @@ def bind(api, db, auth):
         result = dict(
             today=now,
             rev=b["rev"],
+            learning=b.get("learning", {}).get(user["id"], {}),
+            badges=b.get("badges", {}).get(user["id"], {}),
             tour=b.get("tours", {}).get(user["id"]),
             monthly={m: totals(b, m) for m in set(x["day"][:7] for x in b["rows"])},
             rows=[dict(x, editable=x["id"] in can_edit) for x in b["rows"]],
@@ -565,6 +682,8 @@ def bind(api, db, auth):
                 prices=PRICES,
                 thresholds=[GROW, SCALE],
                 hasSkill=any(b["skills"].values()),
+                child_learning=b.get("learning", {}).get(biz.get("kid_id"), {}),
+                child_badges=b.get("badges", {}).get(biz.get("kid_id"), {}),
                 child_skills=len(b["skills"].get(biz.get("kid_id"), [])),
             )
         else:
@@ -578,6 +697,8 @@ def bind(api, db, auth):
                         "cents",
                         "units",
                         "label",
+                        "unit_cost",
+                        "parts",
                         "price",
                         "fee",
                         "editable",

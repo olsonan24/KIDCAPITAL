@@ -54,6 +54,7 @@ function business(id) {
     service_type: x?.name || "",
     price: x ? String(x.price) : "",
     unit: x?.unit || "",
+    supplies: x?.supplies || "",
     charging: x?.charging || "product",
     mark: ["🍪", "🍋", "🎨", "🌱", "🌻", "🧼"].includes(x?.emoji)
       ? x.emoji
