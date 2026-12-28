@@ -4,6 +4,8 @@ The [home page](https://kidcapital.vercel.app/) introduces the stand, the parent
 
 ## Quick start
 
+Choose **Log in → Quick login · Demo** or open `/login/demo`. The demo uses username `test` and password `1234`, both prefilled. It opens a sample lemonade stand with $10 in sales and $6 in costs. Changes stay in memory until you leave or refresh. No family account or device cashbook is opened.
+
 Select **Try the practice shop** on the opening screen or go to `/practice`. Run four guided days, then enter your own pretend amounts. Check both days in a comparison, or open Learn to try any of the twelve lessons. Practice progress uses session storage for the current tab. Start over clears practice only. If storage is unavailable, practice lasts until refresh. The shop does not send entries to a server or unlock real plans.
 
 **Track real money** opens a device cashbook. The cashbook at `/cashbook` is a separate device-only book for a grown-up to use alone or with a child. Select a stand, a job or a weekly service. Try a $12.50 sale and $5.25 in costs, then check the day and reopen it. The result is $7.25. Money has the history, corrections and goals. Today has a meeting after a checked day. Learn records progress independently of the practice shop.

@@ -19,6 +19,7 @@ const KidWork = lazy(() => import("@/pages/KidWork"));
 import NeighborSignup from "@/pages/NeighborSignup";
 import PaymentSuccess from "@/pages/PaymentSuccess";
 
+const QuickLogin = lazy(() => import("./pages/QuickLogin"));
 const DeviceBook = lazy(() => import("./studio/DeviceBook"));
 const MapGate = lazy(() => import("./studio/MapGate"));
 
@@ -71,6 +72,7 @@ function App() {
             <Routes>
               <Route path="/" element={<Welcome />} />
               <Route path="/game" element={<LemonadeGame />} />
+              <Route path="/login/demo" element={<QuickLogin />} />
               <Route path="/cashbook" element={<DeviceBook />} />
               <Route path="/practice" element={<Practice />} />
               <Route

@@ -98,6 +98,12 @@ export default function ParentLogin() {
               )}
             </form>
             <Link
+              to="/login/demo"
+              className="mt-4 block text-center font-semibold text-blue-800 underline"
+            >
+              Quick login · Demo
+            </Link>
+            <Link
               to="/practice"
               className="mt-3 flex min-h-12 items-center justify-center text-center font-semibold text-blue-800 underline"
             >

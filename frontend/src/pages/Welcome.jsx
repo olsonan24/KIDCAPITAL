@@ -86,6 +86,9 @@ function FamilyLogin({ dialog }) {
       <Link className="welcomePlay grownUp" to="/login/parent">
         Adult login <ArrowRight size={20} />
       </Link>
+      <Link className="welcomePlay demoLogin" to="/login/demo">
+        Quick login · Demo <ArrowRight size={20} />
+      </Link>
       <p className="guidePrivacy">
         First time? A grown-up can start a private family account for free. Your
         device cashbook stays separate.
@@ -136,6 +139,10 @@ export function SiteHeader({ game = false }) {
             >
               <LogIn size={19} /> Log in
             </button>
+          ) : !user && !game ? (
+            <Link className="kcLedger" to="/login/demo">
+              <LogIn size={19} /> Quick login
+            </Link>
           ) : (
             <Link className="kcLedger" to={destination}>
               <Wallet size={19} />

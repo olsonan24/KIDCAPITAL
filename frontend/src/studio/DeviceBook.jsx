@@ -9,7 +9,8 @@ import { cashCsv, dayHere, receiptBook, shops, transact } from "./deviceLedger";
 import "./desk.css";
 import "./practice.css";
 
-export default function DeviceBook() {
+export default function DeviceBook({ demoStore }) {
+  const update = demoStore || transact;
   const [state, show] = useState();
   const [error, report] = useState("");
   const [query, route] = useSearchParams();
@@ -17,7 +18,7 @@ export default function DeviceBook() {
   const [removing, confirmRemoval] = useState(false);
   const read = useCallback(() => {
     if (pending.current) return;
-    transact()
+    update()
       .then((value) => {
         if (!pending.current) show(value);
         report("");
@@ -27,7 +28,7 @@ export default function DeviceBook() {
           "We can’t open storage here. Allow site data or try the practice shop.",
         ),
       );
-  }, []);
+  }, [update]);
   useEffect(() => {
     read();
     window.addEventListener("focus", read);
@@ -47,7 +48,7 @@ export default function DeviceBook() {
     if (pending.current) return false;
     pending.current = true;
     try {
-      const next = await transact({
+      const next = await update({
         ...a,
         rev: state?.rev,
         created: state?.created,
@@ -58,7 +59,7 @@ export default function DeviceBook() {
         create: "Your cashbook is ready",
         type: "Updated the type of work",
         clear: "Cashbook removed from this browser",
-        entry: "Saved on this device",
+        entry: demoStore ? "Added to the demo" : "Saved on this device",
         day: "Day checked",
         month: "Month checked",
         goal: "Goal saved",
@@ -92,10 +93,16 @@ export default function DeviceBook() {
             <img src="/logo.svg" alt="" width="32" />
             <strong>KidCapital</strong>
           </Link>
-          <span className="shop-label">
-            <Smartphone size={16} />
-            This browser only
-          </span>
+          {demoStore ? (
+            <Link className="sub" to="/" replace>
+              Log out
+            </Link>
+          ) : (
+            <span className="shop-label">
+              <Smartphone size={16} />
+              This browser only
+            </span>
+          )}
         </header>
         {error && (
           <section className="box pile" role="alert">
@@ -149,6 +156,9 @@ export default function DeviceBook() {
             <h1>
               {icon} {title}
             </h1>
+            {demoStore && (
+              <p className="memo">Demo · test · Pretend money only</p>
+            )}
             <nav className="navBar" aria-label="My cashbook">
               {[
                 ["Today", House],
@@ -180,7 +190,9 @@ export default function DeviceBook() {
             ) : (
               <>
                 <section className="box hero pile">
-                  <span className="tag">Real money · Today</span>
+                  <span className="tag">
+                    {demoStore ? "Demo" : "Real money"} · Today
+                  </span>
                   <h2>
                     {closed
                       ? "Day checked"
@@ -285,7 +297,7 @@ export default function DeviceBook() {
                 {book.closed.length > 0 && <Meeting {...shared} adult />}
               </>
             )}
-            <footer className="box">
+            <footer className="box" hidden={Boolean(demoStore)}>
               <details>
                 <summary>Where is my book saved?</summary>
                 <div className="pile">

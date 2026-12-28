@@ -564,6 +564,9 @@
 .kc .parentGuide .grownUp {
   background: #bdeaff;
 }
+.kc .parentGuide .demoLogin {
+  background: #d9f7e5;
+}
 .kc .familyLink {
   display: flex;
   align-items: center;
