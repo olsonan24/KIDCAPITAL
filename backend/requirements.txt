@@ -11,3 +11,6 @@ requests==2.33.1
 starlette==0.37.2
 stripe==15.0.1
 uvicorn==0.25.0
+
+Pillow==13.0.0
+pypdf==6.21.4

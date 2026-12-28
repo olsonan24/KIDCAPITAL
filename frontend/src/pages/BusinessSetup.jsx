@@ -1,3 +1,4 @@
+import { enabled } from "../studio/features";
 import { useState } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { Award, HomeIcon } from "lucide-react";
@@ -80,7 +81,7 @@ export default function BusinessSetup({ registering = false }) {
     [created, done] = useState(null),
     [working, busy] = useState(false),
     [error, warn] = useState("");
-  const solo = family === "solo",
+  const solo = family === "solo" || family === "pocket",
     newAccount = registering && !user;
   const pages = [
     "who",
@@ -99,7 +100,7 @@ export default function BusinessSetup({ registering = false }) {
           ),
         ]
       : []),
-    "intent",
+    ...(family === "pocket" ? [] : ["intent"]),
     ...(newAccount ? ["name", "email", "password"] : []),
   ];
   // Completed siblings already have accounts. Back can only edit remaining profiles.
@@ -170,6 +171,9 @@ export default function BusinessSetup({ registering = false }) {
         {
           family: "My family",
           solo: "Just me",
+          ...(enabled("wallet")
+            ? { pocket: "Personal money and chores only" }
+            : {}),
           kid: "I already have a kid login",
         },
         family,
@@ -524,6 +528,10 @@ export default function BusinessSetup({ registering = false }) {
           });
           login(data.token, data.user);
           change({ ...account, password: "" });
+        }
+        if (family === "pocket") {
+          move(0);
+          return nav("/dashboard/parent");
         }
         plan(true);
         move(0);

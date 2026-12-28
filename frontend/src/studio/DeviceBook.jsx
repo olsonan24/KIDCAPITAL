@@ -196,7 +196,7 @@ export default function DeviceBook({ demoStore }) {
               ))}
             </nav>
             {tab === "Learn" ? (
-              <Learn {...shared} adult={false} />
+              <Learn {...shared} b={{id:"device"}} adult={false} />
             ) : tab === "Money" ? (
               <Money
                 {...shared}

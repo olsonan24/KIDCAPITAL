@@ -1453,6 +1453,9 @@ else:
     payments.bind(
         api_router, db, require_role("parent"), SubscriptionCreate, checkout_adult
     )
+from . import extras
+
+extras.bind(api_router, db, get_current_user, hash_secret)
 app.include_router(api_router)
 app.add_middleware(
     CORSMiddleware,

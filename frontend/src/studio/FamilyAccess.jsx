@@ -3,7 +3,7 @@ import { useAuth } from "../lib/auth";
 import { http } from "../lib/api";
 import { errorText } from "../lib/connection";
 
-function ConfirmChange({ business }) {
+export function ConfirmChange({ business }) {
   const [working, setWorking] = useState(false);
   const [feedback, report] = useState("");
   const { logout } = useAuth();

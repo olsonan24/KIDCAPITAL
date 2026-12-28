@@ -1,0 +1,84 @@
+.extra,
+.extra * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.extra fieldset {
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+.extra details {
+  padding: 12px 14px;
+  background: #f1f7fa;
+  border-radius: 16px;
+}
+.extra details[open] > summary {
+  margin-bottom: 14px;
+}
+.extra summary {
+  cursor: pointer;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.extra label {
+  display: grid;
+  gap: 5px;
+}
+.extra input:not([type="checkbox"]),
+.extra select,
+.extra button {
+  min-height: 46px;
+  max-width: 100%;
+  font-size: 1rem;
+}
+.extra input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+}
+.extra progress {
+  width: 100%;
+  accent-color: #128466;
+}
+.extra pre {
+  white-space: pre-wrap;
+}
+.extra .summary3 {
+  background: #123651;
+  color: #fff;
+  padding: 20px;
+  border-radius: 20px;
+}
+.extra .summary3 h2,
+.extra .summary3 small {
+  color: #fff;
+}
+.extra .summary3 h2 {
+  font-size: 2rem;
+}
+.extra .memo {
+  display: grid;
+  gap: 8px;
+}
+.extra .memo details {
+  background: #fff;
+}
+.extra .scene {
+  background: #d9f5ff;
+  border-radius: 22px;
+  width: 100%;
+  max-height: 220px;
+}
+.extra .scene .guest {
+  animation: hop 2.4s ease-in-out infinite;
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .extra .scene .guest {
+    animation: none;
+  }
+}

@@ -37,6 +37,9 @@ class FamilyStore:
             await db.users.create_index("email", unique=True, sparse=True)
             await db.users.create_index("username", unique=True, sparse=True)
             await db.users.create_index("id", unique=True)
+            await db.receipts.create_index([("owner", 1), ("bid", 1)])
+            await db.extras.create_index("owner")
+            await db.users.create_index("parent_id")
             await db.businesses.create_index("parent_id")
             await db.businesses.create_index("kid_id")
             await db.businesses.create_index("id", unique=True)
@@ -106,7 +109,11 @@ def install(app, store, configure):
         if not path.startswith("/api/"):
             return JSONResponse({"detail": "Not found"}, 404)
         length = request.headers.get("content-length", "0")
-        if not length.isdigit() or int(length) > 32768:
+        if not length.isdigit() or int(length) > (
+            2500000
+            if path.startswith("/api/receipts/") and request.method == "PUT"
+            else 32768
+        ):
             return JSONResponse({"detail": "Please send a smaller entry."}, 413)
         try:
             configure(await store.initialize())
@@ -145,6 +152,10 @@ def bind(api, client, store, adult, verify, encode):
     async def pin(bid: str, body: ChangePin, parent=Depends(adult)):
         await confirm(parent, body.password)
         business = await db.businesses.find_one({"id": bid, "parent_id": parent["id"]})
+        if not business and await db.users.find_one(
+            {"id": bid, "role": "kid", "parent_id": parent["id"], "pocket_only": True}
+        ):
+            business = {"kid_id": bid}
         if not business or not business.get("kid_id"):
             raise HTTPException(404, "No child on this business.")
         kid = await db.users.find_one_and_update(
@@ -166,6 +177,8 @@ def bind(api, client, store, adult, verify, encode):
                     {"parent_id": owner}, {"id": 1}, session=session
                 ).to_list(500)
                 ids = [b["id"] for b in items]
+                await db.extras.delete_many({"owner": owner}, session=session)
+                await db.receipts.delete_many({"owner": owner}, session=session)
                 await db.books.delete_many({"_id": {"$in": ids}}, session=session)
                 await db.businesses.delete_many({"parent_id": owner}, session=session)
                 await db.users.delete_many(

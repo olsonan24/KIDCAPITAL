@@ -1,3 +1,5 @@
+import { enabled } from "../studio/features";
+import Market, { Careers } from "./Market";
 import { Library } from "./Academy";
 import { Link } from "react-router-dom";
 import { Listen } from "./Guide";
@@ -8,7 +10,7 @@ import { toast } from "sonner";
 
 import { cases, compute } from "./lessons";
 import Compare from "./Compare";
-export function Learn({ book, send, adult, go, b }) {
+export function Learn({ book, send, adult, go, b, user }) {
   const guided = !adult && b?.kid_age_range === "4-7";
   const detailed = adult || b?.kid_age_range === "16+";
   const advanced = b?.kid_age_range === "12-15";
@@ -39,6 +41,18 @@ export function Learn({ book, send, adult, go, b }) {
   if (!item)
     return (
       <>
+        {enabled("market") && (
+          <details className="box">
+            <summary>Business simulator · 3 levels</summary>
+            <Market scope={user?.id || (b?.id ? "device" : "practice")} />
+          </details>
+        )}
+        {enabled("careers") && (
+          <details className="box">
+            <summary>Explore careers</summary>
+            <Careers />
+          </details>
+        )}
         <Library />
         <div className="box pile">
           <span className="tag">

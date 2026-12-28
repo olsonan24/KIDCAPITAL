@@ -1,3 +1,4 @@
+import FamilyTools from "./FamilyTools";
 import { StudyProvider } from "./Academy";
 import { Overview, Tour } from "./Overview";
 import { levels, assistance } from "./Guide";
@@ -79,6 +80,7 @@ export default function Desk() {
           <p>Opening…</p>
         ) : !b ? (
           <div className="box pile">
+            <FamilyTools user={user} adult={adult} />
             <h2>Find a problem at home</h2>
             <p>
               Pick a job together. Who does it help? What will done look like?
@@ -311,6 +313,7 @@ function Workspace({ b, adult, user, load }) {
       {tab === "Today" && (
         <>
           <Overview {...props} />
+          <FamilyTools {...props} />
           {(route?.active || route?.count > 0) && (
             <Link
               className="act"
