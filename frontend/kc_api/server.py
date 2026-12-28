@@ -114,7 +114,30 @@ def slugify(text: str) -> str:
 
 
 # -------- Models --------
+Level = Literal["4-7", "8-11", "12-15", "16+", "8-15"]
+Intent = Literal["start", "track", "learn", "ideas"]
+
+
+class Learning(BaseModel):
+    kid_age_range: Level | None = None
+    assistance: Literal["audio", "pictures", "independent"] = "pictures"
+    avatar: Literal["", "🐻", "🐯", "🐰", "🐸", "🦊"] = ""
+
+
+class Plan(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    unit: str = Field(min_length=1, max_length=40)
+    quantity: int | None = Field(None, ge=1, le=100000)
+    supplies: str = Field("", max_length=200)
+    estimate: int | None = Field(None, ge=0, le=100000000)
+    minutes: int | None = Field(None, ge=1, le=100000)
+    goal: int = Field(0, ge=0, le=100000000)
+    logo: Literal["circle", "square", "plain"] = "circle"
+    intent: Intent = "start"
+
+
 class ParentRegister(BaseModel):
+    intent: Intent = "start"
     email: EmailStr
     password: str = Field(min_length=6)
     name: str
@@ -164,7 +187,8 @@ class Settings(BaseModel):
     color: Literal["sky", "lime", "gold"] = "sky"
 
 
-class KidBusiness(Settings):
+class KidBusiness(Settings, Learning):
+    plan: Plan | None = None
     id: str
     name: str
     service_type: str
@@ -173,7 +197,8 @@ class KidBusiness(Settings):
     logo_base64: Optional[str] = None
 
 
-class BusinessCreate(Settings):
+class BusinessCreate(Settings, Learning):
+    plan: Plan | None = None
     solo: bool = False
     consent: bool = False
     name: str
@@ -185,7 +210,6 @@ class BusinessCreate(Settings):
     kid_username: Optional[str] = Field(None, min_length=3, max_length=45)
     kid_pin: Optional[str] = Field(None, pattern=r"^[0-9]{4,6}$")
     # New onboarding fields (all optional for backward compat)
-    kid_age_range: Optional[str] = None  # '4-7' or '8-15'
     kid_gender: Optional[str] = None  # 'boy' | 'girl' | 'neutral'
     idea_id: Optional[str] = None  # preset id
     logo_base64: Optional[str] = None
@@ -195,7 +219,8 @@ class BusinessCreate(Settings):
     investors: Optional[List[Dict[str, Any]]] = None  # [{name, amount}]
 
 
-class BusinessPublic(Settings):
+class BusinessPublic(Settings, Learning):
+    plan: Plan | None = None
     model_config = ConfigDict(extra="ignore")
     id: str
     name: str
@@ -321,6 +346,7 @@ async def parent_register(body: ParentRegister):
         "role": "parent",
         "email": body.email.lower(),
         "name": body.name,
+        "intent": body.intent,
         "password_hash": hash_secret(body.password),
         "created_at": iso(now_utc()),
     }
@@ -420,7 +446,6 @@ async def create_business(body: BusinessCreate, parent=Depends(require_role("par
                 ]
             )
         )
-        books.need(body.kid_age_range in (None, "4-7", "8-15"))
         if not body.solo:
             books.need(len(body.kid_pin or "") == 6, "Use a 6 digit PIN.")
             books.need(len(body.kid_name or "") <= 30)
@@ -483,6 +508,9 @@ async def create_business(body: BusinessCreate, parent=Depends(require_role("par
     slug = uuid.uuid4().hex if HOSTED else await generate_unique_slug(body.name)
     biz = {
         **Settings.model_validate(body.model_dump()).model_dump(),
+        "plan": body.plan.model_dump() if body.plan else None,
+        "assistance": body.assistance,
+        "avatar": body.avatar,
         "adult_approved_at": iso(now_utc()),
         "id": str(uuid.uuid4()),
         "name": body.name,
@@ -521,7 +549,7 @@ async def list_my_businesses(parent=Depends(require_role("parent"))):
     items = await db.businesses.find({"parent_id": parent["id"]}, {"_id": 0}).to_list(
         500
     )
-    if HOSTED:
+    if items:
         children = await db.users.find(
             {"parent_id": parent["id"]}, {"id": 1, "username": 1}
         ).to_list(500)
@@ -549,6 +577,15 @@ def validate_settings(settings, name, description):
             and not re.search(r"@|https?:|\d{5,}", name + description),
             "Use a public business name without contact details.",
         )
+
+
+@api_router.put("/businesses/{bid}/learning")
+async def learning(bid: str, body: Learning, parent=Depends(require_role("parent"))):
+    result = await db.businesses.update_one(
+        {"id": bid, "parent_id": parent["id"]}, {"$set": body.model_dump()}
+    )
+    books.need(result.matched_count, "Business missing", 404)
+    return {"ok": True}
 
 
 @api_router.put("/businesses/{bid}/settings")
@@ -1405,6 +1442,7 @@ if HOSTED:
             "/api/businesses/mine",
             "/api/businesses/kid",
             "/api/businesses/{bid}/settings",
+            "/api/businesses/{bid}/learning",
             "/api/books/{bid}",
         }
     ]

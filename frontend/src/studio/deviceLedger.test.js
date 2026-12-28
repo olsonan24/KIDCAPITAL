@@ -107,3 +107,46 @@ test("changing type preserves entries and a stale tab cannot clear a new book", 
   expect(() => run({ op: "clear", created: book.created - 1 })).toThrow();
   expect(run({ op: "clear" })).toBeNull();
 });
+
+test("whole-day edits keep linked sales, funding and savings out of replacement", () => {
+  post("sale", 1500);
+  post("refund", 100, { ref: book.rows[0].id });
+  post("funding", 200);
+  post("save", 40);
+  const lines = [
+    { kind: "sale", label: "Cup", price: 200, units: 5 },
+    { kind: "cost", label: "Lemons", price: 600, units: 1 },
+  ];
+  const batch = { op: "record", revision: book.rev, lines, zero: false };
+  run(batch);
+  expect(totals()).toMatchObject({
+    paid: 2500,
+    cost: 600,
+    refund: 100,
+    kept: 1800,
+    saved: 40,
+  });
+  expect(() => run(batch)).toThrow();
+  run({ ...batch, revision: book.rev, lines: lines.slice(1) });
+  expect(totals().kept).toBe(800);
+  expect(book.history[1].replaced).toHaveLength(2);
+  expect(book.closed).toEqual([today]);
+});
+test("day validation and practice tour never post failed sales", () => {
+  run({ op: "tour", choice: "complete" });
+  const line = { kind: "sale", label: "Cup", price: 200, units: 5 };
+  const batch = {
+    op: "record",
+    revision: book.rev,
+    lines: [line],
+    zero: false,
+  };
+  expect(() => run(batch)).toThrow();
+  expect(() =>
+    run({ ...batch, zero: true, lines: [{ ...line, price: 1.5 }] }),
+  ).toThrow();
+  expect(book.rows).toHaveLength(0);
+  run({ ...batch, zero: true });
+  expect(totals().kept).toBe(1000);
+  expect(book.tour).toBe("complete");
+});

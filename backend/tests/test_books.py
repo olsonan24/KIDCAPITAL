@@ -404,3 +404,54 @@ def test_quiet_day_makes_no_sales_or_tier_progress():
     assert books.totals(b, NOW)["days"] == 0 and books.eligible(b) == 0
     act(b, cents=100)
     assert NOW not in b["closed"]
+
+
+def test_batch_fixed_rows_and_actor_scope():
+    b = books.new_book("b")
+    sale = act(b, cents=1500)
+    act(b, kind="refund", ref=sale, cents=100)
+    for kind in ["startup", "fee", "save", "funding", "owed"]:
+        act(b, kind=kind, cents=25)
+    lines = [
+        dict(kind="sale", label="Cookie", units=2, price=200),
+        dict(kind="sale", label="Milk", units=3, price=50),
+    ]
+    act(b, "record", revision=0, lines=lines)
+    assert books.summary(b["rows"])["kept"] == 1900
+    act(b, "record", revision=0, lines=lines, user=K)
+    assert books.summary(b["rows"])["kept"] == 1900
+    assert len(books.editable(b["rows"], K)) == 2
+    act(b, "record", revision=0, lines=[dict(kind="cost", label="Cups", price=2000)])
+    assert books.summary(b["rows"])["kept"] == -650
+    assert b["rows"][0]["status"] == "confirmed"
+    assert b["closed"] == [NOW]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"price": 0},
+        {"price": 1.1},
+        {"units": -1},
+        {"units": 100000, "price": 1001},
+        {"kind": "cost", "units": 2},
+        {"label": " "},
+        {"kind": "funding"},
+        {"cents": 1},
+    ],
+)
+def test_batch_invalid_lines_are_atomic(change):
+    b = books.new_book("b")
+    line = dict(kind="sale", label="Cups", price=100)
+    with pytest.raises((ValidationError, HTTPException)):
+        act(b, "record", revision=0, lines=[line, {**line, **change}], zero=True)
+    assert b == books.new_book("b")
+
+
+def test_batch_requires_explicit_zero():
+    b = books.new_book("b")
+    lines = [dict(kind="sale", label="Cups", price=100)]
+    with pytest.raises(HTTPException):
+        act(b, "record", revision=0, lines=lines)
+    act(b, "record", revision=0, lines=lines, zero=True)
+    assert books.summary(b["rows"])["kept"] == 100

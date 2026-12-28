@@ -1,6 +1,8 @@
 # KidCapital family guide
 
-The [home page](https://kidcapital.vercel.app/) introduces the stand, the parent guide and the separate paths for practice and real money. Select **Play the lemonade game** or open `/game` to buy pretend supplies, serve two customers, explain profit and then try the weekend challenge. Returning players can skip ahead. From Money, choose **Play the lemonade game** to practice without touching the family book. The two-day comparison uses approved totals separately. The family game runs before login, has no API dependency and never posts practice money.
+Choose **Start a Business** to set up a synchronized account or **Explore Business Ideas** to try a starting price and product. The homepage example responds to the plus and minus buttons. A signed-in user can open their business directly.
+
+**Learning Center → Play the lemonade game** opens the guided stand at the original `/game` address. Buy pretend supplies, serve customers and learn how to calculate profit. Both days show their sales and expenses before the weekend comparison. The game runs without a login or a server. Practice never posts to a business.
 
 ## Quick start
 
@@ -8,13 +10,17 @@ Choose **Log in → Quick login · Demo** or open `/login/demo`. The demo uses u
 
 Select **Try the practice shop** on the opening screen or go to `/practice`. Run four guided days, then enter your own pretend amounts. Check both days in a comparison, or open Learn to try any of the twelve lessons. Practice progress uses session storage for the current tab. Start over clears practice only. If storage is unavailable, practice lasts until refresh. The shop does not send entries to a server or unlock real plans.
 
-**Track real money** opens a device cashbook. The cashbook at `/cashbook` is a separate device-only book for a grown-up to use alone or with a child. Select a stand, a job or a weekly service. Try a $12.50 sale and $5.25 in costs, then check the day and reopen it. The result is $7.25. Money has the history, corrections and goals. Today has a meeting after a checked day. Learn records progress independently of the practice shop.
+**Open device cashbook** opens a device cashbook. The cashbook at `/cashbook` is a separate device-only book for a grown-up to use alone or with a child. Select a stand, a job or a weekly service. Try a $12.50 sale and $5.25 in costs, then check the day and reopen it. The result is $7.25. Money has the history, corrections and goals. Today has a meeting after a checked day. Learn records progress independently of the practice shop.
 
 Use a personal device and a regular browser window. Its IndexedDB stores a single book per origin and browser profile. Anyone using that profile can access, edit or clear the book. Use the same site address each visit. Private browsing, a different preview URL or clearing site data can make a book inaccessible. Under **Where is my book saved?** export entries as CSV, save a JSON copy, change the type of work or remove the book. Exports are for viewing and records. There is no import, cloud sync, separate child login, billing or entitlement in this mode.
 
 On the public site, **Log in** opens kid login, adult login and family registration. Device records never move into an account automatically. Account routes check for a healthy JSON response from FastAPI before requesting any credentials. A missing endpoint, HTML fallback or timeout offers practice, device storage and retry. Local or separately configured family accounts use the existing FastAPI and MongoDB flow.
 
-For family accounts, have a grown-up create the adult account first and choose **With my child**. Save a nickname, a separate kid login and a PIN. The dashboard opens the new business. An adult can close a quiet day from Money, review pending entries across days and check a receipt after recording costs. Returning to the tab refreshes the book, as does a 30-second check while visible.
+Choose **My family** and enter the number of children or select **Just me**. Set a nickname, learning level, assistance preference, login and six-digit PIN for each new child. An adult signs up with a separate password and approves each business. Profile details stay in memory until submitted. Finish each business to save it and print the founder certificate. If you leave early, signed-in adults can use **+ Add business or child** to finish creating any missing profiles.
+
+**Record My Day** opens from Today or Money. Choose the date in the business time zone. Check the price, enter a quantity and add any other sales. Enter purchases one at a time, or confirm zero expenses. Review the report. An adult saves the day directly. Children send drafts to their grown-up. Parent review can approve a single entry or correct and save the entire day. The day editor reloads editable amounts, keeps linked payments and refunds in place and preserves corrections. **More Options** keeps single entries, amounts owed and advanced entry types available.
+
+The dashboard shows confirmed amounts only. Open the business selector to switch between children. **Manage** has learning settings, certificates and hosted PIN resets. **Take a Tour** replays the captioned introduction and practice sale. Voice availability depends on browser and operating system support.
 
 ## Try it on your own computer
 
@@ -42,7 +48,7 @@ Open [the local app](http://127.0.0.1:8731) and [API health](http://127.0.0.1:87
 | Grow adult | grow@example.org | testpass123 |
 | Scale adult | scale@example.org | testpass123 |
 
-Try Play together and ask for the costs. Next, log in as the child and record $30. Sign out, switch to the Start adult, approve the payment, enter $22 spent and close the day. Open Today and compare a $22 order to a $17 delivered quote. Test two extra sales at $2 with $1 cost each. Record your prediction. For a second checked day you can use the date control to enter the first day's figures on an earlier date. Use only invented numbers.
+Try Play together and ask for help subtracting. Next, log in as the child and record $30. Sign out, switch to the Start adult, approve the payment, enter $22 spent and close the day. Open Today and compare a $22 order to a $17 delivered quote. Test two extra sales at $2 with $1 cost each. Record your prediction. For a second checked day you can use the date control to enter the first day's figures on an earlier date. Use only invented numbers.
 
 ## Run the checks
 
@@ -52,10 +58,25 @@ Use a second terminal from the repository root with the virtual environment acti
 source .venv/bin/activate
 REACT_APP_BACKEND_URL=http://127.0.0.1:8731 python -m pytest -q backend/tests
 python -m playwright install chromium
-KC_SHOTS=/tmp/kidcapital-screens python backend/tests/browser_check.py
+KC_SHOTS=../kidcapital-screens python backend/tests/browser_check.py
 ```
 
 The browser script checks the device book at all four viewport widths, including independent lesson progress, persistence across two tabs, CSV export, practice reset and confirmed removal. It also verifies the missing-API fallback and recovery. The browser script accepts `CHROMIUM_BIN` for a locally installed Chromium. It exercises solo and handoff play, retries, a transfer question, keyboard focus, reduced motion, larger text, drafts and review, quotes and pricing, learning, work resume without maps, adult and family creation, a public link, a missing checkout identifier, certificates, family switching and the two advanced tool sets. It captures synthetic screens at 320, 390, 768 and 1440 CSS pixels. It blocks outside HTTPS. No external maps, real MongoDB, real checkout, real users or hosted API were used. Stripe state changes are simulated in unit tests. Four provider checks require separate Stripe test configuration.
+
+## Family workflow check
+
+After building the frontend, start `python backend/family_preview.py` from the repository root with the development requirements installed. Run `python backend/tests/phase_browser.py` in a second terminal. The default loopback port is 8732. This separate launcher runs the private family API against a fresh in-memory database. Use fictional identities only. It never reads a production database. Do not deploy the preview server. Its mock sessions cannot verify real MongoDB transaction rollback.
+
+The browser check creates two businesses, verifies their certificates, walks through the interactive tour, checks a guided lesson, records a child's sale and expenses, reviews drafts as the parent, edits a saved day, tests savings, changes the learning level and checks zero-expense and expense-only days. Set `KC_SHOTS` to choose where screenshots go.
+
+## Data compatibility
+
+No migration, backfill, index change or new service is required. Existing user IDs, business IDs, PIN and password hashes, certificates and ledger entries stay in place. The optional fields below have defaults for older records.
+
+- Accounts can remember the adult's chosen intent. Business records store a plan, learning preferences and an avatar. The plan contains the unit, sales target, supplies, estimated expense, minutes, goal, logo shape and intent. Estimates never create ledger entries.
+- Business books store tour status by user ID. The starting savings goal comes from the plan until a book is first written. Only a separate confirmed savings entry increases the amount saved.
+- A day submission uses the existing event ID, book revision and conditional MongoDB write. It validates integer prices, quantities and expense confirmation. Replacements void editable rows and keep their original amounts, actors and links in the history. Drafts stay outside official totals. A stale revision requires reviewing the latest entries again.
+- Device books use the existing IndexedDB store and transaction checks. Older books acquire optional tour and correction history fields as needed. No records are imported into a family account.
 
 ## Linked production project
 

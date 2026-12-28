@@ -1,3 +1,5 @@
+import { Overview, Tour } from "./Overview";
+import { levels, assistance } from "./Guide";
 import { FamilyAccess } from "./FamilyAccess";
 import { Plans } from "./Plans";
 import { Meeting, Learn } from "./Learn";
@@ -110,12 +112,12 @@ export default function Desk() {
                 >
                   {list.map((x, i) => (
                     <option key={x.id} value={i}>
-                      {x.name} · {x.kid_name || "Me"}
+                      {x.avatar} {x.name} · {x.kid_name || "Me"}
                     </option>
                   ))}
                 </select>
                 <Link className="sub" to="/dashboard/parent/setup">
-                  + Add business
+                  + Add business or child
                 </Link>
               </div>
             )}
@@ -133,6 +135,8 @@ function Workspace({ b, adult, user, load }) {
     [tab, setTab] = useState("Today"),
     [open, initial] = useState(""),
     [route, job] = useState(null);
+  const [tour, setTour] = useState(null);
+  const offered = useRef(false);
   const saving = useRef(false),
     nonce = useRef({}),
     request = useRef(0);
@@ -144,6 +148,10 @@ function Workspace({ b, adult, user, load }) {
       throw new Error("Invalid cashbook");
     if (version === request.current) {
       set(data);
+      if (!offered.current) {
+        offered.current = true;
+        if (!data.tour && b.plan) setTour(0);
+      }
       setSyncProblem(false);
     }
   }
@@ -192,7 +200,9 @@ function Workspace({ b, adult, user, load }) {
         return true;
       }
       toast.success(
-        a.op === "entry" && !adult ? "Waiting for a grown-up" : "Saved",
+        ["record", "entry"].includes(a.op) && !adult
+          ? "Waiting for a grown-up"
+          : "Saved",
       );
       return true;
     } catch (err) {
@@ -216,25 +226,20 @@ function Workspace({ b, adult, user, load }) {
     ) : (
       <p>Opening your book…</p>
     );
-  const props = { b, book, adult, user, go, send, load, open, refresh };
-  const today = book.daily[book.today],
-    waiting = book.rows.filter((r) =>
-      ["draft", "check", "disputed"].includes(r.status),
-    ),
-    review = waiting.length;
-  const action = route?.active
-    ? "Resume my shift"
-    : route?.count
-      ? "See my jobs"
-      : adult && review
-        ? "Review entries"
-        : !today
-          ? "I got paid"
-          : !book.closed.includes(book.today)
-            ? adult
-              ? "Check costs and close up"
-              : "Check my money"
-            : "Try a challenge";
+  const props = {
+    tour,
+    setTour,
+    b,
+    book,
+    adult,
+    user,
+    go,
+    send,
+    load,
+    open,
+    refresh,
+  };
+  const today = book.daily[book.today];
   return (
     <>
       <div className="head no-print">
@@ -248,7 +253,11 @@ function Workspace({ b, adult, user, load }) {
               src={"data:image/png;base64," + b.logo_base64}
             />
           ) : (
-            <span>{b.mark}</span>
+            <span
+              className={"bizLogo " + (b.plan?.logo || "plain") + " " + b.color}
+            >
+              {b.mark}
+            </span>
           )}
           {b.name}
         </h1>
@@ -259,7 +268,16 @@ function Workspace({ b, adult, user, load }) {
           </button>
         )}
       </div>
-      <nav className="navBar no-print">
+      <button
+        className="sub no-print tourStart"
+        onClick={() => {
+          go("Today");
+          setTour(0);
+        }}
+      >
+        Take a Tour
+      </button>
+      <nav className={"navBar no-print " + (tour === 6 ? "tourNav" : "")}>
         {[
           ["Today", Home],
           ["Money", Wallet],
@@ -269,7 +287,11 @@ function Workspace({ b, adult, user, load }) {
             key={x}
             className="navItem"
             aria-current={x === tab ? "page" : undefined}
-            onClick={() => go(x)}
+            data-tour={x.toLowerCase()}
+            onClick={() => {
+              go(x);
+              if (tour === 6 && x === "Money") setTour(7);
+            }}
           >
             <I size={21} />
             {x}
@@ -286,58 +308,15 @@ function Workspace({ b, adult, user, load }) {
       )}
       {tab === "Today" && (
         <>
-          <div className={"pile box " + (adult ? "" : "hero")}>
-            {!adult && b.charging === "product" && (
-              <img src="/stand-wide.svg" alt="" />
-            )}
-            <span className="tag">
-              Today · {book.closed.includes(book.today) ? "Kept" : "Got paid"}
-            </span>
-            <strong className="cash">
-              {usd(
-                (book.closed.includes(book.today)
-                  ? today?.kept
-                  : today?.paid) || 0,
-              )}
-            </strong>
-            <p>
-              {route?.active
-                ? "Your shift is still open."
-                : route?.count
-                  ? route.count + " jobs left"
-                  : review
-                    ? adult
-                      ? "Check what came in."
-                      : "Waiting for a grown-up."
-                    : !today
-                      ? "Count money when it arrives."
-                      : book.advice.question}
-            </p>
-            {route?.active || route?.count ? (
-              <Link
-                className="act"
-                to={route.active ? "/kid/work" : "/kid/route"}
-              >
-                {action}
-              </Link>
-            ) : (
-              <button
-                className="act"
-                onClick={() =>
-                  go(
-                    action === "Try a challenge" ? "Learn" : "Money",
-                    action === "I got paid"
-                      ? "sale"
-                      : action === "Review entries"
-                        ? "review"
-                        : "",
-                  )
-                }
-              >
-                {action}
-              </button>
-            )}
-          </div>
+          <Overview {...props} />
+          {(route?.active || route?.count > 0) && (
+            <Link
+              className="act"
+              to={route.active ? "/kid/work" : "/kid/route"}
+            >
+              {route.active ? "Resume my shift" : "See my jobs"}
+            </Link>
+          )}
           {!adult && b.supervised && (
             <div className="box pile">
               <h2>With a grown-up</h2>
@@ -373,9 +352,9 @@ function Workspace({ b, adult, user, load }) {
             <div className="box pile">
               <span className="tag">Your receipt</span>
               <div className="head">
-                <span>Got paid {usd(today.paid)}</span>
+                <span>Sales {usd(today.paid)}</span>
                 <span>
-                  Spent {usd(today.cost)}
+                  Expenses {usd(today.cost)}
                   {today.refund ? " · Refunded " + usd(today.refund) : ""}
                 </span>
               </div>
@@ -398,7 +377,16 @@ function Workspace({ b, adult, user, load }) {
           <Meeting {...props} />
         </>
       )}
-      {tab === "Money" && <Money {...props} />}
+      {tab === "Money" && <Money key={open} {...props} />}
+      {tour !== null && (
+        <Tour
+          intent={b.plan?.intent}
+          step={tour}
+          set={setTour}
+          go={go}
+          send={send}
+        />
+      )}
       {tab === "Learn" && <Learn {...props} />}
       {adult && tab === "Settings" && <Manage {...props} />}
     </>
@@ -426,6 +414,12 @@ function Manage({ b, user, load, book, send }) {
         color,
         charging,
       });
+      if (b.kid_id)
+        await http.put("/businesses/" + b.id + "/learning", {
+          kid_age_range: form.kid_age_range || "8-11",
+          assistance: form.assistance,
+          avatar: form.avatar,
+        });
       await load();
       toast.success("Settings saved");
     } catch (e) {
@@ -446,10 +440,42 @@ function Manage({ b, user, load, book, send }) {
     <>
       <section className="box pile">
         <h2>Business settings</h2>
-        <Mark value={form} update={update} extra={book.hasSkill} />
-        <small>
-          Learn a skill for two more pictures. Existing logos stay unchanged.
-        </small>
+        {b.kid_id && (
+          <>
+            <label>
+              Learning level
+              <select
+                value={form.kid_age_range || "8-11"}
+                onChange={(e) =>
+                  update({ ...form, kid_age_range: e.target.value })
+                }
+              >
+                {Object.entries(levels).map(([id, text]) => (
+                  <option key={id} value={id}>
+                    {text}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Learning help
+              <select
+                value={form.assistance}
+                onChange={(e) =>
+                  update({ ...form, assistance: e.target.value })
+                }
+              >
+                {Object.entries(assistance).map(([id, text]) => (
+                  <option key={id} value={id}>
+                    {text}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
+        <Mark value={form} update={update} extra />
+        <small>Existing logos stay unchanged.</small>
         <label>
           Time zone
           <select

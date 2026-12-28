@@ -83,7 +83,7 @@ export default function Practice() {
   }
   const action =
     step === "paid"
-      ? "I got paid"
+      ? "Record practice sales"
       : step === "spent"
         ? "Add my costs"
         : "Check my receipt";
@@ -159,7 +159,7 @@ export default function Practice() {
                 </p>
                 <Field
                   key={step}
-                  label={step === "paid" ? "Got paid ($)" : "Spent ($)"}
+                  label={step === "paid" ? "Sales ($)" : "Expenses ($)"}
                   value={input}
                   onChange={(x) => {
                     type(x);
@@ -174,7 +174,7 @@ export default function Practice() {
                 current[field] !== undefined && (
                   <div key={field} className="head item">
                     <span>
-                      {field === "paid" ? "Got paid" : "Spent"}{" "}
+                      {field === "paid" ? "Sales" : "Expenses"}{" "}
                       <strong>{usd(current[field])}</strong>
                     </span>
                     <button
@@ -264,8 +264,8 @@ export default function Practice() {
                 </div>
                 <div className="shop-stats">
                   {[
-                    ["Got paid", display.paid],
-                    ["Spent", display.cost],
+                    ["Sales", display.paid],
+                    ["Expenses", display.cost],
                     [
                       display.kept < 0 ? "Lost" : "Kept",
                       display.kept === null ? null : Math.abs(display.kept),

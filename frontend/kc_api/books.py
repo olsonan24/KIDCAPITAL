@@ -132,10 +132,23 @@ def diagnostic(s, closed, goal):
     )
 
 
+class DayLine(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=True)
+    kind: Literal["sale", "cost"]
+    label: str = Field(min_length=1, max_length=80)
+    price: int = Field(gt=0, le=100000000)
+    units: int = Field(1, ge=1, le=100000)
+
+
 class Action(BaseModel):
+    revision: int | None = Field(None, ge=0)
+    lines: list[DayLine] = Field(default_factory=list, max_length=80)
+    zero: bool = False
     model_config = ConfigDict(extra="forbid", strict=True)
     id: str = Field(pattern=r"^[a-zA-Z0-9_-]{8,80}$")
     op: Literal[
+        "record",
+        "tour",
         "entry",
         "approve",
         "void",
@@ -182,12 +195,14 @@ async def get_book(db, bid):
     return await db.books.find_one({"_id": bid}) or new_book(bid)
 
 
-async def change(db, bid, event, actor, apply):
+async def change(db, bid, event, actor, apply, initial_goal=0):
     for _ in range(8):
         book = await get_book(db, bid)
         if any(x["event"] == event for x in book["history"]):
             return
         old = book["rev"]
+        if not old:
+            book["goal"] = initial_goal
         audit = dict(
             event=event, actor=actor, at=datetime.now(timezone.utc).isoformat()
         )
@@ -217,10 +232,76 @@ def reopen(b, day):
             t["stale"] = True
 
 
+def editable(rows, user):
+    # Never replace linked sales, Stripe entries or advanced ledger items.
+    linked = {r.get("ref") for r in rows if r["status"] != "void"}
+    return {
+        r["id"]
+        for r in rows
+        if r["source"] == "manual"
+        and r["kind"] in ("sale", "cost")
+        and r["status"] in ("draft", "confirmed")
+        and not r.get("ref")
+        and r["id"] not in linked
+        and not r.get("fee")
+        and r["cents"] % r["units"] == 0
+        and (r["kind"] == "sale" or r["units"] == 1)
+        and (
+            user["role"] == "parent"
+            or (r["status"] == "draft" and r.get("actor") == user["id"])
+        )
+    }
+
+
+def record(b, audit, a, user, day):
+    need(
+        a.revision == b["rev"],
+        "This book changed. Reopen the day to review the latest numbers.",
+        409,
+    )
+    adult = user["role"] == "parent"
+    ids = editable(b["rows"], user)
+    old = [r for r in b["rows"] if r["day"] == day and r["id"] in ids]
+    fixed = [r for r in b["rows"] if r["day"] == day and r["id"] not in ids]
+    need(adult or a.lines, "Add a sale or an expense.")
+    need(
+        not any(r["status"] in ("check", "disputed", "draft") for r in fixed),
+        "Review outstanding payments first.",
+    )
+    need(all(x.kind == "sale" or x.units == 1 for x in a.lines))
+    need(sum(x.price * x.units for x in a.lines) <= 100000000, "Check the day total.")
+    has_cost = bool(summary(fixed)["cost"] or any(x.kind == "cost" for x in a.lines))
+    need(a.zero != has_cost, "Confirm whether there were expenses.")
+    audit.update(period=day, replaced=[r["id"] for r in old], zero=a.zero)
+    for r in old:
+        r.update(status="void", replaced_by=a.id)
+    for i, line in enumerate(a.lines):
+        b["rows"].append(
+            dict(
+                id=f"{a.id}:{i}",
+                batch=a.id,
+                actor=user["id"],
+                at=audit["at"],
+                day=day,
+                kind=line.kind,
+                label=line.label,
+                price=line.price,
+                units=line.units,
+                cents=line.price * line.units,
+                source="manual",
+                ref="",
+                status="confirmed" if adult else "draft",
+            )
+        )
+    reopen(b, day)
+    if adult:
+        b["closed"].append(day)
+
+
 def edit(b, audit, a, user, now, tier):
     parent = user["role"] == "parent"
     need(
-        parent or a.op in ["entry", "skill", "mark"],
+        parent or a.op in ["entry", "skill", "mark", "record", "tour"],
         "Ask your grown-up to review this.",
         403,
     )
@@ -233,7 +314,12 @@ def edit(b, audit, a, user, now, tier):
     audit.update(op=a.op, ref=a.ref)
     rows = b["rows"]
     ref = next((x for x in rows if x["id"] == a.ref), None)
-    if a.op == "entry":
+    if a.op == "record":
+        record(b, audit, a, user, day)
+    elif a.op == "tour":
+        need(a.choice in ("complete", "skipped"))
+        b.setdefault("tours", {})[user["id"]] = a.choice
+    elif a.op == "entry":
         need(a.cents > 0 and (parent or a.kind in ["cost", "sale", "owed"]))
         if a.kind == "refund":
             need(
@@ -436,9 +522,15 @@ def bind(api, db, auth):
         user, biz, tier = ctx
         b = await get_book(db, bid)
         now = today(biz)
+        if not b["rev"]:
+            b["goal"] = (biz.get("plan") or {}).get("goal", 0)
+        can_edit = editable(b["rows"], user)
         result = dict(
             today=now,
-            rows=b["rows"],
+            rev=b["rev"],
+            tour=b.get("tours", {}).get(user["id"]),
+            monthly={m: totals(b, m) for m in set(x["day"][:7] for x in b["rows"])},
+            rows=[dict(x, editable=x["id"] in can_edit) for x in b["rows"]],
             closed=sorted(b["closed"]),
             months=b["months"],
             goal=b["goal"],
@@ -473,12 +565,26 @@ def bind(api, db, auth):
                 prices=PRICES,
                 thresholds=[GROW, SCALE],
                 hasSkill=any(b["skills"].values()),
-                monthly={m: totals(b, m) for m in set(x["day"][:7] for x in b["rows"])},
+                child_skills=len(b["skills"].get(biz.get("kid_id"), [])),
             )
         else:
             result["rows"] = [
-                {k: x[k] for k in ("day", "kind", "status", "cents", "units")}
-                for x in b["rows"]
+                {
+                    k: x[k]
+                    for k in (
+                        "day",
+                        "kind",
+                        "status",
+                        "cents",
+                        "units",
+                        "label",
+                        "price",
+                        "fee",
+                        "editable",
+                    )
+                    if k in x
+                }
+                for x in result["rows"]
             ]
             result["tools"] = []
         return result
@@ -492,5 +598,6 @@ def bind(api, db, auth):
             a.id,
             user["id"],
             lambda b, h: edit(b, h, a, user, today(biz), tier),
+            initial_goal=(biz.get("plan") or {}).get("goal", 0),
         )
         return {"ok": True}

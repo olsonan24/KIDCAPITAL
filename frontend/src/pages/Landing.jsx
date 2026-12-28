@@ -82,9 +82,16 @@ export function Game({ days = example, exit, restart }) {
       )}
       {["pick", "cost", "show"].includes(step) && (
         <>
+          {step === "pick" && (
+            <p className="intro">
+              Sales are what customers paid. Expenses are what you spent. Keep
+              the difference as profit. For example, $10 in sales − $6 in
+              expenses = $4 profit.
+            </p>
+          )}
           <h1>
             {step === "pick"
-              ? "Which day did you keep more money?"
+              ? "Which day earned more profit?"
               : step === "cost"
                 ? "Which day left more?"
                 : win === 2
@@ -97,13 +104,13 @@ export function Game({ days = example, exit, restart }) {
                 ? "Pick a day or ask for a clue."
                 : duo
                   ? votes.length
-                    ? "Grown-up, tap a day to guess or ask for the costs. Then compare the days together."
-                    : "Kids go first. Tap a day to guess or ask for the costs. We’ll hide your pick until the grown-up chooses."
-                  : "These are two new days. The costs are hidden. Tap a day to guess, or show the costs first."
+                    ? "Grown-up, pick a day or ask for help subtracting. Then compare together."
+                    : "Kids go first. Pick a day or ask for help subtracting. We’ll hide your pick until the grown-up chooses."
+                  : "Subtract each day’s expenses from its sales. Pick the day with more profit."
               : step === "cost"
                 ? (votes.includes(2)
-                    ? "Good question! You needed the costs. "
-                    : "Now you know the costs. ") +
+                    ? "Start with sales. "
+                    : "Check your choice. ") +
                   "Take away what you spent. Tap the day with more left, or pick a tie."
                 : (answer === win
                     ? "You got it. "
@@ -142,7 +149,7 @@ export function Game({ days = example, exit, restart }) {
                     </>
                   ) : (
                     <>
-                      <span className="help">Money in</span>
+                      <span className="help">Sales</span>
                       <strong className="dollars">{usd(got)}</strong>
                     </>
                   )}
@@ -154,14 +161,7 @@ export function Game({ days = example, exit, restart }) {
                       {usd(Math.abs(kept[i]))}
                     </b>
                   ) : (
-                    <>
-                      Spent{" "}
-                      {step === "pick" ? (
-                        <span className="qmark">?</span>
-                      ) : (
-                        usd(cost)
-                      )}
-                    </>
+                    <>Expenses {usd(cost)}</>
                   )}
                 </span>
               </button>
@@ -172,8 +172,8 @@ export function Game({ days = example, exit, restart }) {
               <button className="primary" onClick={() => choose(2)}>
                 <Search size={22} />
                 {duo && !votes.length
-                  ? "I need the costs"
-                  : "Show me the costs"}
+                  ? "Help me subtract"
+                  : "Compare the numbers"}
               </button>
               {!duo && (
                 <button className="link" onClick={() => together(true)}>
@@ -190,8 +190,8 @@ export function Game({ days = example, exit, restart }) {
               </button>
               {duo && (
                 <p>
-                  Kid picked {names[votes[0]] || "“I need the costs”"}. Grown-up
-                  picked {names[votes[1]] || "“Show me the costs”"}.
+                  Kid picked {names[votes[0]] || "“Help me subtract”"}. Grown-up
+                  picked {names[votes[1]] || "“Compare the numbers”"}.
                 </p>
               )}
             </>

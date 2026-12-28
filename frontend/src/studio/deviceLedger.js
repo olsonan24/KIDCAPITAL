@@ -62,7 +62,20 @@ export function receiptBook(state, today = dayHere()) {
     include((monthly[r.day.slice(0, 7)] ||= blank()), r);
     include(total, r);
   }
-  return { ...state, total, daily, monthly, today, tier: 0, tools: [] };
+  const linked = new Set(
+    state.rows.filter((r) => r.status !== "void").map((r) => r.ref),
+  );
+  const rows = state.rows.map((r) => ({
+    ...r,
+    editable:
+      r.status === "confirmed" &&
+      ["sale", "cost"].includes(r.kind) &&
+      !r.ref &&
+      !linked.has(r.id) &&
+      r.cents % r.units === 0 &&
+      (r.kind === "sale" || r.units === 1),
+  }));
+  return { ...state, rows, total, daily, monthly, today, tier: 0, tools: [] };
 }
 
 function reopen(book, day) {
@@ -110,7 +123,66 @@ export function applyChange(book, a, today = dayHere()) {
   const linked = book.rows.filter((r) => r.ref === ref && r.status !== "void");
   const valid = Number.isSafeInteger(cents) && cents >= 0 && cents <= 100000000;
   if (op === "clear") return null;
-  if (op === "type") {
+  if (op === "record") {
+    check(a.revision === book.rev, "Reopen the day to see the latest changes.");
+    check(
+      a.lines.length <= 80 &&
+        a.lines.every(
+          (x) =>
+            ["sale", "cost"].includes(x.kind) &&
+            x.label.trim() &&
+            x.label.length <= 80 &&
+            Number.isSafeInteger(x.price) &&
+            x.price > 0 &&
+            Number.isInteger(x.units) &&
+            x.units > 0 &&
+            x.units <= 100000 &&
+            (x.kind === "sale" || x.units === 1),
+        ),
+    );
+    check(a.lines.reduce((sum, x) => sum + x.price * x.units, 0) <= 100000000);
+    const shown = receiptBook(book, today).rows.filter((r) => r.day === day);
+    const cost =
+      shown.some(
+        (r) =>
+          !r.editable &&
+          r.status === "confirmed" &&
+          ["fee", "startup", "cost"].includes(r.kind),
+      ) || a.lines.some((x) => x.kind === "cost");
+    check(a.zero === !cost);
+    const replace = new Set(shown.filter((r) => r.editable).map((r) => r.id));
+    for (const r of book.rows)
+      if (replace.has(r.id)) {
+        r.status = "void";
+        r.replaced_by = id;
+      }
+    a.lines.forEach((x, i) =>
+      book.rows.push({
+        ...x,
+        id: id + ":" + i,
+        day,
+        cents: x.price * x.units,
+        status: "confirmed",
+        source: "manual",
+        ref: "",
+        batch: id,
+      }),
+    );
+    (book.history ||= []).push({
+      op,
+      day,
+      rev: book.rev + 1,
+      replaced: [...replace],
+      zero: a.zero,
+      at: new Date().toISOString(),
+    });
+    reopen(book, day);
+    book.closed.push(day);
+    book.closed.sort();
+  } else if (op === "tour") {
+    check(["skipped", "complete"].includes(choice));
+    book.tour = choice;
+  } else if (op === "type") {
     check(Object.hasOwn(shops, a.shop));
     book.shop = a.shop;
   } else if (op === "entry") {

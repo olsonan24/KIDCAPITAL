@@ -1,0 +1,178 @@
+[
+  {
+    "id": "lemonade",
+    "name": "Lemonade Stand",
+    "emoji": "🍋",
+    "price": 2,
+    "unit": "cup",
+    "charging": "product"
+  },
+  {
+    "id": "cookies",
+    "name": "Cookie Cart",
+    "emoji": "🍪",
+    "price": 2.0,
+    "unit": "bag",
+    "charging": "product"
+  },
+  {
+    "id": "slime",
+    "name": "Slime Lab",
+    "emoji": "🧪",
+    "price": 3.0,
+    "unit": "jar",
+    "charging": "product"
+  },
+  {
+    "id": "rocks",
+    "name": "Painted Rocks",
+    "emoji": "🎨",
+    "price": 2.0,
+    "unit": "rock",
+    "charging": "product"
+  },
+  {
+    "id": "cards",
+    "name": "Greeting Cards",
+    "emoji": "💌",
+    "price": 3.0,
+    "unit": "card",
+    "charging": "product"
+  },
+  {
+    "id": "flowers",
+    "name": "Flower Bouquets",
+    "emoji": "💐",
+    "price": 4.0,
+    "unit": "bouquet",
+    "charging": "product"
+  },
+  {
+    "id": "helper",
+    "name": "Mini Helper",
+    "emoji": "🧺",
+    "price": 3.0,
+    "unit": "job",
+    "charging": "job"
+  },
+  {
+    "id": "bookmarks",
+    "name": "Bookmark Boutique",
+    "emoji": "📖",
+    "price": 1.5,
+    "unit": "bookmark",
+    "charging": "product"
+  },
+  {
+    "id": "trash",
+    "name": "Trash Ninjas",
+    "emoji": "♻️",
+    "price": 2.0,
+    "unit": "week",
+    "charging": "weekly"
+  },
+  {
+    "id": "lawn",
+    "name": "Lawn Legends",
+    "emoji": "🌱",
+    "price": 12.0,
+    "unit": "lawn",
+    "charging": "job"
+  },
+  {
+    "id": "dog",
+    "name": "Dog Walkers Club",
+    "emoji": "🐕",
+    "price": 8.0,
+    "unit": "walk",
+    "charging": "job"
+  },
+  {
+    "id": "carwash",
+    "name": "Car Wash Crew",
+    "emoji": "🚗",
+    "price": 15.0,
+    "unit": "wash",
+    "charging": "job"
+  },
+  {
+    "id": "snow",
+    "name": "Snow Slayer",
+    "emoji": "❄️",
+    "price": 10.0,
+    "unit": "driveway",
+    "charging": "job"
+  },
+  {
+    "id": "petsit",
+    "name": "Pet Sitter HQ",
+    "emoji": "🐾",
+    "price": 10.0,
+    "unit": "visit",
+    "charging": "job"
+  },
+  {
+    "id": "tutor",
+    "name": "Homework Heroes",
+    "emoji": "📚",
+    "price": 10.0,
+    "unit": "lesson",
+    "charging": "job"
+  },
+  {
+    "id": "techhelp",
+    "name": "Tech Whisperers",
+    "emoji": "💻",
+    "price": 15.0,
+    "unit": "visit",
+    "charging": "job"
+  },
+  {
+    "id": "videos",
+    "name": "Reel Makers",
+    "emoji": "📱",
+    "price": 20.0,
+    "unit": "video",
+    "charging": "product"
+  },
+  {
+    "id": "bakery",
+    "name": "Kid Bakery",
+    "emoji": "🧁",
+    "price": 5.0,
+    "unit": "box",
+    "charging": "product"
+  },
+  {
+    "id": "jewelry",
+    "name": "Handmade Jewelry",
+    "emoji": "💍",
+    "price": 5.0,
+    "unit": "piece",
+    "charging": "product"
+  },
+  {
+    "id": "photo",
+    "name": "Photo Studio",
+    "emoji": "📸",
+    "price": 20.0,
+    "unit": "photo",
+    "charging": "product"
+  },
+  {
+    "id": "printing",
+    "name": "3D Printing",
+    "emoji": "🖨️",
+    "price": 6,
+    "unit": "print",
+    "charging": "product"
+  },
+  {
+    "id": "art",
+    "name": "Custom Artwork",
+    "emoji": "🎨",
+    "price": 10,
+    "unit": "drawing",
+    "charging": "product"
+  }
+]

@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { Listen } from "./Guide";
 import { useState } from "react";
 import { Field, cents } from "./Money";
 import { usd } from "../pages/Landing";
@@ -5,19 +7,27 @@ import { toast } from "sonner";
 
 import { cases, compute } from "./lessons";
 import Compare from "./Compare";
-export function Learn({ book, send, adult, go }) {
+export function Learn({ book, send, adult, go, b }) {
+  const guided = !adult && b?.kid_age_range === "4-7";
+  const detailed = adult || b?.kid_age_range === "16+";
+  const advanced = b?.kid_age_range === "12-15";
+  const course =
+    advanced || detailed ? [...cases.slice(4), ...cases.slice(0, 4)] : cases;
   const [item, select] = useState(null),
     [second, swap] = useState(false),
     [hit, answer] = useState(null);
   const passed = (c) => book.skills.includes(c.id);
-  const suggested = book.total.owed
-    ? "paid"
-    : book.total.kept < 0
-      ? "loss"
-      : "profit";
+  const suggested =
+    advanced && !book.total.owed && book.total.kept >= 0
+      ? "setup"
+      : book.total.owed
+        ? "paid"
+        : book.total.kept < 0
+          ? "loss"
+          : "profit";
   const current =
-    cases.find((c) => !passed(c) && c.id === suggested) ||
-    cases.find((c) => !passed(c)) ||
+    course.find((c) => !passed(c) && c.id === suggested) ||
+    course.find((c) => !passed(c)) ||
     cases[0];
   function open(c) {
     window.scrollTo(0, 0);
@@ -31,28 +41,44 @@ export function Learn({ book, send, adult, go }) {
         <span className="tag">
           Learning center · {book.skills.length} of 12
         </span>
+        <Link className="light" to="/game">
+          🍋 Play the lemonade game
+        </Link>
+        {advanced && <p>Strategy lab · Compare prices and plan a budget.</p>}
         <h2>
           {book.skills.length === cases.length
             ? "All 12 skills learned. Play again?"
             : "Try next"}
         </h2>
         <button className="act" onClick={() => open(current)}>
-          {current.icon} {adult ? current.adult : current.title}
+          {current.icon} {detailed ? current.adult : current.title}
         </button>
         <small>
           Practice money only. Solve a new example to learn each skill.
         </small>
-        {cases
+        {course
           .filter((c) => c !== current)
           .map((c) => (
             <button className="light" key={c.id} onClick={() => open(c)}>
               <span className="pic">{c.icon}</span>
-              {adult ? c.adult : c.title} {passed(c) && "✓"}
+              {detailed ? c.adult : c.title} {passed(c) && "✓"}
             </button>
           ))}
       </div>
     );
-  const [q, a, why] = item.question(second ? item.transfer : item.example);
+  const simple = guided && ["profit", "paid", "loss", "save"].includes(item.id);
+  const example = simple
+    ? item.id === "loss"
+      ? second
+        ? [3, 5]
+        : [2, 3]
+      : second
+        ? [6, 2]
+        : [4, 1]
+    : second
+      ? item.transfer
+      : item.example;
+  const [q, a, why] = item.question(example);
   const opts = [a, a + 2, a > 2 ? a - 2 : a + 4].sort((x, y) => x - y);
   return (
     <div className="box pile" aria-live="polite">
@@ -62,8 +88,21 @@ export function Learn({ book, send, adult, go }) {
           {second ? "Try new numbers" : "Make a guess"}
         </span>
       </div>
-      <h2>{adult ? item.adult : item.title}</h2>
+      <h2>{detailed ? item.adult : item.title}</h2>
       <p>{q}</p>
+      {(simple ||
+        (b?.assistance === "pictures" &&
+          example.every((v) => Number.isInteger(v) && v >= 0 && v <= 10))) && (
+        <div>
+          {example.map((v, i) => (
+            <p key={i}>
+              {item.fields[i]} ·{" "}
+              <span aria-hidden="true">{"🟡".repeat(v)}</span>
+            </p>
+          ))}
+        </div>
+      )}
+      <Listen text={q} auto={b?.assistance === "audio"} />
       <div className="line">
         {opts.map((x) => (
           <button
@@ -185,7 +224,8 @@ export function Meeting({ adult, book, send }) {
         <p>What did you think? What did you find? What will you try?</p>
         {s ? (
           <p className="memo">
-            We got {usd(s.paid)} and kept {usd(s.kept)} on our last checked day.{" "}
+            Our last checked day had {usd(s.paid)} in sales and a{" "}
+            {s.kept < 0 ? "loss" : "profit"} of {usd(Math.abs(s.kept))}.{" "}
             {question}
           </p>
         ) : (

@@ -1,3 +1,4 @@
+import { Password } from "../studio/Guide";
 import { errorText } from "@/lib/connection";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -68,18 +69,10 @@ export default function ParentLogin() {
                   data-testid="parent-login-email"
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  autoComplete="current-password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  data-testid="parent-login-password"
-                />
-              </div>
+              <Password
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
               <Button
                 type="submit"
                 disabled={submitting}

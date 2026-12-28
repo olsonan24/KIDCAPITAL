@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Game, usd } from "../pages/Landing";
-import FirstStand from "./FirstStand";
+import RecordDay from "./RecordDay";
 import { toast } from "sonner";
 import { cents } from "./numbers";
 export { cents };
@@ -31,8 +31,8 @@ export function Field({
   );
 }
 const kinds = {
-  sale: "Got paid",
-  cost: "Supplies or other cost",
+  sale: "Sales",
+  cost: "Expenses",
   owed: "Still owed",
   startup: "Startup cost",
   fee: "Fee",
@@ -46,7 +46,7 @@ export function Report({ s, pro = false, closed = false }) {
   return (
     <div className="pile">
       <div className="head">
-        <span>{pro ? "Collected sales" : "Got paid"}</span>
+        <span>{"Sales"}</span>
         <b>{usd(s.paid)}</b>
       </div>
       {!!s.refund && (
@@ -57,7 +57,7 @@ export function Report({ s, pro = false, closed = false }) {
       )}
       <div className="head">
         <span>
-          {pro ? "Cash expenses" : "Spent"} {s.fees > 0 && "(fees included)"}
+          {"Expenses"} {s.fees > 0 && "(fees included)"}
         </span>
         <b>− {usd(s.cost)}</b>
       </div>
@@ -65,8 +65,10 @@ export function Report({ s, pro = false, closed = false }) {
         <strong>
           {closed
             ? pro
-              ? "Cash result before income tax"
-              : "Kept"
+              ? (s.kept < 0 ? "Loss" : "Profit") + " before income tax"
+              : s.kept < 0
+                ? "Loss"
+                : "Profit"
             : "So far · check all costs"}
         </strong>
         <div className="cash">{usd(s.kept)}</div>
@@ -92,7 +94,18 @@ export function Report({ s, pro = false, closed = false }) {
     </div>
   );
 }
-export function Money({ b, book, adult, send, open, go, device = false }) {
+export function Money({
+  b,
+  book,
+  adult,
+  send,
+  open,
+  go,
+  device = false,
+  tour,
+  setTour,
+}) {
+  const [record, show] = useState(open === "record");
   const firstReview =
     open === "review"
       ? book.rows.find((x) => ["draft", "check", "disputed"].includes(x.status))
@@ -107,6 +120,10 @@ export function Money({ b, book, adult, send, open, go, device = false }) {
     [play, start] = useState(null),
     [agree, agreeTo] = useState(""),
     [review, preview] = useState(false);
+  const goalBox = useRef(null);
+  useEffect(() => {
+    if (open === "goal") goalBox.current?.scrollIntoView({ block: "center" });
+  }, [open]);
   const s = book.daily[d],
     m = d.slice(0, 7),
     rows = book.rows.filter((x) => x.day === d),
@@ -148,22 +165,22 @@ export function Money({ b, book, adult, send, open, go, device = false }) {
     )
       entry("");
   }
+  if (record)
+    return (
+      <RecordDay
+        {...{ b, book, adult, send }}
+        initial={d}
+        cancel={(day) => {
+          if (day) date(day);
+          show(false);
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
   if (play)
     return (
       <div className="kc moneyGame">
-        {play === "stand" ? (
-          <>
-            <FirstStand challenge={() => start("weekend")} />
-            <button className="link" onClick={() => start(null)}>
-              Back to my business
-            </button>
-          </>
-        ) : (
-          <Game
-            days={play === "compare" && ready ? pair : undefined}
-            exit={() => start(null)}
-          />
-        )}
+        <Game days={pair} exit={() => start(null)} />
       </div>
     );
   if (kind)
@@ -251,23 +268,39 @@ export function Money({ b, book, adult, send, open, go, device = false }) {
     <>
       <div className="box pile">
         <h2>Money</h2>
-        <div className="pair">
-          <button className="act" onClick={() => entry("sale")}>
-            I got paid
-          </button>
-          <button className="light" onClick={() => entry("cost")}>
-            I spent money
-          </button>
-        </div>
-        <button className="sub" onClick={() => entry("owed")}>
-          Still owed
+        <button
+          className="act"
+          data-tour="record"
+          onClick={() => (tour === 7 ? setTour(8) : show(true))}
+        >
+          Record My Day
         </button>
-        {adult && (
-          <label className="tick">
-            <input type="checkbox" checked={pro} onChange={() => terms(!pro)} />{" "}
-            Show business words
-          </label>
-        )}
+        <details>
+          <summary>More Options</summary>
+          <div className="pile">
+            <div className="pair">
+              <button className="act" onClick={() => entry("sale")}>
+                Add a single sale
+              </button>
+              <button className="light" onClick={() => entry("cost")}>
+                Add an expense
+              </button>
+            </div>
+            <button className="sub" onClick={() => entry("owed")}>
+              Still owed
+            </button>
+            {adult && (
+              <label className="tick">
+                <input
+                  type="checkbox"
+                  checked={pro}
+                  onChange={() => terms(!pro)}
+                />{" "}
+                Show business words
+              </label>
+            )}
+          </div>
+        </details>
         {pending.length > 0 && (
           <div className="memo">
             {adult ? "Review needed" : "Waiting for a grown-up"} ·{" "}
@@ -303,79 +336,98 @@ export function Money({ b, book, adult, send, open, go, device = false }) {
         ) : (
           <p>No entries this day. Did anyone pay you?</p>
         )}
-        {rows.map((r, i) => (
-          <div key={r.id || i} className="item pile">
-            <div className="head">
-              <b>
-                {kinds[r.kind]} · {usd(r.cents)}
-              </b>
-              <small>
-                {{
-                  draft: "Waiting for a grown-up",
-                  confirmed: "Checked",
-                  check: "Check payment",
-                  settled: "Paid",
-                  void: "Removed",
-                  matched: "Matched",
-                  disputed: "Under review",
-                }[r.status] || r.status}
-                {r.source === "stripe" ? " · Stripe" : ""}
-              </small>
-            </div>
-            {adult && (
-              <div className="line">
-                {r.status === "draft" && (
-                  <button
-                    className="light"
-                    onClick={() => send({ op: "approve", ref: r.id })}
-                  >
-                    Approve
-                  </button>
-                )}
-                {r.status === "check" && (
-                  <PaymentReview key={r.id} r={r} book={book} send={send} />
-                )}
-                {r.status === "confirmed" && r.kind === "owed" && (
-                  <button
-                    className="light"
-                    onClick={() => {
-                      date(book.today);
-                      entry("sale", r.id, String(r.cents / 100));
-                    }}
-                  >
-                    Paid today
-                  </button>
-                )}
-                {r.source === "manual" &&
-                  r.status === "confirmed" &&
-                  r.kind === "sale" && (
+        {rows.some((r) => r.editable) && (
+          <button className="light" onClick={() => show(true)}>
+            Review or correct this day
+          </button>
+        )}
+        {rows
+          .filter((r) => r.status !== "void")
+          .map((r, i) => (
+            <div key={r.id || i} className="item pile">
+              <div className="head">
+                <b>
+                  {r.label || kinds[r.kind]} · {usd(r.cents)}
+                </b>
+                <small>
+                  {{
+                    draft: "Waiting for a grown-up",
+                    confirmed: "Checked",
+                    check: "Check payment",
+                    settled: "Paid",
+                    void: "Removed",
+                    matched: "Matched",
+                    disputed: "Under review",
+                  }[r.status] || r.status}
+                  {r.source === "stripe" ? " · Stripe" : ""}
+                </small>
+              </div>
+              {adult && (
+                <div className="line">
+                  {r.status === "draft" && (
                     <button
-                      className="sub"
-                      onClick={() => entry("refund", r.id)}
+                      className="light"
+                      onClick={() => send({ op: "approve", ref: r.id })}
                     >
-                      Refund
+                      Approve
                     </button>
                   )}
-                {r.source === "manual" &&
-                  ["confirmed", "draft"].includes(r.status) && (
+                  {r.status === "check" && (
+                    <PaymentReview key={r.id} r={r} book={book} send={send} />
+                  )}
+                  {r.status === "confirmed" && r.kind === "owed" && (
                     <button
-                      className="sub"
+                      className="light"
                       onClick={() => {
-                        if (
-                          window.confirm(
-                            "Void this record? The history stays. Enter a corrected amount separately.",
-                          )
-                        )
-                          send({ op: "void", ref: r.id });
+                        date(book.today);
+                        entry("sale", r.id, String(r.cents / 100));
                       }}
                     >
-                      Void / correct
+                      Paid today
                     </button>
                   )}
-              </div>
-            )}
-          </div>
-        ))}
+                  {r.source === "manual" &&
+                    r.status === "confirmed" &&
+                    r.kind === "sale" && (
+                      <button
+                        className="sub"
+                        onClick={() => entry("refund", r.id)}
+                      >
+                        Refund
+                      </button>
+                    )}
+                  {r.source === "manual" &&
+                    ["confirmed", "draft"].includes(r.status) && (
+                      <button
+                        className="sub"
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              "Void this record? The history stays. Enter a corrected amount separately.",
+                            )
+                          )
+                            send({ op: "void", ref: r.id });
+                        }}
+                      >
+                        Void / correct
+                      </button>
+                    )}
+                </div>
+              )}
+            </div>
+          ))}
+        {adult && rows.some((r) => r.status === "void") && (
+          <details>
+            <summary>Correction history</summary>
+            {rows
+              .filter((r) => r.status === "void")
+              .map((r) => (
+                <p key={r.id}>
+                  {r.label || r.kind} · {usd(r.cents)} · replaced or voided
+                </p>
+              ))}
+          </details>
+        )}
         {adult && !closed && s?.paid > 0 && previous && (
           <label className="tick">
             <input
@@ -423,10 +475,6 @@ export function Money({ b, book, adult, send, open, go, device = false }) {
         <button className="sub" onClick={() => go("Learn")}>
           How much did I keep?
         </button>
-        <button className="light" onClick={() => start("stand")}>
-          Play the lemonade game
-        </button>
-        <small>Practice with pretend money. Your book stays the same.</small>
         {ready && (
           <>
             <button className="light" onClick={() => start("compare")}>
@@ -439,7 +487,7 @@ export function Money({ b, book, adult, send, open, go, device = false }) {
         )}
       </div>
       <div className="box pile">
-        <h2>Savings goal</h2>
+        <h2 ref={goalBox}>Savings goal</h2>
         <p>
           Set aside {usd(book.total.saved)}{" "}
           {book.goal > 0 && "of " + usd(book.goal)}. Moving savings does not

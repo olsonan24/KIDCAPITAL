@@ -1,15 +1,17 @@
+import { Overview, Tour } from "./Overview";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, BookOpen, House, Wallet, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { Money } from "./Money";
 import { Learn, Meeting } from "./Learn";
-import { usd } from "./numbers";
+
 import { cashCsv, dayHere, receiptBook, shops, transact } from "./deviceLedger";
 import "./desk.css";
 import "./practice.css";
 
 export default function DeviceBook({ demoStore }) {
+  const [tour, setTour] = useState(null);
   const update = demoStore || transact;
   const [state, show] = useState();
   const [error, report] = useState("");
@@ -56,6 +58,8 @@ export default function DeviceBook({ demoStore }) {
       show(next);
       report("");
       const feedback = {
+        record: "Day saved",
+        tour: "Tour saved",
         create: "Your cashbook is ready",
         type: "Updated the type of work",
         clear: "Cashbook removed from this browser",
@@ -80,11 +84,9 @@ export default function DeviceBook({ demoStore }) {
       pending.current = false;
     }
   }
-  const today = book?.daily[book.today];
-  const closed = book?.closed.includes(book.today);
-  const [icon, title, tip] = shops[state?.shop] || [];
-  const shared = { book, go, send };
-  const total = book?.total;
+  const [icon, title] = shops[state?.shop] || [];
+  const shared = { book, go, send, tour, setTour };
+
   return (
     <main className="desk lime device">
       <div className="sheet">
@@ -159,7 +161,19 @@ export default function DeviceBook({ demoStore }) {
             {demoStore && (
               <p className="memo">Demo · test · Pretend money only</p>
             )}
-            <nav className="navBar" aria-label="My cashbook">
+            <button
+              className="sub tourStart"
+              onClick={() => {
+                go("Today");
+                setTour(0);
+              }}
+            >
+              Take a Tour
+            </button>
+            <nav
+              className={"navBar " + (tour === 6 ? "tourNav" : "")}
+              aria-label="My cashbook"
+            >
               {[
                 ["Today", House],
                 ["Money", Wallet],
@@ -169,7 +183,11 @@ export default function DeviceBook({ demoStore }) {
                   className="navItem"
                   key={name}
                   aria-current={tab === name ? "page" : undefined}
-                  onClick={() => go(name)}
+                  data-tour={name.toLowerCase()}
+                  onClick={() => {
+                    go(name);
+                    if (tour === 6 && name === "Money") setTour(7);
+                  }}
                 >
                   <Icon size={20} />
                   {name}
@@ -189,101 +207,7 @@ export default function DeviceBook({ demoStore }) {
               />
             ) : (
               <>
-                <section className="box hero pile">
-                  <span className="tag">
-                    {demoStore ? "Demo" : "Real money"} · Today
-                  </span>
-                  <h2>
-                    {closed
-                      ? "Day checked"
-                      : today
-                        ? "Did you count every cost?"
-                        : "What happened today?"}
-                  </h2>
-                  {today ? (
-                    <div className="shop-stats">
-                      {[
-                        ["Got paid", today.paid],
-                        ["Spent", today.cost + today.refund],
-                        [
-                          closed
-                            ? today.kept < 0
-                              ? "Lost"
-                              : "Kept"
-                            : "So far",
-                          closed ? Math.abs(today.kept) : today.kept,
-                        ],
-                      ].map(([label, value]) => (
-                        <div key={label}>
-                          <small>{label}</small>
-                          <strong>{usd(value)}</strong>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p>{tip}</p>
-                  )}
-                  {today?.refund > 0 && (
-                    <small>
-                      Spent includes {usd(today.refund)} returned to customers.
-                    </small>
-                  )}
-                  {today && !closed && (
-                    <p>
-                      Check for supplies, fees and refunds before you finish.
-                    </p>
-                  )}
-                  {closed ? (
-                    <button className="act" onClick={() => go("Learn")}>
-                      Try a lesson <ArrowRight size={18} />
-                    </button>
-                  ) : (
-                    <button
-                      className="act"
-                      onClick={() => go("Money", today ? null : "sale")}
-                    >
-                      {today ? "Check my day" : "I got paid"}{" "}
-                      <ArrowRight size={18} />
-                    </button>
-                  )}
-                  <div className="pair">
-                    {today && (
-                      <button
-                        className="light"
-                        onClick={() => go("Money", "sale")}
-                      >
-                        I got paid
-                      </button>
-                    )}
-                    <button
-                      className="light"
-                      onClick={() => go("Money", "cost")}
-                    >
-                      I spent money
-                    </button>
-                  </div>
-                  {!today && (
-                    <button className="sub" onClick={() => go("Money", "owed")}>
-                      I’m still owed money
-                    </button>
-                  )}
-                </section>
-                {book.rows.length > 0 && (
-                  <section className="box pile">
-                    <div className="head">
-                      <h2>All days so far</h2>
-                      <strong>{usd(total.kept)}</strong>
-                    </div>
-                    <p>
-                      {usd(total.paid)} in − {usd(total.cost + total.refund)}{" "}
-                      out
-                    </p>
-                    {!!total.owed && <p>Still owed · {usd(total.owed)}</p>}
-                    <button className="light" onClick={() => go("Money")}>
-                      See my records
-                    </button>
-                  </section>
-                )}
+                <Overview {...shared} adult b={{}} />
                 <button className="box shop-learn" onClick={() => go("Learn")}>
                   <span className="shop-icon">
                     <BookOpen />
@@ -296,6 +220,9 @@ export default function DeviceBook({ demoStore }) {
                 </button>
                 {book.closed.length > 0 && <Meeting {...shared} adult />}
               </>
+            )}
+            {tour !== null && (
+              <Tour step={tour} set={setTour} go={go} send={send} />
             )}
             <footer className="box" hidden={Boolean(demoStore)}>
               <details>
