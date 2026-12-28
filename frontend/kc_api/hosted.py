@@ -37,6 +37,12 @@ class FamilyStore:
             await db.users.create_index("email", unique=True, sparse=True)
             await db.users.create_index("username", unique=True, sparse=True)
             await db.users.create_index("id", unique=True)
+            await db.users.create_index("parent_id")
+            for name in ["inventory", "receipts", "pockets"]:
+                await db[name].create_index("owner")
+            await db.receipts.create_index(
+                [("bid", 1), ("removed", 1), ("created", -1)]
+            )
             await db.businesses.create_index("parent_id")
             await db.businesses.create_index("kid_id")
             await db.businesses.create_index("id", unique=True)
@@ -106,7 +112,12 @@ def install(app, store, configure):
         if not path.startswith("/api/"):
             return JSONResponse({"detail": "Not found"}, 404)
         length = request.headers.get("content-length", "0")
-        if not length.isdigit() or int(length) > 32768:
+        limit = (
+            2097152
+            if path.startswith("/api/receipts/") and request.method == "POST"
+            else 32768
+        )
+        if not length.isdigit() or int(length) > limit:
             return JSONResponse({"detail": "Please send a smaller entry."}, 413)
         try:
             configure(await store.initialize())
@@ -166,6 +177,8 @@ def bind(api, client, store, adult, verify, encode):
                     {"parent_id": owner}, {"id": 1}, session=session
                 ).to_list(500)
                 ids = [b["id"] for b in items]
+                for name in ["inventory", "pockets", "receipts"]:
+                    await db[name].delete_many({"owner": owner}, session=session)
                 await db.books.delete_many({"_id": {"$in": ids}}, session=session)
                 await db.businesses.delete_many({"parent_id": owner}, session=session)
                 await db.users.delete_many(

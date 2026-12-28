@@ -39,6 +39,7 @@ with sync_playwright() as p:
         wait("Today")
 
     def solo_signup():
+        click("More children, just me or a detailed plan")
         click("Just me")
         click("Continue")
         click("Continue")
@@ -68,7 +69,7 @@ with sync_playwright() as p:
         page.on("request", lambda r: calls.append(r.url))
         page.route("https://**", lambda route: route.abort())
         page.goto(url)
-        wait("Start a business")
+        wait("Start your first")
         assert not page.locator(".receipt").count()
         snap("Welcome-" + str(width))
         page.get_by_role("button", name="For Parents").click()
@@ -309,7 +310,7 @@ with sync_playwright() as p:
                 assert not page.locator("input").count()
             page.unroute("**/api/health")
             click("Check again")
-            wait("My family")
+            wait("What will you sell?")
             page.route(
                 "**/api/health",
                 lambda r: r.fulfill(json={"status": "ok", "privateFamily": True}),
@@ -367,7 +368,7 @@ with sync_playwright() as p:
             page.get_by_label("Total dollars").fill("30")
             click("Check entry")
             click("Send to a grown-up")
-            wait("Waiting for a grown-up")
+            wait("Waiting for your grown-up")
             snap("Draft")
             click("Learn")
             wait("Try next")
@@ -449,7 +450,7 @@ with sync_playwright() as p:
             open_shop()
             snap("Certificate")
             click("Go to dashboard")
-            click("Skip Tour")
+            assert not page.get_by_text("Skip Tour", exact=True).count()
             wait("Today")
             snap("Solo")
             click("Money")
@@ -458,6 +459,7 @@ with sync_playwright() as p:
             wait("Profit before income tax")
             click("Today")
             click("+ Add business or child")
+            click("More children, just me or a detailed plan")
             click("Continue")
             click("Continue")
             page.get_by_label("Nickname", exact=True).fill("Demo")
@@ -470,7 +472,7 @@ with sync_playwright() as p:
             click("Continue")
             open_shop()
             click("Go to dashboard")
-            click("Skip Tour")
+            assert not page.get_by_text("Skip Tour", exact=True).count()
             wait("Today")
             assert page.get_by_label("Business", exact=True).input_value() == "1"
             page.reload()
@@ -500,7 +502,7 @@ with sync_playwright() as p:
             snap("Scale")
         if width == 320:
             page.goto(url)
-            wait("Start a business")
+            wait("Start your first")
             page.add_style_tag(content="html {font-size: 125% !important}")
             snap("Large")
         context.close()

@@ -1,8 +1,10 @@
+import { DayCheck, waitingDay } from "./DayCheck";
 import { Term } from "./Academy";
 import { MoneyTools } from "./Tools";
 import { buckets } from "./finance";
 import { useState, useRef, useEffect } from "react";
 import { Game, usd } from "../pages/Landing";
+import Workshop from "./Workshop";
 import RecordDay from "./RecordDay";
 import { toast } from "sonner";
 import { cents } from "./numbers";
@@ -111,7 +113,8 @@ export function Money({
   const [record, show] = useState(open === "record");
   const firstReview =
     open === "review"
-      ? book.rows.find((x) => ["draft", "check", "disputed"].includes(x.status))
+      ? book.rows.find(waitingDay) ||
+        book.rows.find((x) => ["draft", "check", "disputed"].includes(x.status))
       : null;
   const [d, date] = useState(firstReview?.day || book.today),
     [kind, set] = useState(["sale", "cost", "owed"].includes(open) ? open : ""),
@@ -269,6 +272,7 @@ export function Money({
   );
   return (
     <>
+      <DayCheck {...{ book, day: d, adult, b, send }} edit={() => show(true)} />
       <div className="box pile">
         <h2>Money</h2>
         <button
@@ -278,7 +282,15 @@ export function Money({
         >
           Record My Day
         </button>
-        <MoneyTools {...{ book, b, adult, send }} />
+        {!adult && b.kid_age_range === "4-7" ? (
+          <details>
+            <summary>More money tools</summary>
+            <MoneyTools {...{ book, b, adult, send }} />
+          </details>
+        ) : (
+          <MoneyTools {...{ book, b, adult, send, open }} />
+        )}
+        {adult && !device && <Workshop {...{ book, b }} />}
         <details>
           <summary>More Options</summary>
           <div className="pile">
@@ -305,9 +317,9 @@ export function Money({
             )}
           </div>
         </details>
-        {pending.length > 0 && (
+        {pending.some((r) => !waitingDay(r) || r.day !== d) && (
           <div className="memo">
-            {adult ? "Review needed" : "Waiting for a grown-up"} ·{" "}
+            {adult ? "Review needed" : "Waiting for your grown-up"} ·{" "}
             {pending.length}
             {adult &&
               [...new Set(pending.map((r) => r.day))].map((x) => (
@@ -335,18 +347,18 @@ export function Money({
               </button>
             ))}
         </div>
-        {s ? (
+        {rows.some(waitingDay) ? null : s ? (
           <Report s={s} closed={closed} pro={pro} />
         ) : (
           <p>No entries this day. Did anyone pay you?</p>
         )}
-        {rows.some((r) => r.editable) && (
+        {!rows.some(waitingDay) && rows.some((r) => r.editable) && (
           <button className="light" onClick={() => show(true)}>
             Review or correct this day
           </button>
         )}
         {rows
-          .filter((r) => r.status !== "void")
+          .filter((r) => r.status !== "void" && !waitingDay(r))
           .map((r, i) => (
             <div key={r.id || i} className="item pile">
               <div className="head">
@@ -355,7 +367,7 @@ export function Money({
                 </b>
                 <small>
                   {{
-                    draft: "Waiting for a grown-up",
+                    draft: "Waiting for your grown-up",
                     confirmed: "Checked",
                     check: "Check payment",
                     settled: "Paid",
@@ -415,13 +427,13 @@ export function Money({
                         onClick={() => {
                           if (
                             window.confirm(
-                              "Void this record? The history stays. Enter a corrected amount separately.",
+                              "Remove this entry from totals? You can add a corrected entry. The original stays in history.",
                             )
                           )
                             send({ op: "void", ref: r.id });
                         }}
                       >
-                        Void / correct
+                        Fix a mistake
                       </button>
                     )}
                 </div>
@@ -466,7 +478,7 @@ export function Money({
             Close a quiet day
           </button>
         )}
-        {s && adult && !closed && (
+        {s && adult && !closed && !rows.some(waitingDay) && (
           <button
             className="act"
             onClick={() =>

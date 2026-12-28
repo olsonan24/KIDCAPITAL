@@ -4,15 +4,26 @@
   "description": "Play the lemonade game, learn money skills and track sales and costs with a grown-up.",
   "icons": [
     {
-      "src": "logo.svg",
-      "type": "image/svg+xml",
-      "sizes": "any",
+      "src": "/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
       "purpose": "any"
     }
   ],
   "start_url": "/",
   "display": "standalone",
-  "orientation": "portrait",
   "theme_color": "#fffdf6",
   "background_color": "#fffdf6",
   "categories": [

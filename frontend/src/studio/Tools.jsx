@@ -334,7 +334,9 @@ export function Allocation({ book, adult, send }) {
   );
 }
 export function MoneyTools(props) {
-  const [tab, go] = useState("");
+  const [tab, go] = useState(
+    ["Reports", "What if?"].includes(props.open) ? props.open : "",
+  );
   const views = {
     Reports: Reports,
     "What if?": Calculator,

@@ -1,3 +1,4 @@
+import { ChildToday, waitingDay } from "./DayCheck";
 import { useState, useEffect, useRef } from "react";
 import { ArrowRight, Volume2 } from "lucide-react";
 import { usd } from "./numbers";
@@ -25,8 +26,33 @@ export function Overview({ user, b, book, go, adult, send }) {
   );
   const drafts = book.rows.filter(pending);
   const loss = m.kept < 0;
+  const review = drafts.some(waitingDay)
+    ? "Check your child’s day"
+    : "Check a request";
+  if (!adult)
+    return (
+      <>
+        <ChildToday {...{ book, user, b, go }} />
+        {drafts.some((r) => !waitingDay(r)) && (
+          <button className="light" onClick={() => go("Money", "review")}>
+            Waiting for your grown-up · See requests
+          </button>
+        )}
+        {b.kid_age_range === "4-7" ? (
+          <details className="box">
+            <summary>Learn with a grown-up</summary>
+            <Coaching {...{ book, b, adult, send }} />
+          </details>
+        ) : (
+          <Coaching {...{ book, b, adult, send }} />
+        )}
+        <button className="sub" onClick={() => go("Money")}>
+          See my records
+        </button>
+      </>
+    );
   const next = drafts.length
-    ? "Review entries"
+    ? review
     : !book.goal
       ? "Set a savings goal"
       : "Practice a money skill";
@@ -37,7 +63,7 @@ export function Overview({ user, b, book, go, adult, send }) {
           Good {hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}
           {user ? ", " + user.name : ""}!
         </h2>
-        <span className="tag">This month · Confirmed only</span>
+        <span className="tag">This month · Checked entries</span>
         <div className="tiles">
           {[
             ["Sales", m.paid],
@@ -62,25 +88,28 @@ export function Overview({ user, b, book, go, adult, send }) {
             supplies left for tomorrow?
           </p>
         )}
-        <button className="act" onClick={() => go("Money", "record")}>
+        {drafts.length > 0 && (
+          <button className="act" onClick={() => go("Money", "review")}>
+            {review}
+            <ArrowRight />
+          </button>
+        )}
+        <button
+          className={drafts.length ? "light" : "act"}
+          onClick={() => go("Money", "record")}
+        >
           Record My Day <ArrowRight />
         </button>
       </section>
       {drafts.length > 0 && (
         <div className="box pile">
-          <strong>{drafts.length} pending · excluded from totals</strong>
+          <strong>{drafts.length} waiting for you</strong>
           {drafts.slice(-4).map((r, i) => (
             <p key={i}>
               {r.day} · {r.label || r.kind} · {usd(r.cents)}
             </p>
           ))}
-          {adult ? (
-            <button className="light" onClick={() => go("Money", "review")}>
-              Review entries
-            </button>
-          ) : (
-            <p>Waiting for a grown-up</p>
-          )}
+          <small>These will count after you check them.</small>
         </div>
       )}
       <div className="box pile">
@@ -106,7 +135,7 @@ export function Overview({ user, b, book, go, adult, send }) {
       <section className="box pile">
         <h2>Recent activity</h2>
         {!book.rows.some((r) => r.status === "confirmed") && (
-          <p>Your confirmed sales and expenses will appear here.</p>
+          <p>Your checked sales and expenses will appear here.</p>
         )}
         {book.rows
           .filter((r) => r.status === "confirmed")
@@ -124,17 +153,19 @@ export function Overview({ user, b, book, go, adult, send }) {
           See my records
         </button>
       </section>
-      <button
-        className="light"
-        onClick={() =>
-          go(
-            adult && (drafts.length || !book.goal) ? "Money" : "Learn",
-            drafts.length ? "review" : "goal",
-          )
-        }
-      >
-        Next · {adult ? next : "Practice a money skill"}
-      </button>
+      {!drafts.length && (
+        <button
+          className="light"
+          onClick={() =>
+            go(
+              adult && (drafts.length || !book.goal) ? "Money" : "Learn",
+              drafts.length ? "review" : "goal",
+            )
+          }
+        >
+          Next · {adult ? next : "Practice a money skill"}
+        </button>
+      )}
       {adult && b.kid_id && (
         <section className="box pile">
           <h2>

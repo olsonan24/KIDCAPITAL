@@ -13,3 +13,5 @@ stripe==15.0.1
 uvicorn==0.25.0
 dnspython>=2.4,<3
 certifi>=2024.8.30
+pillow==12.3.0
+pypdfium2==5.16.1

@@ -201,12 +201,12 @@ export default function RecordDay({ book, b, send, adult, initial, cancel }) {
       }
       subtitle={
         [
-          "Choose today or an earlier day.",
+          "Pick the date so your sales and expenses go together.",
           "Enter what customers paid. We’ll multiply the price by the number sold.",
-          "List each purchase once, even on a day with no sales.",
+          "Add what you paid for supplies. We’ll subtract it once to find your profit.",
           adult
             ? "Check the numbers before saving."
-            : "Your grown-up will check these numbers.",
+            : "Send your day to your grown-up. You’ll still see your result while they check it.",
         ][step]
       }
       audio={b.assistance === "audio"}
@@ -286,9 +286,19 @@ export default function RecordDay({ book, b, send, adult, initial, cancel }) {
               <button
                 className="sub"
                 type="button"
-                onClick={() => items(sales.filter((_, j) => i !== j))}
+                onClick={() => {
+                  if (
+                    !r.units ||
+                    window.confirm(
+                      "Remove this sale from the form? Your saved records stay the same until you finish.",
+                    )
+                  )
+                    items(sales.filter((_, j) => i !== j));
+                }}
               >
-                {sales.length === 1 ? "No sales to add" : "Remove sale"}
+                {sales.length === 1 && !r.units
+                  ? "I didn’t sell anything"
+                  : "Remove this sale"}
               </button>
             </fieldset>
           ))}

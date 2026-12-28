@@ -1,3 +1,5 @@
+import QuickStart from "./QuickStart";
+import { enabled } from "@/studio/features";
 import { useState } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { Award, HomeIcon } from "lucide-react";
@@ -64,7 +66,15 @@ function business(id) {
     zone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
   };
 }
-export default function BusinessSetup({ registering = false }) {
+export default function BusinessSetup(props) {
+  const [query] = useSearchParams();
+  return query.get("guided") === "1" ? (
+    <GuidedSetup {...props} />
+  ) : (
+    <QuickStart />
+  );
+}
+function GuidedSetup({ registering = false }) {
   const { user, login } = useAuth(),
     nav = useNavigate();
   const [params] = useSearchParams();
@@ -276,7 +286,7 @@ export default function BusinessSetup({ registering = false }) {
           ideas: "Find a business idea",
         },
         intent,
-        purpose,
+        (k) => (k === "learn" ? nav("/practice?tab=Learn") : purpose(k)),
       ),
     ],
     name: ["What should we call you?", creds("name", "Adult nickname")],
@@ -595,6 +605,11 @@ export default function BusinessSetup({ registering = false }) {
             </Link>
           )}
         </div>
+        {enabled("personal") && newAccount && !planning && (
+          <Link className="sub" to="/register/personal">
+            Just track personal money
+          </Link>
+        )}
         {created ? (
           <CertificateStep
             biz={created}

@@ -1,3 +1,8 @@
+import Pip from "./Pip";
+import { useSearchParams } from "react-router-dom";
+import { enabled } from "@/studio/features";
+import Market from "./Market";
+import Paths from "./Paths";
 import { Library } from "./Academy";
 import { Link } from "react-router-dom";
 import { Listen } from "./Guide";
@@ -8,7 +13,9 @@ import { toast } from "sonner";
 
 import { cases, compute } from "./lessons";
 import Compare from "./Compare";
-export function Learn({ book, send, adult, go, b }) {
+export function Learn({ book, send, adult, go, b, user, scope }) {
+  const [query] = useSearchParams();
+  const lessonsFirst = query.get("lab") !== "citrus";
   const guided = !adult && b?.kid_age_range === "4-7";
   const detailed = adult || b?.kid_age_range === "16+";
   const advanced = b?.kid_age_range === "12-15";
@@ -39,7 +46,18 @@ export function Learn({ book, send, adult, go, b }) {
   if (!item)
     return (
       <>
-        <Library />
+        {lessonsFirst && <Library />}
+        {enabled("simulator") && (
+          <Market scope={scope || (user ? user.id + "-" + b.id : "practice")} />
+        )}
+        {enabled("careers") && <Paths />}
+        {!lessonsFirst && <Library />}
+        {enabled("simulator") && (
+          <details className="box">
+            <summary>More practice · Pip’s Lemonade</summary>
+            <Pip scope={scope || (user ? user.id + "-" + b.id : "practice")} />
+          </details>
+        )}
         <div className="box pile">
           <span className="tag">
             Learning center · {book.skills.length} of 12

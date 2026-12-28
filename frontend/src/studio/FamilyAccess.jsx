@@ -71,7 +71,7 @@ function ConfirmChange({ business }) {
           <p>
             This permanently removes every online business, child login,
             cashbook and lesson record in this family. Download any records you
-            want to keep first. Your separate device cashbook stays here.
+            want to keep first. Records saved only on this phone stay here.
           </p>
           <label className="tick">
             <input type="checkbox" required /> I want to delete the entire

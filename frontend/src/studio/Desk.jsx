@@ -1,3 +1,5 @@
+import { enabled } from "@/studio/features";
+
 import { StudyProvider } from "./Academy";
 import { Overview, Tour } from "./Overview";
 import { levels, assistance } from "./Guide";
@@ -125,6 +127,11 @@ export default function Desk() {
             <Workspace key={b.id} {...{ b, adult, user, load }} />
           </>
         )}
+        {enabled("personal") && (
+          <Link className="light no-print" to="/dashboard/money">
+            Personal Money · Jars & chores
+          </Link>
+        )}
         {adult && user.private_family && list && !b && <FamilyAccess />}
       </div>
     </div>
@@ -137,7 +144,7 @@ function Workspace({ b, adult, user, load }) {
     [open, initial] = useState(""),
     [route, job] = useState(null);
   const [tour, setTour] = useState(null);
-  const offered = useRef(false);
+
   const saving = useRef(false),
     nonce = useRef({}),
     request = useRef(0);
@@ -149,10 +156,6 @@ function Workspace({ b, adult, user, load }) {
       throw new Error("Invalid cashbook");
     if (version === request.current) {
       set(data);
-      if (!offered.current) {
-        offered.current = true;
-        if (!data.tour && b.plan) setTour(0);
-      }
       setSyncProblem(false);
     }
   }
@@ -203,7 +206,7 @@ function Workspace({ b, adult, user, load }) {
       if (a.op !== "lesson" || a.ref === "finish")
         toast.success(
           ["record", "entry"].includes(a.op) && !adult
-            ? "Waiting for a grown-up"
+            ? "Waiting for your grown-up"
             : "Saved",
         );
       return true;
@@ -231,7 +234,7 @@ function Workspace({ b, adult, user, load }) {
   const props = {
     tour,
     setTour,
-    b,
+    b: adult ? b : { ...b, kid_name: user.name },
     book,
     adult,
     user,
@@ -270,15 +273,6 @@ function Workspace({ b, adult, user, load }) {
           </button>
         )}
       </div>
-      <button
-        className="sub no-print tourStart"
-        onClick={() => {
-          go("Today");
-          setTour(0);
-        }}
-      >
-        Take a Tour
-      </button>
       <nav className={"navBar no-print " + (tour === 6 ? "tourNav" : "")}>
         {[
           ["Today", Home],
@@ -377,9 +371,19 @@ function Workspace({ b, adult, user, load }) {
             </small>
           </details>
           <Meeting {...props} />
+          <button
+            className="sub no-print tourStart"
+            onClick={() => {
+              go("Today");
+              setTour(0);
+            }}
+          >
+            Take a Tour
+          </button>
         </>
       )}
       {tab === "Money" && <Money key={open} {...props} />}
+
       {tour !== null && (
         <Tour
           intent={b.plan?.intent}

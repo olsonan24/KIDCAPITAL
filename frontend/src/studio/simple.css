@@ -1,0 +1,209 @@
+.front .launchCopy .launchActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.front .launchCopy .launchActions > a {
+  padding: 11px 9px;
+  gap: 6px;
+  text-align: center;
+  line-height: 1.2;
+}
+.front .launchCopy .launchActions > a:first-child {
+  grid-column: 1/-1;
+  font-size: 21px;
+}
+.front .launchCopy .devicePath {
+  margin-top: 16px;
+}
+.front .launchCopy > p strong {
+  display: block;
+  color: #143b5a;
+  margin-top: 7px;
+}
+.front .shopSlip .demoPrompt {
+  font-weight: 650;
+  font-size: 17px;
+  color: #14604f;
+  margin-bottom: 14px;
+}
+.front .shopSlip .costLine {
+  margin: 13px 0 0;
+}
+.desk .quickStart {
+  max-width: 610px;
+}
+.desk .quickStart .tint {
+  background: #eaf7f2;
+  padding: 15px;
+  border-radius: 15px;
+}
+.desk .quickStart summary {
+  min-height: 45px;
+  font-size: 16px;
+}
+.desk .quickStart .journey {
+  gap: 15px;
+}
+.desk .quickStart .journey input {
+  font-size: 17px;
+}
+.desk .dayCheck {
+  border: 2px solid #183954;
+  box-shadow: 0 4px #183954;
+  background: #fffef7;
+}
+.desk .pendingBadge {
+  background: #ffebae;
+  color: #664511;
+  font-weight: 650;
+  padding: 6px 13px;
+  border-radius: 18px;
+}
+.desk .dayMath {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.desk .dayMath > div {
+  text-align: center;
+  flex: 1;
+  min-width: 85px;
+  background: white;
+  border: 1px solid #cedddb;
+  border-radius: 14px;
+  padding: 9px 4px;
+}
+.desk .dayMath b {
+  display: block;
+  font:
+    650 26px "Fredoka Variable",
+    sans-serif;
+}
+.desk .dayTotal {
+  display: grid;
+  gap: 3px;
+  text-align: center;
+  padding: 18px;
+  background: #d0f3e0;
+  border-radius: 16px;
+  color: #0e503f;
+}
+.desk .dayTotal strong,
+.desk .leadProfit {
+  font:
+    650 clamp(25px, 3vw, 34px) / 1.13 "Fredoka Variable",
+    sans-serif;
+}
+.desk .childToday {
+  background: #fcfdf9;
+  border: 2px solid #173858;
+  box-shadow: 0 5px #173858;
+}
+.desk .childToday.beginner {
+  background: #fff6cc;
+}
+.desk .childToday.independent {
+  background: #e3f7ee;
+}
+.desk .childToday.strategy {
+  background: #e6efff;
+}
+.desk .childToday.experienced {
+  background: #1a3855;
+  color: white;
+}
+.desk .experienced .tag,
+.desk .experienced .sub {
+  color: #d7eeff;
+}
+.desk .experienced .dayMath > div,
+.desk .experienced .light,
+.desk .experienced .act {
+  color: #153551;
+}
+.desk .childToday .act {
+  font-size: 21px;
+  min-height: 60px;
+}
+.desk .childToday progress {
+  width: 100%;
+  accent-color: #09826b;
+}
+.desk .childToday .helper {
+  font-size: 16px;
+  text-align: center;
+}
+.desk .little .dayMath b {
+  font-size: 31px;
+}
+.desk .little .childToday .act {
+  font-size: 25px;
+  min-height: 72px;
+}
+.desk .childToday .sub,
+.desk .dayCheck .sub {
+  justify-self: start;
+}
+.desk .pipStand .scene {
+  height: auto;
+  animation: none;
+}
+@media (max-width: 620px) {
+  .front .launchCopy .launchActions > a {
+    font-size: 16px;
+    display: flex;
+  }
+  .front .launchCopy .launchActions > a:not(:first-child) {
+    flex-direction: column;
+  }
+  .front .launch.wrap {
+    gap: 21px;
+    padding: 22px 16px 40px;
+  }
+  .front .launchCopy > p {
+    margin: 14px 0 18px;
+  }
+  .front .launchCopy .devicePath {
+    margin-top: 12px;
+  }
+  .front .exampleShop img {
+    max-height: 170px;
+  }
+  .front .launchCopy .devicePath {
+    font-size: 14px;
+  }
+  .front .launch h1 {
+    font-size: clamp(39px, 11vw, 58px);
+  }
+  .desk .quickStart .journey {
+    gap: 12px;
+  }
+  .desk .dayCheck {
+    gap: 12px;
+  }
+  .desk .dayMath .gloss {
+    font-size: 16px;
+  }
+  .desk .dayCheck .head {
+    gap: 8px;
+  }
+}
+
+.front .ideaZone > .otherPath {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  padding: 10px 16px;
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 650;
+  margin: 7px 10px 5px 0;
+  cursor: pointer;
+}
+.front .ideaZone > .moreIdeas {
+  background: #ffdd54;
+}

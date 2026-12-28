@@ -1,9 +1,11 @@
+import { enabled } from "@/studio/features";
 import "@/App.css";
 import { Link, BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 import { lazy, Suspense } from "react";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { AccountGate } from "./studio/AccountGate";
+import Family, { PersonalSignup } from "./studio/Family";
 import Practice from "./studio/Practice";
 import { LemonadeGame } from "@/pages/Landing";
 import Welcome from "@/pages/Welcome";
@@ -70,6 +72,27 @@ function App() {
         <div className="App">
           <BrowserRouter>
             <Routes>
+              {enabled("personal") && (
+                <>
+                  {" "}
+                  <Route
+                    path="/register/personal"
+                    element={
+                      <AccountGate>
+                        <PersonalSignup />
+                      </AccountGate>
+                    }
+                  />
+                  <Route
+                    path="/dashboard/money"
+                    element={
+                      <Protected>
+                        <Family key="personal" />
+                      </Protected>
+                    }
+                  />
+                </>
+              )}
               <Route path="/" element={<Welcome />} />
               <Route path="/game" element={<LemonadeGame />} />
               <Route path="/login/demo" element={<QuickLogin />} />

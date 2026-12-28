@@ -52,7 +52,7 @@ else:
     db = client[os.environ["DB_NAME"]]
     JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ALG = os.environ.get("JWT_ALGORITHM", "HS256")
-from . import books, payments
+from . import books, payments, family_tools
 
 app = FastAPI(title="KidCapital API", docs_url=None, redoc_url=None, openapi_url=None)
 if HOSTED:
@@ -1453,6 +1453,7 @@ else:
     payments.bind(
         api_router, db, require_role("parent"), SubscriptionCreate, checkout_adult
     )
+family_tools.bind(api_router, db, get_current_user, hash_secret)
 app.include_router(api_router)
 app.add_middleware(
     CORSMiddleware,

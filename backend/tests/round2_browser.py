@@ -71,7 +71,8 @@ def check():
     shot("idea")
     click("Start This Business")
     assert "idea=letters" in p.url
-    wait("My family")
+    wait("What will you sell?")
+    assert p.get_by_label("Business idea", exact=True).input_value() == "letters"
     p.goto(url)
     video = p.locator("video").first
     video.scroll_into_view_if_needed()
@@ -124,6 +125,7 @@ def check():
     p.get_by_label("Find a term").fill("revenue")
     wait("Sales and revenue")
     click("Money")
+    click("More money tools")
     click("Reports")
     p.get_by_label("Report dates").select_option("All time")
     wait("7 recorded days")
@@ -154,7 +156,7 @@ def check():
     p.get_by_test_id("parent-login-email").fill(email)
     p.get_by_test_id("parent-login-password").fill("abc123")
     p.get_by_test_id("parent-login-submit").click()
-    wait("1 pending")
+    wait("1 waiting for you")
     wait("1 lesson")
     shot("coach", p.locator(".coach"))
     click("Know the cost per Cookies?")
@@ -162,7 +164,7 @@ def check():
     fill.fill("1")
     click("Save cost note")
     wait("Cost note saved.")
-    click("Review entries")
+    click("Check a request")
     click("Approve")
     wait("Set aside $48")
     click("Reports")

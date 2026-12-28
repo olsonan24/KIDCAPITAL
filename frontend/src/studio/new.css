@@ -1,0 +1,187 @@
+.desk .extra,
+.desk .extra * {
+  min-width: 0;
+}
+.desk .extra .tint,
+.desk .extra .notice,
+.desk .extra .fold {
+  background: #ecf7f2;
+  border-radius: 17px;
+  padding: 16px;
+  border: 1px solid #c4e4d8;
+}
+.desk .extra .notice {
+  background: #fff2c1;
+  border-color: #ebba48;
+}
+.desk .extra .fold {
+  background: #f5f9fb;
+  border-color: #cddde9;
+}
+.desk .extra summary {
+  cursor: pointer;
+  min-height: 46px;
+}
+.desk .extra summary + * {
+  margin-top: 13px;
+}
+.extra .tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.extra .tabs button {
+  border: 1.5px solid #aac1d5;
+  min-height: 46px;
+  border-radius: 40px;
+  background: white;
+  font-weight: 650;
+  padding: 9px 16px;
+}
+.extra .tabs button[aria-pressed="true"] {
+  background: #163653;
+  color: #fff;
+  border-color: #163653;
+}
+.extra .metrics,
+.extra .pathgrid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 113px), 1fr));
+}
+.extra .metrics > div {
+  background: #fff9;
+  border-radius: 12px;
+  padding: 10px;
+  font-size: 15px;
+}
+.extra .metrics b {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+}
+.extra .pathgrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 219px), 1fr));
+}
+.extra .pathgrid article {
+  align-content: start;
+}
+.extra .pathpic {
+  background:
+    radial-gradient(circle, #fff 36px, transparent 37px),
+    linear-gradient(145deg, #b0e8e9, #f8eeab);
+  font-size: 46px;
+  text-align: center;
+  padding: 14px;
+  border-radius: 15px;
+}
+.extra .pocket {
+  background: linear-gradient(125deg, #134255, #096456);
+  color: white;
+}
+.extra .pocket strong {
+  font:
+    700 45px/1.1 "Fredoka Variable",
+    sans-serif;
+}
+.extra .pocket .metrics > div {
+  background: #ffffff18;
+}
+.extra progress {
+  width: 100%;
+  accent-color: #12846d;
+  height: 23px;
+}
+.extra input[type="file"] {
+  max-width: 100%;
+  height: auto;
+  font-size: 14px;
+}
+.extra .kiosk,
+.kiosk {
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  display: block;
+}
+.citrus {
+  background: linear-gradient(#fff, #fff9df) !important;
+}
+.kiosk .visitor {
+  animation: visit 0.6s ease-out both;
+}
+@keyframes visit {
+  from {
+    transform: translateX(96px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+.kc .newlaunch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin: 32px auto;
+  align-items: stretch;
+}
+.kc .newlaunch > a {
+  padding: clamp(18px, 3vw, 32px);
+  border-radius: 25px;
+  background: #d7f4e7;
+  border: 2px solid #163653;
+  box-shadow: 0 5px #163653;
+  display: grid;
+  gap: 10px;
+  text-decoration: none;
+  color: #163653;
+}
+.kc .newlaunch > a:last-child {
+  background: #fff1bb;
+}
+.kc .newlaunch strong {
+  font:
+    650 clamp(24px, 3vw, 32px) / 1.12 "Fredoka Variable",
+    sans-serif;
+}
+.kc .newlaunch b {
+  align-self: end;
+  font-weight: 700;
+}
+.kc .newlaunch span {
+  font-size: 17px;
+}
+.offline-ribbon {
+  background: #ffdf67;
+  color: #123049;
+  text-align: center;
+  font-weight: 650;
+  padding: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 150;
+}
+@media (max-width: 630px) {
+  .kc .newlaunch {
+    grid-template-columns: 1fr;
+  }
+  .extra .tabs button {
+    padding-inline: 11px;
+  }
+  .extra .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .extra .metrics b {
+    font-size: 17px;
+  }
+  .desk .extra .fold {
+    padding: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kiosk .visitor {
+    animation: none;
+  }
+}

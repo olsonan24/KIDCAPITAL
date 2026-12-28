@@ -549,3 +549,50 @@ def test_cost_note_requires_adult_and_never_posts_an_expense():
     act(b, "basis", revision=0, ref=sale + ":0", cents=100)
     assert b["rows"][0]["unit_cost"] == 100
     assert books.summary(b["rows"])["kept"] == 3000
+
+
+def test_whole_day_review_preserves_profit_and_audit():
+    b = books.new_book("day")
+    lines = [dict(kind="sale", label="Lemonade", price=200, units=5)]
+    lines.extend(
+        dict(kind="cost", label=k, price=v)
+        for k, v in [("Lemons", 300), ("Cups", 200), ("Sugar", 100)]
+    )
+    act(b, "record", user=K, revision=0, lines=lines)
+    ids = [r["id"] for r in b["rows"]]
+    for op in ("approve", "void"):
+        with pytest.raises(HTTPException):
+            act(b, op, ref=ids[0])
+    with pytest.raises(HTTPException):
+        act(b, "approve_day", revision=0, user=K)
+    with pytest.raises(HTTPException):
+        act(b, "approve_day", revision=2)
+    assert books.summary(b["rows"])["kept"] == 0
+    audit = {"at": NOW}
+    books.edit(
+        b, audit, books.Action(op="approve_day", id=uuid4().hex, revision=0), P, NOW, 0
+    )
+    assert audit["approved"] == ids and b["closed"] == [NOW]
+    assert all(
+        r["reviewed_by"] == "p" and r["status"] == "confirmed" for r in b["rows"]
+    )
+    s = books.summary(b["rows"])
+    assert (s["paid"], s["cost"], s["kept"]) == (1000, 600, 400)
+    with pytest.raises(HTTPException):
+        act(b, "approve_day", revision=0)
+
+
+def test_whole_day_does_not_approve_unrelated_drafts():
+    b = books.new_book("day")
+    act(
+        b,
+        "record",
+        user=K,
+        revision=0,
+        lines=[dict(kind="sale", label="Juice", price=500)],
+        zero=True,
+    )
+    act(b, "entry", user=K, kind="cost", cents=200)
+    act(b, "approve_day", revision=0)
+    assert [r["status"] for r in b["rows"]] == ["confirmed", "draft"]
+    assert not b["closed"]

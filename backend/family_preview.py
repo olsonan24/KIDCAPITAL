@@ -68,7 +68,7 @@ def preview():
         if scope["type"] != "http" or scope["path"].startswith("/api/"):
             return await api(scope, receive, send)
         if scope["path"].startswith("/static/") or scope["path"].endswith(
-            (".svg", ".json")
+            (".svg", ".json", ".png", ".js")
         ):
             return await static(scope, receive, send)
         return await index()(scope, receive, send)

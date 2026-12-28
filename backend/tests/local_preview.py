@@ -67,7 +67,15 @@ def preview():
                 / (
                     path
                     if path
-                    in {"logo.svg", "stand.svg", "stand-wide.svg", "manifest.json"}
+                    in {
+                        "learn-worker.js",
+                        "icon-192.png",
+                        "icon-512.png",
+                        "logo.svg",
+                        "stand.svg",
+                        "stand-wide.svg",
+                        "manifest.json",
+                    }
                     else "index.html"
                 )
             )

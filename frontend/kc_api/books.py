@@ -170,6 +170,7 @@ class Action(BaseModel):
         "tour",
         "entry",
         "approve",
+        "approve_day",
         "void",
         "day",
         "month",
@@ -473,10 +474,43 @@ def edit(b, audit, a, user, now, tier):
             )
         )
         reopen(b, day)
+    elif a.op == "approve_day":
+        need(
+            a.revision == b["rev"],
+            "The day changed. Check the latest amounts first.",
+            409,
+        )
+        group = [x for x in rows if x["day"] == day]
+        drafts = [x for x in group if x["status"] == "draft" and x.get("batch")]
+        need(
+            drafts
+            and all(
+                x["kind"] in ("sale", "cost")
+                and x["source"] == "manual"
+                and not x.get("ref")
+                for x in drafts
+            ),
+            "This day has already been checked.",
+            409,
+        )
+        # The exact reviewed rows keep their identity and receipt/stock references.
+        audit.update(period=day, approved=[x["id"] for x in drafts])
+        for x in drafts:
+            x.update(
+                status="confirmed", reviewed_by=user["id"], reviewed_at=audit["at"]
+            )
+        reopen(b, day)
+        if not any(x["status"] in ("draft", "check", "disputed") for x in group):
+            b["closed"].append(day)
     elif a.op in ("approve", "void", "match"):
         need(
             ref and ref["status"] in ("draft", "confirmed", "check"),
             "Already reviewed.",
+            409,
+        )
+        need(
+            not (ref.get("batch") and ref["status"] == "draft"),
+            "Check the whole day together or edit the day.",
             409,
         )
         if a.op == "void":
@@ -705,6 +739,7 @@ def bind(api, db, auth):
                     )
                     if k in x
                 }
+                | {"day_entry": bool(x.get("batch"))}
                 for x in result["rows"]
             ]
             result["tools"] = []

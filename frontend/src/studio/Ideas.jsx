@@ -25,6 +25,7 @@ const stories = [
 ];
 export function Ideas() {
   const { user } = useAuth();
+  const [all, expand] = useState(false);
   const [interest, filter] = useState("All"),
     [idea, choose] = useState(null);
   const ref = useRef(null);
@@ -39,7 +40,10 @@ export function Ideas() {
             type="button"
             key={x}
             aria-pressed={interest === x}
-            onClick={() => filter(x)}
+            onClick={() => {
+              filter(x);
+              expand(false);
+            }}
           >
             {x}
           </button>
@@ -48,6 +52,7 @@ export function Ideas() {
       <div className="exploreGrid">
         {ideas
           .filter((x) => interest === "All" || interest === x.interest)
+          .slice(0, interest === "All" && !all ? 6 : ideas.length)
           .map((x) => (
             <button
               type="button"
@@ -66,6 +71,15 @@ export function Ideas() {
             </button>
           ))}
       </div>
+      {interest === "All" && (
+        <button
+          className="otherPath moreIdeas"
+          aria-expanded={all}
+          onClick={() => expand(!all)}
+        >
+          {all ? "Show fewer ideas" : "Show all " + ideas.length + " ideas"}
+        </button>
+      )}
       {user?.role !== "kid" && (
         <Link className="otherPath" to={startPath(user) + "?idea=custom"}>
           Start a custom business →

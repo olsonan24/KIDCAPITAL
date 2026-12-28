@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KidCapital • Five-family usability pilot</title>
+<style>
+*{box-sizing:border-box}body{max-width:920px;margin:auto;padding:1.2rem;background:#f6f8f4;color:#12372a;font:17px/1.5 system-ui}h1{line-height:1.1}header{padding:1.2rem;border-radius:20px;background:#143c31;color:white}b{color:#985301}header b{color:#ffda7a}article{margin:1em 0;border:1px solid #b9d4c8;border-radius:14px;background:white;padding:1rem;break-inside:avoid}h2{margin:0 0 .4rem}label{display:flex;justify-content:space-between;align-items:center;gap:.5em;margin:.5em 0}textarea,select,input,button{min-height:44px;border:1px solid #b9d4c8;border-radius:8px;font:inherit;padding:.35rem;color:inherit;background:white;max-width:100%}input{width:6em}textarea{width:100%}button{background:#ffda7a;cursor:pointer;font-weight:650;padding:.65em 1em}footer{position:sticky;bottom:0;background:#143c31;padding:1em;color:white;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.7rem;border-radius:14px}button:focus-visible,select:focus-visible{outline:3px solid #0669ba}select{min-width:8em}
+@media print{body{font-size:11pt;padding:0}footer{position:static}button{display:none}article{margin:.5em 0}*{color:#111!important;background:white!important}textarea,select,input{min-height:1em}}
+</style>
+<header><b>KIDCAPITAL &nbsp; / &nbsp; FAMILY PILOT</b><h1>Can a family finish their first day?</h1>Goal of four out of five families completing all four tasks without coaching from the observer.</header>
+<p>Invite five first-time families with a consenting adult. Use a disposable test environment, invented names and fictional entries. Let the adult and child work together. Keep names, photos, contact details and passwords out of the notes. Stop if anyone wants to stop.</p>
+<h2>Show only the website</h2>
+<p>Ask “What do you think you can do here?” Then read the scenario once. Start timing and watch quietly. The family can use anything on the site, including read-aloud help.</p>
+<blockquote>“Imagine you’re selling lemonade. Today you sold five cups for $2 each. Lemons cost $3, cups cost $2 and sugar cost $1. Show me how you’d keep track of your day. Tell me what you earned and why. Then have the grown-up check the day.”</blockquote>
+<p><b>Observer only</b> &nbsp; Listen for $10 in sales minus $6 in expenses giving $4 profit. Watch for uncertainty after submitting. If someone needs a hint to continue, mark that task Assisted. Time to first action is a diagnostic, separate from the score. Ask “What, if anything, surprised you?” at the end.</p>
+<p>Nothing is sent or saved automatically. Print or save a PDF before closing this page. Blank answers count as unfinished.</p>
+<main></main><footer><output aria-live="polite"></output><button onclick="window.print()">Print or save PDF</button></footer>
+<script>
+const labels=["Explains what the business tracker does","Records all sales and expenses","Child explains the $4 profit","Adult checks the entire day"]
+for(let i=1;i<=5;i++){
+ const card=document.createElement('article')
+ card.innerHTML='<h2>Family '+i+'</h2><label>Seconds to first meaningful action <input type="number" min="0"></label>'+labels.map(task=>'<label>'+task+'<select><option value="">Unscored</option><option>Unassisted</option><option>Assisted</option><option>Stopped</option></select></label>').join('')+'<label for="note'+i+'">Where did they pause? What did they say?</label><textarea id="note'+i+'" rows="2"></textarea>'
+ document.querySelector("main").append(card)
+}
+function score(){
+ const families=[...document.querySelectorAll("article")].map(card=>[...card.querySelectorAll("select")].map(s=>s.value))
+ const finished=families.filter(row=>row.every(Boolean)).length
+ const passed=families.filter(row=>row.every(v=>v==="Unassisted")).length
+ document.querySelector("output").textContent=finished+" of 5 scored · "+passed+" unassisted"+(finished===5?(passed>=4?" · Goal met":" · Below goal"):"")
+}
+document.addEventListener("change",score)
+score()
+</script></html>
