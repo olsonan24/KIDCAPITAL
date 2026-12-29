@@ -1,0 +1,1010 @@
+{
+  "money": [
+    [
+      "Imagine walking into a bakery. You smell fresh bread.",
+      0.0
+    ],
+    [
+      "A bun costs two dollars. You hand the baker the money, and the bun is yours.",
+      4.82
+    ],
+    [
+      "Money lets us pay for things and compare what they're worth.",
+      11.82
+    ],
+    [
+      "If nobody had money, what could you trade for that bun?",
+      16.82
+    ]
+  ],
+  "currency": [
+    [
+      "A dollar in your pocket is a kind of money called currency.",
+      0.0
+    ],
+    [
+      "In the United States, people use dollars. In Japan, they use yen.",
+      6.0
+    ],
+    [
+      "So a price tag needs to tell you more than just the number.",
+      12.0
+    ],
+    [
+      "Which currency would you put on your price sign?",
+      17.98
+    ]
+  ],
+  "coins": [
+    [
+      "A dollar bill and four quarters look pretty different.",
+      0.0
+    ],
+    [
+      "But each quarter is worth twenty-five cents.",
+      5.0
+    ],
+    [
+      "Put four together and you've got a hundred cents. That's one whole dollar!",
+      8.98
+    ],
+    [
+      "How many other ways could you pay a dollar?",
+      15.0
+    ]
+  ],
+  "change": [
+    [
+      "You pick a snack that costs three dollars.",
+      0.0
+    ],
+    [
+      "You give the cashier a five-dollar bill. How much comes back?",
+      4.12
+    ],
+    [
+      "Two dollars! That's your change. Three plus two makes five.",
+      9.12
+    ],
+    [
+      "If you were the cashier, how would you double-check?",
+      14.16
+    ]
+  ],
+  "countries": [
+    [
+      "Imagine taking a train from France to Spain.",
+      0.0
+    ],
+    [
+      "You can spend euros in both countries. They share a currency.",
+      3.82
+    ],
+    [
+      "In Japan, you'd use yen instead. Countries get to choose their money.",
+      8.82
+    ],
+    [
+      "How would you compare prices on a trip?",
+      14.82
+    ]
+  ],
+  "history": [
+    [
+      "Long before paper money, people traded all sorts of things.",
+      0.0
+    ],
+    [
+      "A fisher might swap a fish for a loaf of bread. That's barter.",
+      5.0
+    ],
+    [
+      "But what if the baker doesn't want fish? Now you see why money helps.",
+      11.0
+    ],
+    [
+      "What would make a good trading token?",
+      17.0
+    ]
+  ],
+  "needs": [
+    [
+      "You finish a long bike ride, and you're thirsty.",
+      0.0
+    ],
+    [
+      "You need clean water. But do you need a fancy new bottle?",
+      5.0
+    ],
+    [
+      "A need is something essential. A want is something extra.",
+      11.0
+    ],
+    [
+      "What's one thing your shop could do without?",
+      16.0
+    ]
+  ],
+  "value": [
+    [
+      "Why would someone trade a perfectly good apple for a piece of paper?",
+      0.0
+    ],
+    [
+      "Well, that dollar bill is worth something to the seller, too.",
+      6.0
+    ],
+    [
+      "The seller can use it to buy more apples. That's how money works.",
+      10.98
+    ],
+    [
+      "Would you accept a token that only one shop takes?",
+      17.0
+    ]
+  ],
+  "job": [
+    [
+      "A neighbor offers you four dollars to sweep the porch.",
+      0.0
+    ],
+    [
+      "You agree on the work and the pay before you start.",
+      4.82
+    ],
+    [
+      "Once you've swept the porch, you've earned four dollars. That's a paid job.",
+      9.82
+    ],
+    [
+      "What jobs could you safely do with a grown-up?",
+      15.78
+    ]
+  ],
+  "business": [
+    [
+      "Imagine setting up a fruit stand on a hot day.",
+      0.0
+    ],
+    [
+      "You buy peaches, set a price, and sell them to hungry neighbors.",
+      5.0
+    ],
+    [
+      "You've started a business. A business offers goods or services to customers.",
+      10.98
+    ],
+    [
+      "What problem could your business solve?",
+      16.96
+    ]
+  ],
+  "entrepreneur": [
+    [
+      "Jo wants to start a greeting card business.",
+      0.0
+    ],
+    [
+      "Before buying a big stack of paper, Jo sketches two cards.",
+      3.94
+    ],
+    [
+      "Jo's an entrepreneur. That's someone who starts a business and tries out ideas.",
+      8.86
+    ],
+    [
+      "What's the smallest way you could test your idea?",
+      15.0
+    ]
+  ],
+  "products": [
+    [
+      "Think about two ways to earn money on a Saturday.",
+      0.0
+    ],
+    [
+      "You could sell fresh cookies. A cookie is a product.",
+      5.0
+    ],
+    [
+      "Or you could wash a car. Work you do for someone is a service.",
+      10.0
+    ],
+    [
+      "Can you think of a product and a service that go together?",
+      15.94
+    ]
+  ],
+  "problem": [
+    [
+      "Ever notice someone struggling with a job you could help with?",
+      0.0
+    ],
+    [
+      "Maybe your neighbor needs help getting a bin to the curb.",
+      4.84
+    ],
+    [
+      "With a grown-up, you could offer a weekly bin service. That's solving a problem.",
+      9.82
+    ],
+    [
+      "Who could help you test your idea safely?",
+      15.78
+    ]
+  ],
+  "customer": [
+    [
+      "You make a birthday card. A parent buys it for a friend.",
+      0.0
+    ],
+    [
+      "So who's your customer? The friend, or the parent?",
+      6.16
+    ],
+    [
+      "It's the parent. A customer is someone who buys your product or service.",
+      11.16
+    ],
+    [
+      "Who might want to buy what you make?",
+      17.16
+    ]
+  ],
+  "benefit": [
+    [
+      "Would you pay for a dry towel right now?",
+      0.0
+    ],
+    [
+      "What if you'd just climbed out of a chilly swimming pool?",
+      5.0
+    ],
+    [
+      "Same towel, different value. Value depends on how useful something is for the price.",
+      9.4
+    ],
+    [
+      "How could you show someone why your product is useful?",
+      16.0
+    ]
+  ],
+  "earning": [
+    [
+      "Sam earns three dollars each time he waters a neighbor's plants.",
+      0.0
+    ],
+    [
+      "Two visits means three dollars, twice. That's six dollars earned.",
+      5.0
+    ],
+    [
+      "You can earn money by doing paid work, or by selling things.",
+      10.0
+    ],
+    [
+      "Would you rather charge by the hour, or by the job?",
+      15.98
+    ]
+  ],
+  "sales": [
+    [
+      "You sell five cups of lemonade at two dollars each.",
+      0.0
+    ],
+    [
+      "Each customer pays you. That's five times two, or ten dollars in sales.",
+      4.82
+    ],
+    [
+      "In this book, we count sales when the money actually comes in.",
+      10.82
+    ],
+    [
+      "If someone promises to pay tomorrow, when would you count it?",
+      16.82
+    ]
+  ],
+  "expenses": [
+    [
+      "Making lemonade costs money, too. Those costs are called expenses.",
+      0.0
+    ],
+    [
+      "Say you pay three dollars for lemons and two dollars for cups.",
+      5.0
+    ],
+    [
+      "Add them together. That's five dollars in expenses.",
+      10.9
+    ],
+    [
+      "Which of your supplies could last all week?",
+      15.0
+    ]
+  ],
+  "profit": [
+    [
+      "You brought in twenty dollars. How much did you actually make?",
+      0.0
+    ],
+    [
+      "If you spent eight dollars and had no refunds, you made twelve dollars in profit.",
+      4.98
+    ],
+    [
+      "Profit is what's left after refunds and expenses. A negative result is a loss.",
+      12.0
+    ],
+    [
+      "What could change your profit tomorrow?",
+      17.98
+    ]
+  ],
+  "startup": [
+    [
+      "Before you open your stand, you need a sign.",
+      0.0
+    ],
+    [
+      "You spend twelve dollars on wood and paint to make one.",
+      5.0
+    ],
+    [
+      "That's a startup cost. It's money you spend to get your business going.",
+      9.96
+    ],
+    [
+      "Could you borrow any of the tools you need?",
+      16.04
+    ]
+  ],
+  "gross": [
+    [
+      "You sell ten dollars' worth of cards. Those are your gross sales.",
+      0.0
+    ],
+    [
+      "A customer returns a card, so you refund two dollars.",
+      5.82
+    ],
+    [
+      "Now your net sales are eight dollars. Net sales take out refunds and discounts.",
+      10.82
+    ],
+    [
+      "What might make your gross and net sales different?",
+      16.82
+    ]
+  ],
+  "fixed": [
+    [
+      "Renting a table costs five dollars a day, even if you sell nothing.",
+      0.0
+    ],
+    [
+      "That's a fixed cost. Now, every cup you use costs ten cents.",
+      6.0
+    ],
+    [
+      "Sell more drinks, and you need more cups. That's a variable cost.",
+      12.0
+    ],
+    [
+      "Which costs would change if you sold twice as much?",
+      17.98
+    ]
+  ],
+  "unit": [
+    [
+      "A big batch of popcorn costs six dollars to make.",
+      0.0
+    ],
+    [
+      "You divide it into three equal bags. What's the cost per bag?",
+      5.0
+    ],
+    [
+      "Six divided by three is two. Each bag costs two dollars to make.",
+      11.0
+    ],
+    [
+      "What else should you count in the cost of each bag?",
+      17.0
+    ]
+  ],
+  "margin": [
+    [
+      "Imagine ten dollars in net sales, with two dollars left in profit.",
+      0.0
+    ],
+    [
+      "Two out of ten is twenty percent. That's your profit margin.",
+      6.0
+    ],
+    [
+      "It tells you how much of each sales dollar stays as profit.",
+      11.0
+    ],
+    [
+      "Could you sell more and still have a smaller margin?",
+      17.0
+    ]
+  ],
+  "break": [
+    [
+      "Your sign costs ten dollars. You sell drinks for three dollars each.",
+      0.0
+    ],
+    [
+      "Each drink costs a dollar to make. That leaves two dollars toward the sign.",
+      5.82
+    ],
+    [
+      "After five drinks, you've covered all your costs. That's breaking even.",
+      11.86
+    ],
+    [
+      "What happens when you sell the sixth drink?",
+      16.82
+    ]
+  ],
+  "flow": [
+    [
+      "You need five dollars for supplies today.",
+      0.0
+    ],
+    [
+      "A customer will pay you eight dollars tomorrow. Can you buy the supplies yet?",
+      4.0
+    ],
+    [
+      "Cash flow is about when money comes in and when it goes out.",
+      10.0
+    ],
+    [
+      "What might you need to pay for before your next sale?",
+      16.0
+    ]
+  ],
+  "report": [
+    [
+      "Let's check your weekly report. You sold fifteen dollars' worth of goods.",
+      0.0
+    ],
+    [
+      "You refunded two dollars and spent four on supplies.",
+      6.0
+    ],
+    [
+      "That leaves nine dollars in profit. Make sure every entry is from the same week.",
+      11.0
+    ],
+    [
+      "Which number would you double-check first?",
+      18.0
+    ]
+  ],
+  "saving": [
+    [
+      "You earned five dollars. You want to keep some for later.",
+      0.0
+    ],
+    [
+      "You put two dollars aside. Those two dollars are your savings.",
+      5.0
+    ],
+    [
+      "That leaves three dollars you can make a different plan for.",
+      10.0
+    ],
+    [
+      "What would you love to save up for?",
+      15.0
+    ]
+  ],
+  "spending": [
+    [
+      "Spending means paying money for something.",
+      0.0
+    ],
+    [
+      "You've got six dollars, and you buy a notebook for two.",
+      3.82
+    ],
+    [
+      "Six minus two leaves four dollars. Was that notebook worth it to you?",
+      8.82
+    ],
+    [
+      "Think of something you bought that was worth every penny.",
+      14.82
+    ]
+  ],
+  "budget": [
+    [
+      "A budget gives your money jobs before you spend it.",
+      0.0
+    ],
+    [
+      "Let's make a plan for five dollars.",
+      4.94
+    ],
+    [
+      "Three dollars for supplies, and two for savings. Every dollar has a job.",
+      8.94
+    ],
+    [
+      "What would you change if you earned less than you expected?",
+      14.94
+    ]
+  ],
+  "goals": [
+    [
+      "A goal gives you something specific to work toward.",
+      0.0
+    ],
+    [
+      "Say you want a tool that costs ten dollars.",
+      5.02
+    ],
+    [
+      "You've already saved four. Only six more to go!",
+      10.02
+    ],
+    [
+      "What's a smaller goal you could reach along the way?",
+      15.02
+    ]
+  ],
+  "reinvest": [
+    [
+      "A baker uses some of today's profit to buy another tray.",
+      0.0
+    ],
+    [
+      "Tomorrow, the baker can bake more cookies at once.",
+      4.94
+    ],
+    [
+      "That's reinvesting. You're putting money back into your business to help it grow.",
+      10.04
+    ],
+    [
+      "What could you buy that would help you waste less?",
+      16.0
+    ]
+  ],
+  "giving": [
+    [
+      "You made five dollars in profit, and you'd like to help someone.",
+      0.0
+    ],
+    [
+      "You might choose to give one dollar to a cause you care about.",
+      5.82
+    ],
+    [
+      "You can give your time, too. Helping a neighbor counts.",
+      11.82
+    ],
+    [
+      "What cause matters most to you?",
+      16.82
+    ]
+  ],
+  "emergency": [
+    [
+      "A gust of wind tears your sign in half.",
+      0.0
+    ],
+    [
+      "Luckily, you saved four dollars for surprises. You can replace the sign.",
+      5.0
+    ],
+    [
+      "Money set aside for unexpected costs is called a reserve.",
+      11.0
+    ],
+    [
+      "What surprise would be hardest for your shop to handle?",
+      16.0
+    ]
+  ],
+  "opportunity": [
+    [
+      "You've got one free hour. You could bake, or go for a bike ride.",
+      0.0
+    ],
+    [
+      "If you choose baking, you give up the bike ride.",
+      6.0
+    ],
+    [
+      "The next best thing you give up is called your opportunity cost.",
+      11.0
+    ],
+    [
+      "Think about your next purchase. What else could that money do?",
+      16.98
+    ]
+  ],
+  "wait": [
+    [
+      "A book you really want costs six dollars.",
+      0.0
+    ],
+    [
+      "There's also a two-dollar treat you can buy right now.",
+      4.0
+    ],
+    [
+      "If you skip the treat, you're two dollars closer to the book.",
+      9.0
+    ],
+    [
+      "What's something you think is worth waiting for?",
+      15.0
+    ]
+  ],
+  "price": [
+    [
+      "How do you decide what to charge?",
+      0.0
+    ],
+    [
+      "Imagine you sell a bracelet for three dollars. The beads cost one dollar.",
+      3.82
+    ],
+    [
+      "That leaves two dollars to cover other costs and profit. What will customers pay?",
+      9.82
+    ],
+    [
+      "How could you test a price fairly?",
+      15.82
+    ]
+  ],
+  "supplier": [
+    [
+      "A supplier sells you the things you need for your business.",
+      0.0
+    ],
+    [
+      "One supplier wants five dollars for paper, plus two for delivery.",
+      5.16
+    ],
+    [
+      "Another wants six dollars with delivery included. That second offer saves you a dollar.",
+      10.16
+    ],
+    [
+      "Who could help you compare another offer?",
+      16.3
+    ]
+  ],
+  "demand": [
+    [
+      "It's hot outside. Suddenly everyone's lining up for cold drinks.",
+      0.0
+    ],
+    [
+      "At the same price, more people want to buy. Demand has gone up.",
+      5.0
+    ],
+    [
+      "Demand means how much people are willing and able to buy at a price.",
+      10.9
+    ],
+    [
+      "What could change demand for your product?",
+      17.0
+    ]
+  ],
+  "growth": [
+    [
+      "Last week you filled three orders at three dollars each.",
+      0.0
+    ],
+    [
+      "That's nine dollars in sales. This week you filled four orders and made twelve in sales.",
+      5.0
+    ],
+    [
+      "Sales can grow with more orders, or when customers spend more per order.",
+      12.0
+    ],
+    [
+      "What would one more order cost you?",
+      18.04
+    ]
+  ],
+  "improve": [
+    [
+      "Someone says the handle on your bag feels a little weak.",
+      0.0
+    ],
+    [
+      "You try a stronger handle on just one bag.",
+      4.82
+    ],
+    [
+      "Now you can test the improvement before you change every bag you make.",
+      9.82
+    ],
+    [
+      "What would your customers notice first?",
+      15.78
+    ]
+  ],
+  "satisfaction": [
+    [
+      "Your customer expects a clean, dry car.",
+      0.0
+    ],
+    [
+      "They come back and spot streaks of water on the window.",
+      4.14
+    ],
+    [
+      "Customer satisfaction is about how well you meet those expectations.",
+      9.14
+    ],
+    [
+      "What could you do to make things right?",
+      14.12
+    ]
+  ],
+  "repeat": [
+    [
+      "Ten people try your lemonade. Three come back the next day.",
+      0.0
+    ],
+    [
+      "Those three are repeat customers. They chose to buy from you again.",
+      4.88
+    ],
+    [
+      "Ask what they liked. Their answers can help you decide what to keep doing.",
+      11.02
+    ],
+    [
+      "What makes you go back to a favorite shop?",
+      16.96
+    ]
+  ],
+  "ads": [
+    [
+      "Imagine a sign that says, fresh cookies, two dollars a bag.",
+      0.0
+    ],
+    [
+      "You know what the shop sells and what it costs.",
+      4.94
+    ],
+    [
+      "That's advertising. It helps people discover what you're offering.",
+      10.06
+    ],
+    [
+      "What's a promise you could keep every single time?",
+      14.96
+    ]
+  ],
+  "inventory": [
+    [
+      "You make eight cards and lay them out on a table.",
+      0.0
+    ],
+    [
+      "Three sell before lunch. How many are left?",
+      4.82
+    ],
+    [
+      "Five! Your inventory is the stock you have ready to use or sell.",
+      8.82
+    ],
+    [
+      "Which of your supplies could spoil if you kept them too long?",
+      14.82
+    ]
+  ],
+  "experiment": [
+    [
+      "You try a new sign, hoping to get more orders.",
+      0.0
+    ],
+    [
+      "It rains all day. You don't get a single extra order.",
+      5.0
+    ],
+    [
+      "Was it the sign, or the rain? Even a disappointing test can teach you something.",
+      10.0
+    ],
+    [
+      "What would you keep the same next time?",
+      16.96
+    ]
+  ],
+  "tax": [
+    [
+      "Have you ever seen sales tax at the bottom of a receipt?",
+      0.0
+    ],
+    [
+      "In some places, the seller collects a tax when you buy something.",
+      6.0
+    ],
+    [
+      "Taxes are required payments that help governments pay for public services.",
+      11.96
+    ],
+    [
+      "Who could help you check the rules where you live?",
+      16.94
+    ]
+  ],
+  "bank": [
+    [
+      "Imagine you put ten dollars into a savings account.",
+      0.0
+    ],
+    [
+      "Putting money in is called making a deposit.",
+      5.06
+    ],
+    [
+      "Banks offer accounts to hold and move money. They may also lend money.",
+      9.06
+    ],
+    [
+      "What would you ask a bank about fees?",
+      15.16
+    ]
+  ],
+  "interest": [
+    [
+      "Some savings accounts pay you interest. Borrowing can cost you interest, too.",
+      0.0
+    ],
+    [
+      "Imagine saving a hundred dollars at five percent simple interest per year.",
+      5.82
+    ],
+    [
+      "After one year, you've earned five dollars in interest.",
+      11.82
+    ],
+    [
+      "What might happen to a debt if you wait to pay it back?",
+      16.82
+    ]
+  ],
+  "inflation": [
+    [
+      "The same basket of groceries used to cost ten dollars.",
+      0.0
+    ],
+    [
+      "Now it costs eleven. That's a ten percent increase for that basket.",
+      5.0
+    ],
+    [
+      "When prices in general rise over time, we call it inflation.",
+      11.0
+    ],
+    [
+      "Which prices would you keep an eye on every month?",
+      16.0
+    ]
+  ],
+  "debt": [
+    [
+      "Debt is money you owe someone.",
+      0.0
+    ],
+    [
+      "Say you borrow five dollars, with no interest or fees.",
+      4.0
+    ],
+    [
+      "You pay back two. That leaves three dollars you still owe.",
+      9.0
+    ],
+    [
+      "How would you plan to repay it during a slow week?",
+      14.02
+    ]
+  ],
+  "credit": [
+    [
+      "Credit lets you borrow now and pay later, under rules you agree to.",
+      0.0
+    ],
+    [
+      "When you use a credit card, you'll get a bill.",
+      6.0
+    ],
+    [
+      "You may owe interest, too. It helps to know the full cost up front.",
+      11.08
+    ],
+    [
+      "What would you want to check before borrowing?",
+      17.0
+    ]
+  ],
+  "invest": [
+    [
+      "You could buy a new tool to help you work faster.",
+      0.0
+    ],
+    [
+      "It might save you hours. Or it might sit on a shelf.",
+      4.82
+    ],
+    [
+      "An investment uses resources today for a possible benefit later. There's no guarantee.",
+      10.82
+    ],
+    [
+      "How could you find out whether that tool is worth buying?",
+      16.82
+    ]
+  ],
+  "stock": [
+    [
+      "A share of stock represents part ownership of a company.",
+      0.0
+    ],
+    [
+      "Imagine the whole company is divided into ten equal shares.",
+      4.88
+    ],
+    [
+      "If you own one share, you own ten percent of the company.",
+      10.0
+    ],
+    [
+      "How is that different from lending the company money?",
+      15.96
+    ]
+  ],
+  "ownership": [
+    [
+      "You and a friend each own half of a shop.",
+      0.0
+    ],
+    [
+      "That gives you both a say in how the shop runs.",
+      5.06
+    ],
+    [
+      "Ownership comes with rights and responsibilities. Who's going to keep the records?",
+      10.0
+    ],
+    [
+      "Which decisions should the two of you make together?",
+      15.98
+    ]
+  ],
+  "risk": [
+    [
+      "You could make a huge batch of lemonade tomorrow.",
+      0.0
+    ],
+    [
+      "But what if it rains? You might not sell enough before it spoils.",
+      5.0
+    ],
+    [
+      "That's risk. Things can turn out differently than you hoped, and you could lose money.",
+      10.98
+    ],
+    [
+      "How small could you make your first batch?",
+      18.0
+    ]
+  ]
+}

@@ -1,8 +1,8 @@
 // Public app shell and immutable educational assets only.
-const bucket = "kidcapital-lessons-v1";
+const bucket = "kidcapital-lessons-v2";
 const publicPages = new Set(["/", "/practice", "/game"]);
 const publicAssets =
-  /^\/(?:static\/(?:js|css|media)\/[^/]+\.(?:js|css|woff2?)|logo\.svg|stand(?:-wide)?\.svg|manifest\.json|icon-\d+\.png)$/;
+  /^\/(?:static\/voice\/[a-z0-9-]+\.mp3|static\/(?:js|css|media)\/[^/]+\.(?:js|css|woff2?)|logo\.svg|stand(?:-wide)?\.svg|manifest\.json|icon-\d+\.png)$/;
 self.addEventListener("install", (event) =>
   event.waitUntil(
     (async () => {
@@ -87,6 +87,54 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (url.search || !publicAssets.test(url.pathname)) return;
+  // Audio players request byte ranges. Cache the complete, small lesson on
+  // first play and serve proper slices, including when offline.
+  if (url.pathname.startsWith("/static/voice/")) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(bucket);
+        let full = await cache.match(url.href);
+        if (!full) {
+          full = await fetch(url.href, { credentials: "omit" });
+          if (
+            full.status !== 200 ||
+            !full.headers.get("content-type")?.startsWith("audio/")
+          )
+            return full;
+          try {
+            await cache.put(url.href, full.clone());
+          } catch {
+            /* playback still works when storage is full */
+          }
+        }
+        const range = req.headers.get("range");
+        if (!range) return full;
+        const m = /^bytes=(\d+)-(\d*)$/.exec(range);
+        if (!m) return full;
+        const data = await full.arrayBuffer();
+        const from = Number(m[1]),
+          to = m[2]
+            ? Math.min(Number(m[2]), data.byteLength - 1)
+            : data.byteLength - 1;
+        if (from > to)
+          return new Response(null, {
+            status: 416,
+            headers: { "Content-Range": "bytes */" + data.byteLength },
+          });
+        return new Response(data.slice(from, to + 1), {
+          status: 206,
+          headers: {
+            "Content-Type": full.headers.get("content-type"),
+            "Content-Length": String(to - from + 1),
+            "Accept-Ranges": "bytes",
+            "Content-Range": "bytes " + from + "-" + to + "/" + data.byteLength,
+          },
+        });
+      })(),
+    );
+    return;
+  }
+  if (req.headers.has("range")) return;
   event.respondWith(
     (async () => {
       const cache = await caches.open(bucket),

@@ -162,8 +162,9 @@ export default function Welcome() {
   const [qty, setQty] = useState(5);
   const profit = qty * 2 - 6;
   useEffect(() => {
-    if (window.location.hash === "#ideas")
-      document.getElementById("ideas").scrollIntoView();
+    const section = window.location.hash.slice(1);
+    if (["ideas", "founders"].includes(section))
+      document.getElementById(section)?.scrollIntoView();
   }, []);
   return (
     <div className="kc welcome front">

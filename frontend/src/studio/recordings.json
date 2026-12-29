@@ -1,0 +1,2897 @@
+{
+  "We use money to pay for things and keep track of value. A baker takes $2 for a bun.": [
+    "gloss0-0",
+    0.0,
+    7.74
+  ],
+  "Currency is a system of money used in a place. The United States uses dollars. Japan uses yen.": [
+    "gloss0-0",
+    7.74,
+    15.8
+  ],
+  "Each US coin or bill has a value. A dollar is 100 cents. Four quarters worth 25 cents each equal a $1 bill.": [
+    "gloss0-0",
+    15.8,
+    25.8
+  ],
+  "Change is what the seller gives back after you pay extra. Give $5 for a $3 snack and get $2 back.": [
+    "gloss0-0",
+    25.8,
+    35.74
+  ],
+  "Countries can choose their own money or share it. France and Spain share the euro. Japan uses yen.": [
+    "gloss0-0",
+    35.74,
+    43.82
+  ],
+  "People have traded goods, shells, coins and more. A fisher might swap a fish for bread. That is barter.": [
+    "gloss0-0",
+    43.82,
+    51.76
+  ],
+  "A need is essential. A want is something extra. Clean water is a need. A fancy bottle can be a want.": [
+    "gloss0-6",
+    0.0,
+    9.04
+  ],
+  "Money works because people expect others to accept it. A store takes a dollar because it can spend that dollar too.": [
+    "gloss0-6",
+    9.04,
+    18.1
+  ],
+  "A paid job is work you do for someone for money. You agree to sweep a porch for $4.": [
+    "gloss0-6",
+    18.1,
+    25.98
+  ],
+  "A business offers goods or services to customers. A small stand sells fruit and pays for supplies.": [
+    "gloss0-6",
+    25.98,
+    32.94
+  ],
+  "An entrepreneur starts a business and tries ideas. Jo tests two card designs before buying more paper.": [
+    "gloss0-6",
+    32.94,
+    40.14
+  ],
+  "A product is something you sell. A service is work you do. A cookie is a product. Washing a car is a service.": [
+    "gloss0-6",
+    40.14,
+    49.24
+  ],
+  "A useful business makes something easier for someone. A neighbor cannot carry a bin. A helper moves it.": [
+    "gloss12-0",
+    0.0,
+    7.82
+  ],
+  "A customer buys your product or service. A parent buys a card for a friend. The parent is your customer.": [
+    "gloss12-0",
+    7.82,
+    15.78
+  ],
+  "Value is how useful something is to someone for its price. A dry towel can be valuable after a swim.": [
+    "gloss12-0",
+    15.78,
+    23.82
+  ],
+  "You can earn by selling things or doing paid work. Sam earns $3 per visit for watering plants.": [
+    "gloss12-0",
+    23.82,
+    31.8
+  ],
+  "Sales here count money customers actually paid. Five cups at $2 each bring in $10.": [
+    "gloss12-0",
+    31.8,
+    38.82
+  ],
+  "Expenses are business costs you pay. Pay $3 for lemons and $2 for cups. Expenses total $5.": [
+    "gloss12-0",
+    38.82,
+    46.82
+  ],
+  "Profit is what remains after refunds and expenses. A negative result is a loss. Sales of $20 less $8 in expenses leave $12 profit.": [
+    "gloss12-6",
+    0.0,
+    10.98
+  ],
+  "Startup costs help you open your business. You pay $12 once to build a sign.": [
+    "gloss12-6",
+    10.98,
+    17.88
+  ],
+  "Gross sales come before deductions. Net sales take off refunds and discounts. You collect $10 and return $2. Net sales are $8.": [
+    "gloss12-6",
+    17.88,
+    27.94
+  ],
+  "Fixed costs stay the same over a range. Variable costs change with quantity. A table costs $5 a day. Each cup adds 10 cents.": [
+    "gloss12-6",
+    27.94,
+    37.88
+  ],
+  "Share a batch cost across the usable items it makes. A $6 batch makes 3 bags. Each costs $2.": [
+    "gloss12-6",
+    37.88,
+    47.0
+  ],
+  "Margin shows how much profit stays from each sales dollar. Keep $2 of $10 in net sales. Your margin is 20%.": [
+    "gloss12-6",
+    47.0,
+    57.18
+  ],
+  "At break-even, sales cover all costs. A $3 cup costs $1 more to make. Five cups cover a $10 sign.": [
+    "gloss24-0",
+    0.0,
+    8.8
+  ],
+  "Cash flow tracks when money comes in and goes out. Pay $5 today and collect $8 tomorrow. You need money today.": [
+    "gloss24-0",
+    8.8,
+    17.82
+  ],
+  "A report groups sales, refunds and expenses for the same dates. This week $15 sold minus $2 refunded minus $4 spent leaves $9.": [
+    "gloss24-0",
+    17.82,
+    28.82
+  ],
+  "Savings are money you choose to keep for later. Put $2 of $5 aside. You have $3 unassigned.": [
+    "gloss24-0",
+    28.82,
+    37.78
+  ],
+  "Spending means paying money for something. You have $6 and buy a $2 notebook. You have $4 left.": [
+    "gloss24-0",
+    37.78,
+    46.82
+  ],
+  "A budget gives your money jobs before you spend it. Plan $3 for supplies and $2 to save from $5.": [
+    "gloss24-0",
+    46.82,
+    55.82
+  ],
+  "A goal names what you want and how much it costs. A tool costs $10. With $4 saved you need $6 more.": [
+    "gloss24-6",
+    0.0,
+    10.0
+  ],
+  "Reinvesting puts money back into the business. A baker uses profit for a new tray.": [
+    "gloss24-6",
+    10.0,
+    16.96
+  ],
+  "Giving means freely sharing time or money to help. A family chooses to give $1 of a $5 profit.": [
+    "gloss24-6",
+    16.96,
+    26.0
+  ],
+  "A reserve keeps money ready for surprises. A saved $4 can replace a torn sign.": [
+    "gloss24-6",
+    26.0,
+    33.0
+  ],
+  "Choosing one thing can mean giving up another. You have one hour. Baking means missing a bike ride.": [
+    "gloss24-6",
+    33.0,
+    41.0
+  ],
+  "Sometimes you wait for something you value more. Skip a $2 treat to get closer to a $6 book.": [
+    "gloss24-6",
+    41.0,
+    50.18
+  ],
+  "A price should consider costs and what buyers value. A $3 item with $1 extra cost leaves $2 before fixed costs.": [
+    "gloss36-0",
+    0.0,
+    9.82
+  ],
+  "A supplier provides what you need to make or sell things. $5 plus $2 delivery costs more than $6 delivered.": [
+    "gloss36-0",
+    9.82,
+    18.84
+  ],
+  "Demand describes how much people are willing and able to buy at a price. On a hot afternoon more people may want cold drinks.": [
+    "gloss36-0",
+    18.84,
+    28.82
+  ],
+  "Sales can grow through more units sold or a higher average price. Four orders at $3 bring in $12 instead of $9 for three.": [
+    "gloss36-0",
+    28.82,
+    39.8
+  ],
+  "A small change can help a product work better. A maker tests a stronger handle on one bag.": [
+    "gloss36-0",
+    39.8,
+    47.76
+  ],
+  "Satisfaction describes how well you met customer expectations. A customer expected a dry car but found water spots.": [
+    "gloss36-0",
+    47.76,
+    55.82
+  ],
+  "A repeat customer comes back to buy again. Three of ten buyers return for another visit.": [
+    "gloss36-6",
+    0.0,
+    7.02
+  ],
+  "Advertising tells potential customers about your offer. A sign says fresh cookies, $2 a bag.": [
+    "gloss36-6",
+    7.02,
+    14.0
+  ],
+  "Inventory is the stock you have ready to use or sell. Make 8 cards and sell 3. You have 5 left.": [
+    "gloss36-6",
+    14.0,
+    23.02
+  ],
+  "A test that misses its goal can still teach you something. A new sign brought no extra orders on a rainy day.": [
+    "gloss36-6",
+    23.02,
+    31.9
+  ],
+  "Taxes are payments required by governments to fund public services. Some places collect sales tax on a purchase.": [
+    "gloss36-6",
+    31.9,
+    39.98
+  ],
+  "Banks offer accounts to hold and move money and may lend money. A family deposits $10 in a savings account.": [
+    "gloss36-6",
+    39.98,
+    49.18
+  ],
+  "Interest is money charged for borrowing or earned on some savings. At 5% simple interest, $100 earns $5 in one year.": [
+    "gloss48-0",
+    0.0,
+    9.8
+  ],
+  "Inflation means prices in general rise over time. If a typical basket goes from $10 to $11, it costs 10% more.": [
+    "gloss48-0",
+    9.8,
+    19.66
+  ],
+  "Debt is money you owe. Borrow $5 and repay $2 with no fees. You owe $3.": [
+    "gloss48-0",
+    19.66,
+    27.82
+  ],
+  "Credit lets you borrow now and repay later under agreed rules. A credit card purchase creates a bill to pay.": [
+    "gloss48-0",
+    27.82,
+    35.76
+  ],
+  "An investment uses resources now for a possible future benefit. A new tool might save time or might sit unused.": [
+    "gloss48-0",
+    35.76,
+    43.8
+  ],
+  "A stock share represents part ownership of a company. An owner of 1 of 10 equal shares owns 10%.": [
+    "gloss48-0",
+    43.8,
+    51.78
+  ],
+  "Ownership gives someone rights and responsibilities over an asset. Two equal owners each hold half of a shop.": [
+    "gloss48-6",
+    0.0,
+    8.04
+  ],
+  "Risk is the chance that a result differs from what you hoped, including loss. A large batch may go unsold and spoil.": [
+    "gloss48-6",
+    8.04,
+    17.22
+  ],
+  "Serve cool drinks to thirsty neighbors. Check permits and food safety. Measure leftovers after one small pitcher": [
+    "idea0-0",
+    0.0,
+    6.82
+  ],
+  "Bake snacks for families. Handle the oven and label allergens. Ask family to compare two textures": [
+    "idea0-0",
+    6.82,
+    13.82
+  ],
+  "Make sensory toys for supervised play. Check ingredients and small parts. Test one sealed jar overnight": [
+    "idea0-0",
+    13.82,
+    20.82
+  ],
+  "Paint garden gifts for plant lovers. Check paint safety. Test a design in a flowerpot": [
+    "idea0-0",
+    20.82,
+    27.82
+  ],
+  "Design greetings for birthdays. Supervise cutting and sales. Show two samples to relatives": [
+    "idea0-0",
+    27.82,
+    33.82
+  ],
+  "Arrange bouquets for gift buyers. Choose safe plants and handle shears. Time how long one bouquet lasts": [
+    "idea0-0",
+    33.82,
+    40.82
+  ],
+  "Organize toys for families. Stay present and avoid chemicals. Sort one shelf together": [
+    "idea0-6",
+    0.0,
+    6.0
+  ],
+  "Make page markers for readers. Help with tools. Test a marker for a week": [
+    "idea0-6",
+    6.0,
+    12.0
+  ],
+  "Move weekly bins for familiar neighbors. Walk the route and check traffic. Practice at your own home": [
+    "idea0-6",
+    12.0,
+    19.0
+  ],
+  "Tidy yards for neighbors. Handle machinery and inspect the yard. Time one small patch": [
+    "idea0-6",
+    19.0,
+    25.0
+  ],
+  "Exercise familiar pets for busy owners. Approve the dog and join every walk. Walk a family dog with an adult": [
+    "idea0-6",
+    25.0,
+    33.0
+  ],
+  "Hand wash cars for families. Park safely and check runoff rules. Measure water used on one car": [
+    "idea0-6",
+    33.0,
+    39.98
+  ],
+  "Clear a short path for neighbors. Check weather and help lift. Clear one safe step together": [
+    "idea0-12",
+    0.0,
+    7.02
+  ],
+  "Help familiar pet owners with feeding. Stay present and handle medicines. Follow a family feeding checklist": [
+    "idea0-12",
+    7.02,
+    14.2
+  ],
+  "Practice a skill with younger learners. Arrange and supervise lessons. Teach one puzzle to family": [
+    "idea14-0",
+    0.0,
+    6.82
+  ],
+  "Show relatives simple device features. Keep passwords and private files away. Demonstrate font size changes": [
+    "idea14-0",
+    6.82,
+    13.8
+  ],
+  "Create short educational clips for families. Keep recordings private and approve content. Film a tabletop math tip": [
+    "idea14-0",
+    13.8,
+    20.82
+  ],
+  "Make treat boxes for celebrations. Handle heat, permits and allergy checks. Compare two package sizes": [
+    "idea14-0",
+    20.82,
+    27.82
+  ],
+  "Make bracelets for gift buyers. Supervise tools and small parts. Test one knot for strength": [
+    "idea14-0",
+    27.82,
+    34.82
+  ],
+  "Photograph products for makers. Review privacy and image permissions. Compare two lighting setups": [
+    "idea14-0",
+    34.82,
+    40.82
+  ],
+  "Print useful objects for organizers. Operate printer and provide ventilation. Prototype one tiny hook": [
+    "idea14-6",
+    0.0,
+    6.0
+  ],
+  "Draw digital artwork for gift buyers. Manage files and contact. Sketch one original animal": [
+    "idea14-6",
+    6.0,
+    12.0
+  ],
+  "Design sneaker patterns for fans. Check materials and protect surfaces. Compare two paper designs": [
+    "idea14-6",
+    12.0,
+    17.98
+  ],
+  "Make custom labels for notebooks. Handle cutting tools. Test a label on scrap paper": [
+    "idea14-6",
+    17.98,
+    24.08
+  ],
+  "Print decorative letters for desks. Operate the printer and provide ventilation. Compare two sizes of one initial": [
+    "idea14-6",
+    24.08,
+    30.92
+  ],
+  "Make woven gifts for families. Help with scissors. Time one woven coaster": [
+    "idea14-6",
+    30.92,
+    37.06
+  ],
+  "Design simple signs for local clubs. Approve client contact and licensed assets. Test a sign from across a room": [
+    "idea14-12",
+    0.0,
+    8.12
+  ],
+  "Illustrator. Tell a story in pictures. Sketch emotions. Draw the same face three ways": [
+    "path0-0",
+    0.0,
+    5.64
+  ],
+  "Architect. Plan spaces for people. Scale and geometry. Draw a room on a square grid": [
+    "path0-0",
+    5.64,
+    12.8
+  ],
+  "Fashion designer. Create clothing and shoes. Colors and patterns. Sketch a shoe for rainy weather": [
+    "path0-0",
+    12.8,
+    19.66
+  ],
+  "Animator. Make still drawings move. Timing. Make a bouncing ball flipbook": [
+    "path0-0",
+    19.66,
+    24.78
+  ],
+  "Graphic designer. Make messages easy to read. Typography. Design a two-color price sign": [
+    "path0-0",
+    24.78,
+    30.7
+  ],
+  "Interior designer. Arrange welcoming rooms. Space planning. Try two layouts with paper furniture": [
+    "path0-0",
+    30.7,
+    36.76
+  ],
+  "3D artist. Build digital shapes. Perspective. Sketch a toy from three angles": [
+    "path0-6",
+    0.0,
+    5.9
+  ],
+  "Mural artist. Create art for shared spaces. Composition. Paint a tiny paper mural": [
+    "path0-6",
+    5.9,
+    12.02
+  ],
+  "Product designer. Improve everyday objects. Prototyping. Fold a paper phone stand": [
+    "path0-6",
+    12.02,
+    17.0
+  ],
+  "Civil engineer. Design bridges and roads. Testing strength. Compare flat and folded paper bridges": [
+    "path0-6",
+    17.0,
+    22.94
+  ],
+  "Carpenter. Build useful objects. Measurement. Draw a shelf with measurements": [
+    "path0-6",
+    22.94,
+    27.94
+  ],
+  "Teacher. Help someone learn. Explanation. Teach a friend a math trick": [
+    "path0-6",
+    27.94,
+    33.0
+  ],
+  "Community organizer. Connect neighbors with help. Planning. Make a family help calendar": [
+    "path0-12",
+    0.0,
+    5.92
+  ],
+  "Baker. Create consistent batches. Fractions. Halve a recipe with an adult": [
+    "path0-12",
+    5.92,
+    11.24
+  ],
+  "Food scientist. Study flavor and texture. Observation. Compare two safe fruit textures with an adult": [
+    "path14-0",
+    0.0,
+    6.86
+  ],
+  "Software developer. Build tools for people. Logic. Write instructions for a pretend robot": [
+    "path14-0",
+    6.86,
+    12.96
+  ],
+  "Fabrication technician. Turn digital models into parts. Spatial reasoning. Measure a replacement game piece": [
+    "path14-0",
+    12.96,
+    18.86
+  ],
+  "Dog trainer. Teach safe routines. Patience. Design a pet routine with an adult": [
+    "path14-0",
+    18.86,
+    24.88
+  ],
+  "Animal care technician. Track eating and movement. Observation. Draw a pet care checklist": [
+    "path14-0",
+    24.88,
+    30.84
+  ],
+  "Coach. Plan safe practice drills. Communication. Sketch a simple warm-up": [
+    "path14-0",
+    30.84,
+    35.86
+  ],
+  "Sports analyst. Study performance data. Ratios. Count baskets in ten tries": [
+    "path14-6",
+    0.0,
+    4.96
+  ],
+  "Portrait photographer. Capture expressions. Lighting. Photograph a toy beside a window": [
+    "path14-6",
+    4.96,
+    9.92
+  ],
+  "Film editor. Arrange scenes into stories. Sequencing. Tell a story with three stills": [
+    "path14-6",
+    9.92,
+    15.9
+  ],
+  "Jewelry designer. Make wearable patterns. Symmetry. Draw a repeating bracelet pattern": [
+    "path14-6",
+    15.9,
+    20.98
+  ],
+  "Floral designer. Arrange flowers. Color balance. Make a paper bouquet": [
+    "path14-6",
+    20.98,
+    25.96
+  ],
+  "Researcher. Test ideas fairly. Comparing evidence. Time two paper airplane shapes": [
+    "path14-6",
+    25.96,
+    30.92
+  ],
+  "Accountant. Check where money goes. Arithmetic. Balance a pretend shop receipt": [
+    "path14-12",
+    0.0,
+    5.22
+  ],
+  "What can pay for a bun? Two dollars or A smile": [
+    "quiz0-0",
+    0.0,
+    4.82
+  ],
+  "You get $3 for a job. What can you save? The job or The $3": [
+    "quiz0-0",
+    4.82,
+    11.82
+  ],
+  "Which is a currency? Bread or Yen": [
+    "quiz0-0",
+    11.82,
+    15.82
+  ],
+  "Which two prices use the same currency? $3 USD and $4 USD or €3 and $4 USD": [
+    "quiz0-0",
+    15.82,
+    24.82
+  ],
+  "Two quarters make how many cents? 25 or 50": [
+    "quiz0-0",
+    24.82,
+    28.82
+  ],
+  "A dime is 10 cents. How many dimes make $1? 100 or 10": [
+    "quiz0-0",
+    28.82,
+    34.82
+  ],
+  "🪙 + 🪙. How many pennies? 3 or 2": [
+    "quiz0-6",
+    0.0,
+    5.0
+  ],
+  "🪙 🪙 🪙. Count the pennies. 1 or 3": [
+    "quiz0-6",
+    5.0,
+    11.0
+  ],
+  "How many quarters make $3? 9 or 12": [
+    "quiz0-6",
+    11.0,
+    15.0
+  ],
+  "A $5 bill and 8 quarters total what? $7 or $13": [
+    "quiz0-6",
+    15.0,
+    21.0
+  ],
+  "Pay $5 for a $4 card. Change? $1 or $9": [
+    "quiz0-6",
+    21.0,
+    27.0
+  ],
+  "Pay $10 for a $7 toy. Change? $3 or $7": [
+    "quiz0-6",
+    27.0,
+    33.0
+  ],
+  "Pay 3 coins for a 2-coin toy. Change? 2 or 1": [
+    "quiz0-12",
+    0.0,
+    5.0
+  ],
+  "Pay 4 coins for a 2-coin card. Change? 2 or 4": [
+    "quiz0-12",
+    5.0,
+    10.0
+  ],
+  "Pay $10 for a $6.75 book. Change? $3.25 or $4.25": [
+    "quiz0-12",
+    10.0,
+    21.0
+  ],
+  "A $12.20 order paid with $20. Change? $7.80 or $8.20": [
+    "quiz0-12",
+    21.0,
+    31.0
+  ],
+  "Can two countries share money? Yes or Never": [
+    "quiz0-12",
+    31.0,
+    35.0
+  ],
+  "Is one yen always worth one euro? No or Yes": [
+    "quiz0-12",
+    35.0,
+    40.18
+  ],
+  "Which is barter? Trade fruit for rice or Pay with coins": [
+    "quiz1-0",
+    0.0,
+    4.82
+  ],
+  "A payment by phone can move what? Only metal coins or Money in accounts": [
+    "quiz1-0",
+    4.82,
+    10.82
+  ],
+  "On a hot day, what comes first? Water or Stickers": [
+    "quiz1-0",
+    10.82,
+    15.82
+  ],
+  "Your stand needs clean cups. What can wait? Clean cups or A glitter sign": [
+    "quiz1-0",
+    15.82,
+    21.82
+  ],
+  "What helps money work? Its color or Trust": [
+    "quiz1-0",
+    21.82,
+    25.82
+  ],
+  "Can you pay any store with a homemade ticket? No or Always": [
+    "quiz1-0",
+    25.82,
+    31.82
+  ],
+  "What is the job? Sweeping or The broom": [
+    "quiz1-6",
+    0.0,
+    4.0
+  ],
+  "A neighbor offers $6 for two visits. What should you agree on first? Your favorite color or Tasks and pay": [
+    "quiz1-6",
+    4.0,
+    13.0
+  ],
+  "Which is a business activity? Selling apples or Eating a snack": [
+    "quiz1-6",
+    13.0,
+    18.0
+  ],
+  "A repair shop earns money by doing what? Fixing bikes or Owning tools": [
+    "quiz1-6",
+    18.0,
+    24.0
+  ],
+  "Who starts the shop? Customer or Entrepreneur": [
+    "quiz1-6",
+    24.0,
+    28.0
+  ],
+  "What reduces the risk of wasted stock? A small test or Buying in bulk first": [
+    "quiz1-6",
+    28.0,
+    34.94
+  ],
+  "Which is a product? A card or Dog walking": [
+    "quiz1-12",
+    0.0,
+    3.96
+  ],
+  "Which is a service? Tutoring or A bracelet": [
+    "quiz1-12",
+    3.96,
+    8.04
+  ],
+  "What helps a busy pet owner? Walking their dog or A new poster": [
+    "quiz1-12",
+    8.04,
+    14.04
+  ],
+  "A reader loses their page. What might help? A bookmark or A larger bag": [
+    "quiz1-12",
+    14.04,
+    20.06
+  ],
+  "Who is the customer? The buyer or The seller": [
+    "quiz1-12",
+    20.06,
+    23.94
+  ],
+  "Who might need tutoring? Someone buying gas or Someone learning math": [
+    "quiz1-12",
+    23.94,
+    29.06
+  ],
+  "What adds value on a rainy day? A heavier box or A dry cover": [
+    "quiz1-18",
+    0.0,
+    6.0
+  ],
+  "Why might someone pay for delivery? It saves time or It adds a wait": [
+    "quiz1-18",
+    6.0,
+    12.18
+  ],
+  "You got $6 and spent $2. How many dollars are left?": [
+    "quiz10-0",
+    0.0,
+    5.82
+  ],
+  "You got $4 and spent $1. How many dollars are left?": [
+    "quiz10-0",
+    5.82,
+    11.82
+  ],
+  "One person paid $6. Another promised $3 tomorrow. How many dollars came in today?": [
+    "quiz10-0",
+    11.82,
+    18.82
+  ],
+  "One person paid $5. Another promised $8 tomorrow. How many dollars came in today?": [
+    "quiz10-0",
+    18.82,
+    25.82
+  ],
+  "One person paid $6. Another promised $2 tomorrow. How many dollars came in today?": [
+    "quiz10-0",
+    25.82,
+    32.82
+  ],
+  "One person paid $4. Another promised $1 tomorrow. How many dollars came in today?": [
+    "quiz10-0",
+    32.82,
+    39.82
+  ],
+  "You got $9 and spent $12. How many dollars did you lose?": [
+    "quiz10-6",
+    0.0,
+    6.0
+  ],
+  "You got $8 and spent $15. How many dollars did you lose?": [
+    "quiz10-6",
+    6.0,
+    12.0
+  ],
+  "You got $3 and spent $5. How many dollars did you lose?": [
+    "quiz10-6",
+    12.0,
+    18.02
+  ],
+  "You got $2 and spent $3. How many dollars did you lose?": [
+    "quiz10-6",
+    18.02,
+    24.0
+  ],
+  "You have $13. Next time you need $5 for supplies. How many dollars could you save?": [
+    "quiz10-6",
+    24.0,
+    32.0
+  ],
+  "You have $21. Next time you need $6 for supplies. How many dollars could you save?": [
+    "quiz10-6",
+    32.0,
+    40.0
+  ],
+  "You have $6. Next time you need $2 for supplies. How many dollars could you save?": [
+    "quiz10-12",
+    0.0,
+    8.0
+  ],
+  "You have $4. Next time you need $1 for supplies. How many dollars could you save?": [
+    "quiz10-12",
+    8.0,
+    16.0
+  ],
+  "Same box. A costs $8 plus $4 delivery. B costs $10 plus $1. What is the cheaper total in dollars?": [
+    "quiz10-12",
+    16.0,
+    27.18
+  ],
+  "Same box. A costs $12 plus $1 delivery. B costs $10 plus $5. What is the cheaper total in dollars?": [
+    "quiz11-0",
+    0.0,
+    10.82
+  ],
+  "Setup costs $10. Each sale brings $4 and costs $2. How many sales cover setup?": [
+    "quiz11-0",
+    10.82,
+    18.82
+  ],
+  "Setup costs $13. Each sale brings $5 and costs $2. How many sales cover setup?": [
+    "quiz11-0",
+    18.82,
+    26.7
+  ],
+  "At $4 each, you sell 5 bags. Each costs $1. How many dollars are left?": [
+    "quiz11-0",
+    26.7,
+    33.78
+  ],
+  "At $6 each, you sell 3 bags. Each costs $2. How many dollars are left?": [
+    "quiz11-0",
+    33.78,
+    40.8
+  ],
+  "9 people bought today. 4 were new. How many came back?": [
+    "quiz11-0",
+    40.8,
+    45.8
+  ],
+  "12 people bought today. 9 were new. How many came back?": [
+    "quiz11-6",
+    0.0,
+    4.94
+  ],
+  "Each job takes 25 minutes with travel. How many whole jobs fit in 60 minutes?": [
+    "quiz11-6",
+    4.94,
+    11.94
+  ],
+  "Each job takes 20 minutes with travel. How many whole jobs fit in 75 minutes?": [
+    "quiz11-6",
+    11.94,
+    18.9
+  ],
+  "Help costs $12. Each extra job leaves $4. How many extra jobs cover the help?": [
+    "quiz11-6",
+    18.9,
+    26.02
+  ],
+  "Help costs $16. Each extra job leaves $5. How many extra jobs cover the help?": [
+    "quiz11-6",
+    26.02,
+    33.06
+  ],
+  "You start with $20. You get $6 and pay $12. How many dollars remain?": [
+    "quiz11-6",
+    33.06,
+    40.02
+  ],
+  "You start with $15. You get $4 and pay $10. How many dollars remain?": [
+    "quiz11-12",
+    0.0,
+    7.0
+  ],
+  "12 orders. 8 items ready. Room to deliver 10. How many can you finish?": [
+    "quiz11-12",
+    7.0,
+    13.0
+  ],
+  "7 orders. 13 items ready. Room to deliver 5. How many can you finish?": [
+    "quiz11-12",
+    13.0,
+    19.18
+  ],
+  "What could you trade if nobody had money?": [
+    "quiz12-0",
+    0.0,
+    3.82
+  ],
+  "Which currency would you put on your price sign?": [
+    "quiz12-0",
+    3.82,
+    7.82
+  ],
+  "How many ways could you pay a dollar?": [
+    "quiz12-0",
+    7.82,
+    11.82
+  ],
+  "How could you check the cash drawer?": [
+    "quiz12-0",
+    11.82,
+    15.82
+  ],
+  "How would you compare prices on a trip?": [
+    "quiz12-0",
+    15.82,
+    19.82
+  ],
+  "What makes a good trading token?": [
+    "quiz12-0",
+    19.82,
+    22.82
+  ],
+  "What could your shop do without?": [
+    "quiz12-6",
+    0.0,
+    3.0
+  ],
+  "Would you accept a token only one shop takes?": [
+    "quiz12-6",
+    3.0,
+    7.0
+  ],
+  "Which tasks are safe with adult help?": [
+    "quiz12-6",
+    7.0,
+    11.0
+  ],
+  "What problem does your shop solve?": [
+    "quiz12-6",
+    11.0,
+    14.0
+  ],
+  "What is the smallest test you could run?": [
+    "quiz12-6",
+    14.0,
+    18.0
+  ],
+  "Could you pair a product with a service?": [
+    "quiz12-6",
+    18.0,
+    22.0
+  ],
+  "Who could test your solution safely?": [
+    "quiz12-12",
+    0.0,
+    3.0
+  ],
+  "Who would find your idea useful?": [
+    "quiz12-12",
+    3.0,
+    6.0
+  ],
+  "Which benefit could you show instead of describing?": [
+    "quiz12-12",
+    6.0,
+    10.0
+  ],
+  "Would you rather charge by the hour or by the job?": [
+    "quiz12-12",
+    10.0,
+    15.0
+  ],
+  "Which customers have paid?": [
+    "quiz12-12",
+    15.0,
+    18.0
+  ],
+  "Which purchase could last all week?": [
+    "quiz12-12",
+    18.0,
+    21.0
+  ],
+  "What could change your result tomorrow?": [
+    "quiz12-18",
+    0.0,
+    3.0
+  ],
+  "Which tools could you borrow safely?": [
+    "quiz12-18",
+    3.0,
+    6.0
+  ],
+  "What might make the two numbers differ?": [
+    "quiz12-18",
+    6.0,
+    10.0
+  ],
+  "How many customers can one setup serve?": [
+    "quiz12-18",
+    10.0,
+    14.0
+  ],
+  "What else goes into each item?": [
+    "quiz12-18",
+    14.0,
+    17.0
+  ],
+  "Could a bigger sale leave a smaller share?": [
+    "quiz12-18",
+    17.0,
+    21.0
+  ],
+  "What if customers buy fewer than planned?": [
+    "quiz12-24",
+    0.0,
+    4.0
+  ],
+  "Which bill comes before your next payment?": [
+    "quiz12-24",
+    4.0,
+    8.0
+  ],
+  "Which entry would you double-check?": [
+    "quiz12-24",
+    8.0,
+    11.0
+  ],
+  "What are you saving for?": [
+    "quiz12-24",
+    11.0,
+    14.0
+  ],
+  "Which purchase was worth its price?": [
+    "quiz12-24",
+    14.0,
+    17.0
+  ],
+  "What gets priority if sales are lower?": [
+    "quiz12-24",
+    17.0,
+    21.18
+  ],
+  "What smaller milestone could you reach first?": [
+    "quiz13-0",
+    0.0,
+    3.82
+  ],
+  "What would help you make less waste?": [
+    "quiz13-0",
+    3.82,
+    7.82
+  ],
+  "Which cause matters to you?": [
+    "quiz13-0",
+    7.82,
+    10.82
+  ],
+  "Which surprise would be hardest to handle?": [
+    "quiz13-0",
+    10.82,
+    14.82
+  ],
+  "What is the best alternative to your next purchase?": [
+    "quiz13-0",
+    14.82,
+    18.82
+  ],
+  "What is worth waiting for?": [
+    "quiz13-0",
+    18.82,
+    21.82
+  ],
+  "How could you test a price fairly?": [
+    "quiz13-6",
+    0.0,
+    4.0
+  ],
+  "Who could help you check another quote?": [
+    "quiz13-6",
+    4.0,
+    8.0
+  ],
+  "What might change how much people buy?": [
+    "quiz13-6",
+    8.0,
+    12.0
+  ],
+  "What would one more order cost you?": [
+    "quiz13-6",
+    12.0,
+    15.96
+  ],
+  "What would customers notice first?": [
+    "quiz13-6",
+    15.96,
+    19.0
+  ],
+  "How would you fix a mistake?": [
+    "quiz13-6",
+    19.0,
+    22.0
+  ],
+  "What would make you return?": [
+    "quiz13-12",
+    0.0,
+    3.0
+  ],
+  "What promise can you deliver every time?": [
+    "quiz13-12",
+    3.0,
+    7.0
+  ],
+  "Which supplies might spoil?": [
+    "quiz13-12",
+    7.0,
+    9.98
+  ],
+  "What would you keep the same next time?": [
+    "quiz13-12",
+    9.98,
+    14.0
+  ],
+  "Who could check local rules with you?": [
+    "quiz13-12",
+    14.0,
+    18.0
+  ],
+  "What questions would you ask about fees?": [
+    "quiz13-12",
+    18.0,
+    22.0
+  ],
+  "How might time affect a debt?": [
+    "quiz13-18",
+    0.0,
+    3.0
+  ],
+  "What costs would you track each month?": [
+    "quiz13-18",
+    3.0,
+    7.0
+  ],
+  "How could you plan for a slow sales week?": [
+    "quiz13-18",
+    7.0,
+    11.04
+  ],
+  "What would you check before borrowing?": [
+    "quiz13-18",
+    11.04,
+    14.0
+  ],
+  "What could go wrong with a purchase?": [
+    "quiz13-18",
+    14.0,
+    18.02
+  ],
+  "How does owning a share differ from lending money?": [
+    "quiz13-18",
+    18.02,
+    21.9
+  ],
+  "What decisions should partners make together?": [
+    "quiz13-24",
+    0.0,
+    3.1
+  ],
+  "What limit would make a test safer?": [
+    "quiz13-24",
+    3.1,
+    7.28
+  ],
+  "What can pay for a bun? A smile or Two dollars": [
+    "quiz14-0",
+    0.0,
+    4.82
+  ],
+  "You get $3 for a job. What can you save? The $3 or The job": [
+    "quiz14-0",
+    4.82,
+    11.82
+  ],
+  "Which is a currency? Yen or Bread": [
+    "quiz14-0",
+    11.82,
+    15.82
+  ],
+  "Which two prices use the same currency? €3 and $4 USD or $3 USD and $4 USD": [
+    "quiz14-0",
+    15.82,
+    24.82
+  ],
+  "Two quarters make how many cents? 50 or 25": [
+    "quiz14-0",
+    24.82,
+    28.82
+  ],
+  "A dime is 10 cents. How many dimes make $1? 10 or 100": [
+    "quiz14-0",
+    28.82,
+    34.82
+  ],
+  "🪙 + 🪙. How many pennies? 2 or 3": [
+    "quiz14-6",
+    0.0,
+    5.0
+  ],
+  "How many quarters make $3? 12 or 9": [
+    "quiz14-6",
+    5.0,
+    9.0
+  ],
+  "A $5 bill and 8 quarters total what? $13 or $7": [
+    "quiz14-6",
+    9.0,
+    15.0
+  ],
+  "Pay $5 for a $4 card. Change? $9 or $1": [
+    "quiz14-6",
+    15.0,
+    21.0
+  ],
+  "Pay $10 for a $7 toy. Change? $7 or $3": [
+    "quiz14-6",
+    21.0,
+    27.0
+  ],
+  "Pay 3 coins for a 2-coin toy. Change? 1 or 2": [
+    "quiz14-6",
+    27.0,
+    32.0
+  ],
+  "Pay 4 coins for a 2-coin card. Change? 4 or 2": [
+    "quiz14-12",
+    0.0,
+    5.0
+  ],
+  "Pay $10 for a $6.75 book. Change? $4.25 or $3.25": [
+    "quiz14-12",
+    5.0,
+    16.0
+  ],
+  "A $12.20 order paid with $20. Change? $8.20 or $7.80": [
+    "quiz14-12",
+    16.0,
+    26.0
+  ],
+  "Can two countries share money? Never or Yes": [
+    "quiz14-12",
+    26.0,
+    30.0
+  ],
+  "Is one yen always worth one euro? Yes or No": [
+    "quiz14-12",
+    30.0,
+    35.0
+  ],
+  "Which is barter? Pay with coins or Trade fruit for rice": [
+    "quiz14-12",
+    35.0,
+    40.0
+  ],
+  "🪙 🪙 🪙. Count the pennies. 3 or 1": [
+    "quiz14-18",
+    0.0,
+    6.18
+  ],
+  "A payment by phone can move what? Money in accounts or Only metal coins": [
+    "quiz15-0",
+    0.0,
+    5.82
+  ],
+  "On a hot day, what comes first? Stickers or Water": [
+    "quiz15-0",
+    5.82,
+    10.82
+  ],
+  "Your stand needs clean cups. What can wait? A glitter sign or Clean cups": [
+    "quiz15-0",
+    10.82,
+    16.82
+  ],
+  "What helps money work? Trust or Its color": [
+    "quiz15-0",
+    16.82,
+    20.82
+  ],
+  "Can you pay any store with a homemade ticket? Always or No": [
+    "quiz15-0",
+    20.82,
+    26.82
+  ],
+  "What is the job? The broom or Sweeping": [
+    "quiz15-0",
+    26.82,
+    30.82
+  ],
+  "A neighbor offers $6 for two visits. What should you agree on first? Tasks and pay or Your favorite color": [
+    "quiz15-6",
+    0.0,
+    8.96
+  ],
+  "Which is a business activity? Eating a snack or Selling apples": [
+    "quiz15-6",
+    8.96,
+    14.0
+  ],
+  "A repair shop earns money by doing what? Owning tools or Fixing bikes": [
+    "quiz15-6",
+    14.0,
+    19.98
+  ],
+  "Who starts the shop? Entrepreneur or Customer": [
+    "quiz15-6",
+    19.98,
+    24.0
+  ],
+  "What reduces the risk of wasted stock? Buying in bulk first or A small test": [
+    "quiz15-6",
+    24.0,
+    31.0
+  ],
+  "Which is a product? Dog walking or A card": [
+    "quiz15-6",
+    31.0,
+    35.0
+  ],
+  "Which is a service? A bracelet or Tutoring": [
+    "quiz15-12",
+    0.0,
+    4.0
+  ],
+  "What helps a busy pet owner? A new poster or Walking their dog": [
+    "quiz15-12",
+    4.0,
+    10.0
+  ],
+  "A reader loses their page. What might help? A larger bag or A bookmark": [
+    "quiz15-12",
+    10.0,
+    16.0
+  ],
+  "Who is the customer? The seller or The buyer": [
+    "quiz15-12",
+    16.0,
+    20.0
+  ],
+  "Who might need tutoring? Someone learning math or Someone buying gas": [
+    "quiz15-12",
+    20.0,
+    25.0
+  ],
+  "What adds value on a rainy day? A dry cover or A heavier box": [
+    "quiz15-12",
+    25.0,
+    31.0
+  ],
+  "Why might someone pay for delivery? It adds a wait or It saves time": [
+    "quiz15-18",
+    0.0,
+    6.18
+  ],
+  "Two visits at $3 earn what? $6 or $3": [
+    "quiz16-0",
+    0.0,
+    5.82
+  ],
+  "What counts as earnings? Pay for a job or Borrowed money": [
+    "quiz16-0",
+    5.82,
+    10.82
+  ],
+  "Three cups at $2 bring in what? $6 or $5": [
+    "quiz16-0",
+    10.82,
+    16.8
+  ],
+  "A customer pays $8 and promises $2 later. Sales collected? $10 or $8": [
+    "quiz16-0",
+    16.8,
+    23.82
+  ],
+  "Sell 2 cups for $1 each. Sales? $2 or $1": [
+    "quiz16-0",
+    23.82,
+    29.82
+  ],
+  "Sell 3 hats for $1 each. Sales? $3 or $4": [
+    "quiz16-0",
+    29.82,
+    35.82
+  ],
+  "4 jobs at $12. One unpaid. Collected? $36 or $48": [
+    "quiz16-6",
+    0.0,
+    6.0
+  ],
+  "6 $8 orders. Two unpaid. Collected? $48 or $32": [
+    "quiz16-6",
+    6.0,
+    12.0
+  ],
+  "Paper costs $2 and ink costs $3. Total? $1 or $5": [
+    "quiz16-6",
+    12.0,
+    19.0
+  ],
+  "Which belongs in expenses? Buying glue or Moving cash to savings": [
+    "quiz16-6",
+    19.0,
+    24.0
+  ],
+  "Spend 1 coin then 2 more. Spent? 3 or 1": [
+    "quiz16-6",
+    24.0,
+    29.0
+  ],
+  "Spend 2 coins and 2 more. Total? 2 or 4": [
+    "quiz16-6",
+    29.0,
+    34.0
+  ],
+  "Pay $15 stock, $2 fees, save $5. Expense? $22 or $17": [
+    "quiz16-12",
+    0.0,
+    7.0
+  ],
+  "Pay $8 shipping, $12 supplies, refund $3. Expenses excluding refunds? $23 or $20": [
+    "quiz16-12",
+    7.0,
+    15.0
+  ],
+  "Five cups at $2 with $6 spent. Profit? $4 or $10": [
+    "quiz16-12",
+    15.0,
+    22.0
+  ],
+  "Sales of $30 less $22 spent. Profit? $52 or $8": [
+    "quiz16-12",
+    22.0,
+    28.0
+  ],
+  "Earn 3 coins and spend 1. Left? 2 or 4": [
+    "quiz16-12",
+    28.0,
+    33.0
+  ],
+  "Earn 4 coins and spend 3. Left? 3 or 1": [
+    "quiz16-12",
+    33.0,
+    38.18
+  ],
+  "$60 sales, $5 refund, $22 expenses. Profit? $33 or $38": [
+    "quiz17-0",
+    0.0,
+    6.82
+  ],
+  "Sales $80, fees $4, other costs $58. Profit? $22 or $18": [
+    "quiz17-0",
+    6.82,
+    13.82
+  ],
+  "Which gets you started? Daily ice or A first table": [
+    "quiz17-0",
+    13.82,
+    18.82
+  ],
+  "You planned $20 for tools but paid $16. Record what? $20 or $16": [
+    "quiz17-0",
+    18.82,
+    25.82
+  ],
+  "$6 sold and $1 refunded. Net sales? $5 or $7": [
+    "quiz17-0",
+    25.82,
+    31.92
+  ],
+  "Net sales are $9. Expenses are $4. Profit? $5 or $9": [
+    "quiz17-0",
+    31.92,
+    38.82
+  ],
+  "Get 3 coins, return 1. Left? 2 or 3": [
+    "quiz17-6",
+    0.0,
+    4.0
+  ],
+  "Get 5 coins, return 2. Left? 3 or 5": [
+    "quiz17-6",
+    4.0,
+    8.0
+  ],
+  "Net sales $50, direct costs $20. Gross profit? $30 or $50": [
+    "quiz17-6",
+    8.0,
+    15.0
+  ],
+  "Gross profit $18 and other costs $9. Net profit? $27 or $9": [
+    "quiz17-6",
+    15.0,
+    22.0
+  ],
+  "Which changes with cups sold? Cup cost or Table rent": [
+    "quiz17-6",
+    22.0,
+    27.0
+  ],
+  "Sell twice as many at the same stall. Which stays fixed? Ingredients used or Daily rent": [
+    "quiz17-6",
+    27.0,
+    34.0
+  ],
+  "Four equal cards cost $8. Cost each? $2 or $4": [
+    "quiz17-12",
+    0.0,
+    6.0
+  ],
+  "A $12 batch makes 6 good jars. Cost per jar? $2 or $6": [
+    "quiz17-12",
+    6.0,
+    13.0
+  ],
+  "Two cards cost 2 coins. Each? 1 or 2": [
+    "quiz17-12",
+    13.0,
+    17.0
+  ],
+  "Two bags cost 4 coins. Each? 2 or 4": [
+    "quiz17-12",
+    17.0,
+    21.0
+  ],
+  "A $24 batch makes 10 items but two break. Cost per usable item? $2.40 or $3": [
+    "quiz17-12",
+    21.0,
+    30.18
+  ],
+  "$15 plus $5 delivery for 8 units. Each? $2 or $2.50": [
+    "quiz18-0",
+    0.0,
+    7.82
+  ],
+  "Keep $5 of $10. Margin? 5% or 50%": [
+    "quiz18-0",
+    7.82,
+    13.8
+  ],
+  "Keep $6 of $30. Margin? 20% or 24%": [
+    "quiz18-0",
+    13.8,
+    19.68
+  ],
+  "Keep 1 of 2 coins. What share? Half or All": [
+    "quiz18-0",
+    19.68,
+    24.82
+  ],
+  "Keep 2 of 2 coins. What share? All or Half": [
+    "quiz18-0",
+    24.82,
+    29.82
+  ],
+  "Net sales $80, expenses $60. Margin? 75% or 25%": [
+    "quiz18-0",
+    29.82,
+    35.8
+  ],
+  "$120 sales, $20 refund, $75 expenses. Margin? 20.8% or 25%": [
+    "quiz18-6",
+    0.0,
+    6.88
+  ],
+  "Keep $2 per cup before rent. How many cover $6 rent? 3 or 6": [
+    "quiz18-6",
+    6.88,
+    14.04
+  ],
+  "A $4 sale costs $1 more to make. Units to cover $10? 4 or 3": [
+    "quiz18-6",
+    14.04,
+    22.02
+  ],
+  "Pay 2 coins, get 2 back. Are costs covered? No or Yes": [
+    "quiz18-6",
+    22.02,
+    28.02
+  ],
+  "Pay 4 coins, get 3 back. Are costs covered? No or Yes": [
+    "quiz18-6",
+    28.02,
+    34.02
+  ],
+  "Price $5, variable cost $2, fixed costs $25. Units to cover costs? 9 or 8": [
+    "quiz18-6",
+    34.02,
+    41.92
+  ],
+  "Price $7, variable cost $3, fixed costs $30. Units to earn $10? 10 or 8": [
+    "quiz18-12",
+    0.0,
+    8.1
+  ],
+  "Can a promise pay today's bill? No or Yes": [
+    "quiz18-12",
+    8.1,
+    12.1
+  ],
+  "Start with $8, pay $6 and collect $3. Cash left? $5 or $11": [
+    "quiz18-12",
+    12.1,
+    20.1
+  ],
+  "Which dates should you compare? A day and a year or Two full weeks": [
+    "quiz18-12",
+    20.1,
+    26.28
+  ],
+  "$20 sales, $3 refunds and $6 expenses. Result? $11 or $17": [
+    "quiz19-0",
+    0.0,
+    6.82
+  ],
+  "Save $1 from $4. What is unassigned? $5 or $3": [
+    "quiz19-0",
+    6.82,
+    12.82
+  ],
+  "Does saving $5 reduce profit? Yes or No": [
+    "quiz19-0",
+    12.82,
+    16.82
+  ],
+  "Spend $2 from $5. Left? $3 or $7": [
+    "quiz19-0",
+    16.82,
+    22.82
+  ],
+  "Which is a business purchase? A personal toy or Stall supplies": [
+    "quiz19-0",
+    22.82,
+    27.82
+  ],
+  "You have $6. Can you assign $8? No or Yes": [
+    "quiz19-0",
+    27.82,
+    33.82
+  ],
+  "You budget $12 and assign $5 and $4. Left? $9 or $3": [
+    "quiz19-6",
+    0.0,
+    7.0
+  ],
+  "You have 3 coins. Can you spend 4? Yes or No": [
+    "quiz19-6",
+    7.0,
+    12.0
+  ],
+  "Can 5 coins cover 2 and 2? Yes or No": [
+    "quiz19-6",
+    12.0,
+    17.0
+  ],
+  "Save 25% of $80. How much remains? $20 or $60": [
+    "quiz19-6",
+    17.0,
+    23.0
+  ],
+  "Reserve 10% and spend 45% of $200. Left? $110 or $90": [
+    "quiz19-6",
+    23.0,
+    30.0
+  ],
+  "Goal $8, saved $5. Gap? $13 or $3": [
+    "quiz19-6",
+    30.0,
+    36.0
+  ],
+  "Save $3 each week. Weeks to reach $12 from zero? 4 or 9": [
+    "quiz19-12",
+    0.0,
+    7.0
+  ],
+  "Goal 4 coins, saved 2. Gap? 4 or 2": [
+    "quiz19-12",
+    7.0,
+    11.0
+  ],
+  "Goal 5 coins, saved 4. Gap? 1 or 3": [
+    "quiz19-12",
+    11.0,
+    15.0
+  ],
+  "Saved $40 of $160. Progress? 25% or 40%": [
+    "quiz19-12",
+    15.0,
+    21.0
+  ],
+  "A $240 goal is 75% funded. Gap? $180 or $60": [
+    "quiz19-12",
+    21.0,
+    27.0
+  ],
+  "Which builds the business? A personal snack or A better tool": [
+    "quiz19-12",
+    27.0,
+    32.0
+  ],
+  "When do you record a planned supply expense? When paid or When imagined": [
+    "quiz19-18",
+    0.0,
+    6.18
+  ],
+  "Two visits at $3 earn what? $3 or $6": [
+    "quiz2-0",
+    0.0,
+    5.82
+  ],
+  "What counts as earnings? Borrowed money or Pay for a job": [
+    "quiz2-0",
+    5.82,
+    10.82
+  ],
+  "Three cups at $2 bring in what? $5 or $6": [
+    "quiz2-0",
+    10.82,
+    16.82
+  ],
+  "A customer pays $8 and promises $2 later. Sales collected? $8 or $10": [
+    "quiz2-0",
+    16.82,
+    23.82
+  ],
+  "Sell 2 cups for $1 each. Sales? $1 or $2": [
+    "quiz2-0",
+    23.82,
+    29.82
+  ],
+  "Sell 3 hats for $1 each. Sales? $4 or $3": [
+    "quiz2-0",
+    29.82,
+    35.82
+  ],
+  "4 jobs at $12. One unpaid. Collected? $48 or $36": [
+    "quiz2-6",
+    0.0,
+    6.0
+  ],
+  "6 $8 orders. Two unpaid. Collected? $32 or $48": [
+    "quiz2-6",
+    6.0,
+    12.0
+  ],
+  "Paper costs $2 and ink costs $3. Total? $5 or $1": [
+    "quiz2-6",
+    12.0,
+    19.0
+  ],
+  "Which belongs in expenses? Moving cash to savings or Buying glue": [
+    "quiz2-6",
+    19.0,
+    24.0
+  ],
+  "Spend 1 coin then 2 more. Spent? 1 or 3": [
+    "quiz2-6",
+    24.0,
+    29.0
+  ],
+  "Spend 2 coins and 2 more. Total? 4 or 2": [
+    "quiz2-6",
+    29.0,
+    34.0
+  ],
+  "Pay $15 stock, $2 fees, save $5. Expense? $17 or $22": [
+    "quiz2-12",
+    0.0,
+    7.0
+  ],
+  "Pay $8 shipping, $12 supplies, refund $3. Expenses excluding refunds? $20 or $23": [
+    "quiz2-12",
+    7.0,
+    15.0
+  ],
+  "Five cups at $2 with $6 spent. Profit? $10 or $4": [
+    "quiz2-12",
+    15.0,
+    22.0
+  ],
+  "Sales of $30 less $22 spent. Profit? $8 or $52": [
+    "quiz2-12",
+    22.0,
+    28.0
+  ],
+  "Earn 3 coins and spend 1. Left? 4 or 2": [
+    "quiz2-12",
+    28.0,
+    33.0
+  ],
+  "Earn 4 coins and spend 3. Left? 1 or 3": [
+    "quiz2-12",
+    33.0,
+    38.18
+  ],
+  "What can you give besides cash? Time or A debt you owe": [
+    "quiz20-0",
+    0.0,
+    5.82
+  ],
+  "Who can help check a charity? A trusted adult or An unknown caller": [
+    "quiz20-0",
+    5.82,
+    11.82
+  ],
+  "Which is unexpected? Weekly rent or A broken tray": [
+    "quiz20-0",
+    11.82,
+    15.82
+  ],
+  "A repair costs $9 and your reserve has $7. Gap? $2 or $16": [
+    "quiz20-0",
+    15.82,
+    22.82
+  ],
+  "What did baking cost besides supplies? A second hour or The ride": [
+    "quiz20-0",
+    22.82,
+    28.82
+  ],
+  "Buy paint instead of your next best choice, paper. What did you give up? Paint or Paper": [
+    "quiz20-0",
+    28.82,
+    35.82
+  ],
+  "Which moves you toward the book? Spending $2 or Saving $2": [
+    "quiz20-6",
+    0.0,
+    6.0
+  ],
+  "You have $4 and need $10. Saving $2 a week takes how long? 5 weeks or 3 weeks": [
+    "quiz20-6",
+    6.0,
+    14.7
+  ],
+  "$5 price less $2 variable cost. Contribution? $7 or $3": [
+    "quiz20-6",
+    14.7,
+    21.0
+  ],
+  "Does a higher price guarantee higher profit? No or Yes": [
+    "quiz20-6",
+    21.0,
+    26.0
+  ],
+  "Price 3 coins, extra cost 1. Left? 2 or 3": [
+    "quiz20-6",
+    26.0,
+    31.0
+  ],
+  "Price 4 coins, extra cost 2. Left? 6 or 2": [
+    "quiz20-6",
+    31.0,
+    36.0
+  ],
+  "Cost $1. Sell 8 at $3 or 5 at $4. Higher contribution? 5 at $4 or 8 at $3": [
+    "quiz20-12",
+    0.0,
+    10.0
+  ],
+  "Sell 10 at $5 or 8 at $6 with $2 variable cost. Higher contribution? 10 at $5 or 8 at $6": [
+    "quiz20-12",
+    10.0,
+    21.0
+  ],
+  "Same size packs. Which costs less? $6 delivered or $5 plus $2 shipping": [
+    "quiz20-12",
+    21.0,
+    28.0
+  ],
+  "Which has the lower unit cost? 4 for $3 or 10 for $5": [
+    "quiz20-12",
+    28.0,
+    35.18
+  ],
+  "Same cup. Which price costs less? 3 coins or 1 coin": [
+    "quiz21-0",
+    0.0,
+    4.82
+  ],
+  "Which costs less for two hats? 2 coins or 4 coins": [
+    "quiz21-0",
+    4.82,
+    9.82
+  ],
+  "Pack A costs $18 for 12. B costs $14 for 10. Cheaper per item? A or B": [
+    "quiz21-0",
+    9.82,
+    18.82
+  ],
+  "10 items for $10 plus $5 shipping. Unit cost? $1 or $1.50": [
+    "quiz21-0",
+    18.82,
+    26.82
+  ],
+  "What signals demand at $2? Empty cups for sale or Paid orders at $2": [
+    "quiz21-0",
+    26.82,
+    33.82
+  ],
+  "If you sell out, do you know how many more would sell? No or Exactly": [
+    "quiz21-0",
+    33.82,
+    40.82
+  ],
+  "How much more did the fourth order add? $12 or $3": [
+    "quiz21-6",
+    0.0,
+    6.0
+  ],
+  "Sell 6 at $2 or 3 at $5. Higher sales? 6 at $2 or 3 at $5": [
+    "quiz21-6",
+    6.0,
+    15.0
+  ],
+  "How do you check strength? Change the logo or Test the handle": [
+    "quiz21-6",
+    15.0,
+    21.0
+  ],
+  "Which makes a fair comparison? Different weights and handles or Same load in both bags": [
+    "quiz21-6",
+    21.0,
+    28.0
+  ],
+  "What should you do first? Listen or Ignore them": [
+    "quiz21-6",
+    28.0,
+    32.0
+  ],
+  "Which question helps you improve? You loved it, right? or What could be better?": [
+    "quiz21-6",
+    32.0,
+    38.02
+  ],
+  "Which customer is returning? A first visitor or A buyer from Tuesday": [
+    "quiz21-12",
+    0.0,
+    5.86
+  ],
+  "Two of four buyers return. What share? 25% or 50%": [
+    "quiz21-12",
+    5.86,
+    11.98
+  ],
+  "Which sign helps a buyer? Price and product or A secret price": [
+    "quiz21-12",
+    11.98,
+    17.98
+  ],
+  "Which is safe to share on a supervised poster? Home address or Product picture": [
+    "quiz21-12",
+    17.98,
+    23.98
+  ],
+  "Start with 6 cups and use 2. Left? 4 or 8": [
+    "quiz21-12",
+    23.98,
+    29.16
+  ],
+  "Start with 10, sell 4 and lose 2 to damage. Left? 4 or 6": [
+    "quiz22-0",
+    0.0,
+    5.82
+  ],
+  "Have 3 hats. Sell 1. Left? 2 or 3": [
+    "quiz22-0",
+    5.82,
+    9.82
+  ],
+  "Make 2 bags and 2 more. Total? 3 or 4": [
+    "quiz22-0",
+    9.82,
+    14.82
+  ],
+  "Buy 20, sell 12, spoil 3. Stock left? 8 or 5": [
+    "quiz22-0",
+    14.82,
+    19.66
+  ],
+  "Start with 9, buy 15, sell 18. Remaining? 6 or 3": [
+    "quiz22-0",
+    19.66,
+    24.82
+  ],
+  "What else could affect the test? Your favorite number or Rain": [
+    "quiz22-0",
+    24.82,
+    29.8
+  ],
+  "How could you try again? Change everything or Compare similar days": [
+    "quiz22-6",
+    0.0,
+    5.02
+  ],
+  "What can taxes help pay for? Public roads or A private birthday gift": [
+    "quiz22-6",
+    5.02,
+    11.02
+  ],
+  "Is tax collected for the government your sales income? No or Yes": [
+    "quiz22-6",
+    11.02,
+    17.02
+  ],
+  "What puts money into an account? Deposit or Withdrawal": [
+    "quiz22-6",
+    17.02,
+    21.02
+  ],
+  "Deposit $8 and withdraw $3. Change in balance? +$11 or +$5": [
+    "quiz22-6",
+    21.02,
+    29.0
+  ],
+  "Who may pay interest on a loan? Shop visitor or Borrower": [
+    "quiz22-6",
+    29.0,
+    34.02
+  ],
+  "One year at 10% simple interest on $20 earns what? $10 or $2": [
+    "quiz22-12",
+    0.0,
+    7.02
+  ],
+  "Borrow 2 coins and pay 1 extra. Return? 3 or 2": [
+    "quiz22-12",
+    7.02,
+    12.0
+  ],
+  "Save 3 coins and earn 1 more. Total? 4 or 2": [
+    "quiz22-12",
+    12.0,
+    16.98
+  ],
+  "$100 compounds annually at 10% for 2 years. Balance? $121 or $120": [
+    "quiz22-12",
+    16.98,
+    24.0
+  ],
+  "One year of 4% simple interest on $250? $10 or $4": [
+    "quiz22-12",
+    24.0,
+    30.94
+  ],
+  "What happens to the same dollar when prices rise overall? It buys less or It buys more": [
+    "quiz22-12",
+    30.94,
+    38.0
+  ],
+  "Does one expensive apple prove inflation? Yes or No": [
+    "quiz22-18",
+    0.0,
+    4.18
+  ],
+  "Borrow $4 with no fees. What do you owe? Nothing or $4": [
+    "quiz23-0",
+    0.0,
+    5.82
+  ],
+  "Borrow $10 and owe $1 interest. Total due? $9 or $11": [
+    "quiz23-0",
+    5.82,
+    12.82
+  ],
+  "Is available credit free money? No or Yes": [
+    "quiz23-0",
+    12.82,
+    16.82
+  ],
+  "What helps meet a credit agreement? Pay on time or Ignore the bill": [
+    "quiz23-0",
+    16.82,
+    22.82
+  ],
+  "Is a gain certain? Always or No": [
+    "quiz23-0",
+    22.82,
+    26.82
+  ],
+  "Buy for $10 and sell for $8 with no other payments. Result? $2 loss or $2 gain": [
+    "quiz23-0",
+    26.82,
+    35.82
+  ],
+  "What does a share represent? Part ownership or A guaranteed payment": [
+    "quiz23-6",
+    0.0,
+    5.0
+  ],
+  "Two of eight equal shares represent what? 25% or 50%": [
+    "quiz23-6",
+    5.0,
+    11.0
+  ],
+  "Share a pie equally with one friend. Your part? Half or All": [
+    "quiz23-6",
+    11.0,
+    17.0
+  ],
+  "Does a tiny share mean you own everything? No or Yes": [
+    "quiz23-6",
+    17.0,
+    22.0
+  ],
+  "5 shares out of 200 equal shares. Ownership? 5% or 2.5%": [
+    "quiz23-6",
+    22.0,
+    28.0
+  ],
+  "Buy 10 shares for $5 each, sell at $4 each, no fees. Result? $10 gain or $10 loss": [
+    "quiz23-6",
+    28.0,
+    37.0
+  ],
+  "How many equal halves make a whole? 2 or 4": [
+    "quiz23-12",
+    0.0,
+    5.0
+  ],
+  "Does working at a shop automatically give you ownership? No or Yes": [
+    "quiz23-12",
+    5.0,
+    11.0
+  ],
+  "Which risks less unused food? A tiny test batch or A huge untested batch": [
+    "quiz23-12",
+    11.0,
+    17.0
+  ],
+  "Can spreading money across different investments remove all risk? Yes or No": [
+    "quiz23-12",
+    17.0,
+    23.18
+  ],
+  "$60 sales, $5 refund, $22 expenses. Profit? $38 or $33": [
+    "quiz3-0",
+    0.0,
+    6.82
+  ],
+  "Sales $80, fees $4, other costs $58. Profit? $18 or $22": [
+    "quiz3-0",
+    6.82,
+    13.82
+  ],
+  "Which gets you started? A first table or Daily ice": [
+    "quiz3-0",
+    13.82,
+    18.82
+  ],
+  "You planned $20 for tools but paid $16. Record what? $16 or $20": [
+    "quiz3-0",
+    18.82,
+    25.82
+  ],
+  "$6 sold and $1 refunded. Net sales? $7 or $5": [
+    "quiz3-0",
+    25.82,
+    31.96
+  ],
+  "Net sales are $9. Expenses are $4. Profit? $9 or $5": [
+    "quiz3-0",
+    31.96,
+    38.82
+  ],
+  "Get 3 coins, return 1. Left? 3 or 2": [
+    "quiz3-6",
+    0.0,
+    4.0
+  ],
+  "Get 5 coins, return 2. Left? 5 or 3": [
+    "quiz3-6",
+    4.0,
+    8.0
+  ],
+  "Net sales $50, direct costs $20. Gross profit? $50 or $30": [
+    "quiz3-6",
+    8.0,
+    15.0
+  ],
+  "Gross profit $18 and other costs $9. Net profit? $9 or $27": [
+    "quiz3-6",
+    15.0,
+    22.0
+  ],
+  "Which changes with cups sold? Table rent or Cup cost": [
+    "quiz3-6",
+    22.0,
+    27.0
+  ],
+  "Sell twice as many at the same stall. Which stays fixed? Daily rent or Ingredients used": [
+    "quiz3-6",
+    27.0,
+    34.0
+  ],
+  "Four equal cards cost $8. Cost each? $4 or $2": [
+    "quiz3-12",
+    0.0,
+    6.0
+  ],
+  "A $12 batch makes 6 good jars. Cost per jar? $6 or $2": [
+    "quiz3-12",
+    6.0,
+    13.0
+  ],
+  "Two cards cost 2 coins. Each? 2 or 1": [
+    "quiz3-12",
+    13.0,
+    17.0
+  ],
+  "Two bags cost 4 coins. Each? 4 or 2": [
+    "quiz3-12",
+    17.0,
+    21.0
+  ],
+  "A $24 batch makes 10 items but two break. Cost per usable item? $3 or $2.40": [
+    "quiz3-12",
+    21.0,
+    30.18
+  ],
+  "$15 plus $5 delivery for 8 units. Each? $2.50 or $2": [
+    "quiz4-0",
+    0.0,
+    7.82
+  ],
+  "Keep $5 of $10. Margin? 50% or 5%": [
+    "quiz4-0",
+    7.82,
+    13.8
+  ],
+  "Keep $6 of $30. Margin? 24% or 20%": [
+    "quiz4-0",
+    13.8,
+    19.66
+  ],
+  "Keep 1 of 2 coins. What share? All or Half": [
+    "quiz4-0",
+    19.66,
+    24.82
+  ],
+  "Keep 2 of 2 coins. What share? Half or All": [
+    "quiz4-0",
+    24.82,
+    29.82
+  ],
+  "Net sales $80, expenses $60. Margin? 25% or 75%": [
+    "quiz4-0",
+    29.82,
+    35.9
+  ],
+  "$120 sales, $20 refund, $75 expenses. Margin? 25% or 20.8%": [
+    "quiz4-6",
+    0.0,
+    6.8
+  ],
+  "Keep $2 per cup before rent. How many cover $6 rent? 6 or 3": [
+    "quiz4-6",
+    6.8,
+    13.92
+  ],
+  "A $4 sale costs $1 more to make. Units to cover $10? 3 or 4": [
+    "quiz4-6",
+    13.92,
+    21.92
+  ],
+  "Pay 2 coins, get 2 back. Are costs covered? Yes or No": [
+    "quiz4-6",
+    21.92,
+    27.92
+  ],
+  "Pay 4 coins, get 3 back. Are costs covered? Yes or No": [
+    "quiz4-6",
+    27.92,
+    33.92
+  ],
+  "Price $5, variable cost $2, fixed costs $25. Units to cover costs? 8 or 9": [
+    "quiz4-6",
+    33.92,
+    41.84
+  ],
+  "Price $7, variable cost $3, fixed costs $30. Units to earn $10? 8 or 10": [
+    "quiz4-12",
+    0.0,
+    8.08
+  ],
+  "Can a promise pay today's bill? Yes or No": [
+    "quiz4-12",
+    8.08,
+    12.08
+  ],
+  "Start with $8, pay $6 and collect $3. Cash left? $11 or $5": [
+    "quiz4-12",
+    12.08,
+    20.08
+  ],
+  "Which dates should you compare? Two full weeks or A day and a year": [
+    "quiz4-12",
+    20.08,
+    26.26
+  ],
+  "$20 sales, $3 refunds and $6 expenses. Result? $17 or $11": [
+    "quiz5-0",
+    0.0,
+    6.82
+  ],
+  "Save $1 from $4. What is unassigned? $3 or $5": [
+    "quiz5-0",
+    6.82,
+    12.82
+  ],
+  "Does saving $5 reduce profit? No or Yes": [
+    "quiz5-0",
+    12.82,
+    16.82
+  ],
+  "Spend $2 from $5. Left? $7 or $3": [
+    "quiz5-0",
+    16.82,
+    22.82
+  ],
+  "Which is a business purchase? Stall supplies or A personal toy": [
+    "quiz5-0",
+    22.82,
+    27.82
+  ],
+  "You have $6. Can you assign $8? Yes or No": [
+    "quiz5-0",
+    27.82,
+    33.82
+  ],
+  "You budget $12 and assign $5 and $4. Left? $3 or $9": [
+    "quiz5-6",
+    0.0,
+    7.0
+  ],
+  "You have 3 coins. Can you spend 4? No or Yes": [
+    "quiz5-6",
+    7.0,
+    12.0
+  ],
+  "Can 5 coins cover 2 and 2? No or Yes": [
+    "quiz5-6",
+    12.0,
+    17.0
+  ],
+  "Save 25% of $80. How much remains? $60 or $20": [
+    "quiz5-6",
+    17.0,
+    23.0
+  ],
+  "Reserve 10% and spend 45% of $200. Left? $90 or $110": [
+    "quiz5-6",
+    23.0,
+    30.0
+  ],
+  "Goal $8, saved $5. Gap? $3 or $13": [
+    "quiz5-6",
+    30.0,
+    36.0
+  ],
+  "Save $3 each week. Weeks to reach $12 from zero? 9 or 4": [
+    "quiz5-12",
+    0.0,
+    7.0
+  ],
+  "Goal 4 coins, saved 2. Gap? 2 or 4": [
+    "quiz5-12",
+    7.0,
+    11.0
+  ],
+  "Goal 5 coins, saved 4. Gap? 3 or 1": [
+    "quiz5-12",
+    11.0,
+    15.0
+  ],
+  "Saved $40 of $160. Progress? 40% or 25%": [
+    "quiz5-12",
+    15.0,
+    20.84
+  ],
+  "A $240 goal is 75% funded. Gap? $60 or $180": [
+    "quiz5-12",
+    20.84,
+    27.0
+  ],
+  "Which builds the business? A better tool or A personal snack": [
+    "quiz5-12",
+    27.0,
+    32.0
+  ],
+  "When do you record a planned supply expense? When imagined or When paid": [
+    "quiz5-18",
+    0.0,
+    6.18
+  ],
+  "What can you give besides cash? A debt you owe or Time": [
+    "quiz6-0",
+    0.0,
+    5.82
+  ],
+  "Who can help check a charity? An unknown caller or A trusted adult": [
+    "quiz6-0",
+    5.82,
+    11.82
+  ],
+  "Which is unexpected? A broken tray or Weekly rent": [
+    "quiz6-0",
+    11.82,
+    15.82
+  ],
+  "A repair costs $9 and your reserve has $7. Gap? $16 or $2": [
+    "quiz6-0",
+    15.82,
+    22.82
+  ],
+  "What did baking cost besides supplies? The ride or A second hour": [
+    "quiz6-0",
+    22.82,
+    28.82
+  ],
+  "Buy paint instead of your next best choice, paper. What did you give up? Paper or Paint": [
+    "quiz6-0",
+    28.82,
+    35.82
+  ],
+  "Which moves you toward the book? Saving $2 or Spending $2": [
+    "quiz6-6",
+    0.0,
+    6.0
+  ],
+  "You have $4 and need $10. Saving $2 a week takes how long? 3 weeks or 5 weeks": [
+    "quiz6-6",
+    6.0,
+    14.96
+  ],
+  "$5 price less $2 variable cost. Contribution? $3 or $7": [
+    "quiz6-6",
+    14.96,
+    21.0
+  ],
+  "Does a higher price guarantee higher profit? Yes or No": [
+    "quiz6-6",
+    21.0,
+    26.0
+  ],
+  "Price 3 coins, extra cost 1. Left? 3 or 2": [
+    "quiz6-6",
+    26.0,
+    31.0
+  ],
+  "Price 4 coins, extra cost 2. Left? 2 or 6": [
+    "quiz6-6",
+    31.0,
+    36.0
+  ],
+  "Cost $1. Sell 8 at $3 or 5 at $4. Higher contribution? 8 at $3 or 5 at $4": [
+    "quiz6-12",
+    0.0,
+    10.0
+  ],
+  "Sell 10 at $5 or 8 at $6 with $2 variable cost. Higher contribution? 8 at $6 or 10 at $5": [
+    "quiz6-12",
+    10.0,
+    21.0
+  ],
+  "Same size packs. Which costs less? $5 plus $2 shipping or $6 delivered": [
+    "quiz6-12",
+    21.0,
+    28.0
+  ],
+  "Which has the lower unit cost? 10 for $5 or 4 for $3": [
+    "quiz6-12",
+    28.0,
+    35.18
+  ],
+  "Same cup. Which price costs less? 1 coin or 3 coins": [
+    "quiz7-0",
+    0.0,
+    4.82
+  ],
+  "Which costs less for two hats? 4 coins or 2 coins": [
+    "quiz7-0",
+    4.82,
+    9.82
+  ],
+  "Pack A costs $18 for 12. B costs $14 for 10. Cheaper per item? B or A": [
+    "quiz7-0",
+    9.82,
+    18.84
+  ],
+  "10 items for $10 plus $5 shipping. Unit cost? $1.50 or $1": [
+    "quiz7-0",
+    18.84,
+    26.82
+  ],
+  "What signals demand at $2? Paid orders at $2 or Empty cups for sale": [
+    "quiz7-0",
+    26.82,
+    33.82
+  ],
+  "If you sell out, do you know how many more would sell? Exactly or No": [
+    "quiz7-0",
+    33.82,
+    40.82
+  ],
+  "How much more did the fourth order add? $3 or $12": [
+    "quiz7-6",
+    0.0,
+    6.0
+  ],
+  "Sell 6 at $2 or 3 at $5. Higher sales? 3 at $5 or 6 at $2": [
+    "quiz7-6",
+    6.0,
+    15.0
+  ],
+  "How do you check strength? Test the handle or Change the logo": [
+    "quiz7-6",
+    15.0,
+    21.0
+  ],
+  "Which makes a fair comparison? Same load in both bags or Different weights and handles": [
+    "quiz7-6",
+    21.0,
+    28.0
+  ],
+  "What should you do first? Ignore them or Listen": [
+    "quiz7-6",
+    28.0,
+    32.0
+  ],
+  "Which question helps you improve? What could be better? or You loved it, right?": [
+    "quiz7-6",
+    32.0,
+    38.02
+  ],
+  "Which customer is returning? A buyer from Tuesday or A first visitor": [
+    "quiz7-12",
+    0.0,
+    5.98
+  ],
+  "Two of four buyers return. What share? 50% or 25%": [
+    "quiz7-12",
+    5.98,
+    11.98
+  ],
+  "Which sign helps a buyer? A secret price or Price and product": [
+    "quiz7-12",
+    11.98,
+    17.98
+  ],
+  "Which is safe to share on a supervised poster? Product picture or Home address": [
+    "quiz7-12",
+    17.98,
+    23.98
+  ],
+  "Start with 6 cups and use 2. Left? 8 or 4": [
+    "quiz7-12",
+    23.98,
+    29.16
+  ],
+  "Start with 10, sell 4 and lose 2 to damage. Left? 6 or 4": [
+    "quiz8-0",
+    0.0,
+    5.82
+  ],
+  "Have 3 hats. Sell 1. Left? 3 or 2": [
+    "quiz8-0",
+    5.82,
+    9.82
+  ],
+  "Make 2 bags and 2 more. Total? 4 or 3": [
+    "quiz8-0",
+    9.82,
+    14.82
+  ],
+  "Buy 20, sell 12, spoil 3. Stock left? 5 or 8": [
+    "quiz8-0",
+    14.82,
+    19.68
+  ],
+  "Start with 9, buy 15, sell 18. Remaining? 3 or 6": [
+    "quiz8-0",
+    19.68,
+    24.82
+  ],
+  "What else could affect the test? Rain or Your favorite number": [
+    "quiz8-0",
+    24.82,
+    29.82
+  ],
+  "How could you try again? Compare similar days or Change everything": [
+    "quiz8-6",
+    0.0,
+    5.0
+  ],
+  "What can taxes help pay for? A private birthday gift or Public roads": [
+    "quiz8-6",
+    5.0,
+    11.0
+  ],
+  "Is tax collected for the government your sales income? Yes or No": [
+    "quiz8-6",
+    11.0,
+    17.0
+  ],
+  "What puts money into an account? Withdrawal or Deposit": [
+    "quiz8-6",
+    17.0,
+    21.0
+  ],
+  "Deposit $8 and withdraw $3. Change in balance? +$5 or +$11": [
+    "quiz8-6",
+    21.0,
+    28.98
+  ],
+  "Who may pay interest on a loan? Borrower or Shop visitor": [
+    "quiz8-6",
+    28.98,
+    34.0
+  ],
+  "One year at 10% simple interest on $20 earns what? $2 or $10": [
+    "quiz8-12",
+    0.0,
+    6.9
+  ],
+  "Borrow 2 coins and pay 1 extra. Return? 2 or 3": [
+    "quiz8-12",
+    6.9,
+    12.0
+  ],
+  "Save 3 coins and earn 1 more. Total? 2 or 4": [
+    "quiz8-12",
+    12.0,
+    16.98
+  ],
+  "$100 compounds annually at 10% for 2 years. Balance? $120 or $121": [
+    "quiz8-12",
+    16.98,
+    24.0
+  ],
+  "One year of 4% simple interest on $250? $4 or $10": [
+    "quiz8-12",
+    24.0,
+    30.94
+  ],
+  "What happens to the same dollar when prices rise overall? It buys more or It buys less": [
+    "quiz8-12",
+    30.94,
+    38.0
+  ],
+  "Does one expensive apple prove inflation? No or Yes": [
+    "quiz8-18",
+    0.0,
+    4.18
+  ],
+  "Borrow $4 with no fees. What do you owe? $4 or Nothing": [
+    "quiz9-0",
+    0.0,
+    5.82
+  ],
+  "Borrow $10 and owe $1 interest. Total due? $11 or $9": [
+    "quiz9-0",
+    5.82,
+    12.82
+  ],
+  "Is available credit free money? Yes or No": [
+    "quiz9-0",
+    12.82,
+    16.82
+  ],
+  "What helps meet a credit agreement? Ignore the bill or Pay on time": [
+    "quiz9-0",
+    16.82,
+    22.82
+  ],
+  "Is a gain certain? No or Always": [
+    "quiz9-0",
+    22.82,
+    26.82
+  ],
+  "Buy for $10 and sell for $8 with no other payments. Result? $2 gain or $2 loss": [
+    "quiz9-0",
+    26.82,
+    35.82
+  ],
+  "What does a share represent? A guaranteed payment or Part ownership": [
+    "quiz9-6",
+    0.0,
+    5.0
+  ],
+  "Two of eight equal shares represent what? 50% or 25%": [
+    "quiz9-6",
+    5.0,
+    11.0
+  ],
+  "Share a pie equally with one friend. Your part? All or Half": [
+    "quiz9-6",
+    11.0,
+    17.0
+  ],
+  "Does a tiny share mean you own everything? Yes or No": [
+    "quiz9-6",
+    17.0,
+    22.0
+  ],
+  "5 shares out of 200 equal shares. Ownership? 2.5% or 5%": [
+    "quiz9-6",
+    22.0,
+    28.0
+  ],
+  "Buy 10 shares for $5 each, sell at $4 each, no fees. Result? $10 loss or $10 gain": [
+    "quiz9-6",
+    28.0,
+    37.0
+  ],
+  "How many equal halves make a whole? 4 or 2": [
+    "quiz9-12",
+    0.0,
+    5.0
+  ],
+  "Does working at a shop automatically give you ownership? Yes or No": [
+    "quiz9-12",
+    5.0,
+    11.0
+  ],
+  "Which risks less unused food? A huge untested batch or A tiny test batch": [
+    "quiz9-12",
+    11.0,
+    17.0
+  ],
+  "Can spreading money across different investments remove all risk? No or Yes": [
+    "quiz9-12",
+    17.0,
+    23.0
+  ],
+  "You got $20 and spent $8. How many dollars are left?": [
+    "quiz9-12",
+    23.0,
+    29.0
+  ],
+  "You got $30 and spent $22. How many dollars are left?": [
+    "quiz9-12",
+    29.0,
+    35.18
+  ],
+  "What will you sell? Choose a starting price. We'll use it to count sales for you.": [
+    "guide-0",
+    0.0,
+    6.82
+  ],
+  "Ready to open? An adult sets up the account. Your child signs in separately, and you check each day.": [
+    "guide-0",
+    6.82,
+    14.82
+  ],
+  "Which day are we recording? Pick the date so your sales and expenses go together.": [
+    "guide-0",
+    14.82,
+    21.82
+  ],
+  "What did you sell? Enter what customers paid. We'll multiply the price by the number sold.": [
+    "guide-0",
+    21.82,
+    28.82
+  ],
+  "What did you spend money on today? Add what you paid for supplies. We'll subtract it once to find your profit.": [
+    "guide-0",
+    28.82,
+    37.78
+  ],
+  "Your business report Check the numbers before saving.": [
+    "guide-0",
+    37.78,
+    41.82
+  ],
+  "Your business report Send your day to your grown-up. You'll still see your result while they check it.": [
+    "guide-6",
+    0.0,
+    8.0
+  ],
+  "Let's record your first day this month. Count what you sold. I'll do the math! Choose Record My Day. Your grown-up will check it with you.": [
+    "guide-6",
+    8.0,
+    19.0
+  ],
+  "Let's record your first day this month. What did you sell? We'll subtract expenses to find profit. Choose Record My Day. Your grown-up will check it with you.": [
+    "guide-6",
+    19.0,
+    30.0
+  ],
+  "Try again.": [
+    "guide-6",
+    30.0,
+    32.0
+  ],
+  "That's right!": [
+    "guide-6",
+    32.0,
+    34.0
+  ],
+  "You sold $10. You spent $6. $4 in profit. Waiting for your grown-up": [
+    "guide-6",
+    34.0,
+    41.0
+  ],
+  "You've made $4 in profit this month! Count what you sold. I'll do the math! Choose Record My Day. Your grown-up will check it with you.": [
+    "guide-12",
+    0.0,
+    11.18
+  ],
+  "Buy three lemons for $1": [
+    "games-0",
+    0.0,
+    2.82
+  ],
+  "Buy three cups for $1": [
+    "games-0",
+    2.82,
+    5.82
+  ],
+  "Mix three lemonades": [
+    "games-0",
+    5.82,
+    7.82
+  ],
+  "Serve three neighbors for $2 each": [
+    "games-0",
+    7.82,
+    11.82
+  ],
+  "How much is 3 × $2?": [
+    "games-0",
+    11.82,
+    15.82
+  ],
+  "You spent $2 on supplies. How much profit did you make?": [
+    "games-0",
+    15.82,
+    21.82
+  ],
+  "You collected six dollars. You spent two. Four dollars are profit!": [
+    "games-6",
+    0.0,
+    5.0
+  ],
+  "Buy lemons for $2. You have $6.": [
+    "games-6",
+    5.0,
+    9.0
+  ],
+  "Buy three cups for $1. You have $4.": [
+    "games-6",
+    9.0,
+    14.0
+  ],
+  "Squeeze the lemons. Mix three cups.": [
+    "games-6",
+    14.0,
+    17.0
+  ],
+  "Sell one cup to Pip for $2.": [
+    "games-6",
+    17.0,
+    21.0
+  ],
+  "Sell two more cups for $4.": [
+    "games-6",
+    21.0,
+    25.0
+  ],
+  "Count six dollars in sales. Take away three dollars for supplies.": [
+    "games-12",
+    0.0,
+    5.0
+  ],
+  "You kept $3 in profit! Your starting $6 is now $9.": [
+    "games-12",
+    5.0,
+    11.0
+  ],
+  "You sold out. Try making a few more.": [
+    "games-12",
+    11.0,
+    15.0
+  ],
+  "You matched demand. Try a different price to see how demand changes.": [
+    "games-12",
+    15.0,
+    21.18
+  ]
+}

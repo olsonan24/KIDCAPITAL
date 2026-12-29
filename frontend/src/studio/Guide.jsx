@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { voice } from "./narration";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 export const levels = {
   "4-7": "4–7 · Guided",
@@ -12,33 +13,38 @@ export const assistance = {
   audio: "Spoken instructions",
   independent: "Read on my own",
 };
-export function voice(text) {
-  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
-  window.speechSynthesis.cancel();
-  const line = new SpeechSynthesisUtterance(text);
-  line.rate = 0.9;
-  line.lang = "en-US";
-  window.speechSynthesis.speak(line);
-}
 export function Listen({ text, auto = false }) {
-  const [on, toggle] = useState(auto);
-  useEffect(() => toggle(auto), [auto]);
+  const stop = useRef(null);
+  const [state, set] = useState("idle");
+  const start = useCallback(() => {
+    set("playing");
+    stop.current = voice(text, (reason) => set(reason || "idle"));
+  }, [text]);
   useEffect(() => {
-    if (on) voice(text);
-    return () => window.speechSynthesis?.cancel();
-  }, [on, text]);
-  return window.speechSynthesis ? (
-    <button
-      type="button"
-      className="sub"
-      aria-pressed={on}
-      onClick={() => toggle(!on)}
-    >
-      {on ? <VolumeX size={18} /> : <Volume2 size={18} />}
-      {on ? "Mute" : "Read aloud"}
-    </button>
-  ) : (
-    <small>Read the instructions below.</small>
+    if (auto) start();
+    return () => {
+      stop.current?.();
+      set("idle");
+    };
+  }, [start, auto]);
+  const on = state === "playing";
+  return (
+    <>
+      <button
+        type="button"
+        className="sub"
+        aria-pressed={on}
+        onClick={() => (on ? stop.current?.() : start())}
+      >
+        {on ? <VolumeX size={18} /> : <Volume2 size={18} />}
+        {on ? "Mute" : state === "retry" ? "Tap to play" : "Read aloud"}
+      </button>
+      {state === "unavailable" && (
+        <small role="status">
+          Audio unavailable. Check your device’s English voice settings.
+        </small>
+      )}
+    </>
   );
 }
 export function Password({ value, onChange, creating = false }) {

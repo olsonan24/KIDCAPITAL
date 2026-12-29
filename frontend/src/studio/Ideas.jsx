@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import ideas from "./ideas.json";
 import { usd } from "./numbers";
+import { takeFocus, stopVoice } from "./narration";
 import { Listen } from "./Guide";
 
 export function startPath(user) {
@@ -16,11 +17,11 @@ export function startPath(user) {
 const stories = [
   [
     "Pia tries a smaller batch",
-    "Pia runs a lemonade stand. Her first pitcher was too big. With help from her aunt, she measures a smaller batch and counts the leftovers to check waste.",
+    "I'm Pia. I run a lemonade stand. My first pitcher was too big. I asked my aunt to help me measure. We made a small batch instead. I counted leftovers to check waste.",
   ],
   [
     "Eli tests a bookmark",
-    "Eli sells printed bookmarks. The first one covered the words. Eli cuts a thinner sample and adds a bright tab at a reader’s request, testing one change at a time.",
+    "I'm Eli. I sell printed bookmarks. My first design covered the words. I cut a thinner paper sample. A reader asked for a bright tab. Now I test one change at a time.",
   ],
 ];
 export function Ideas() {
@@ -86,7 +87,11 @@ export function Ideas() {
         </Link>
       )}
       {createPortal(
-        <dialog className="academyModal desk ideaInfo" ref={ref}>
+        <dialog
+          onClose={stopVoice}
+          className="academyModal desk ideaInfo"
+          ref={ref}
+        >
           {idea && (
             <div className="pile">
               <div className="head">
@@ -140,24 +145,29 @@ export function Ideas() {
         </dialog>,
         document.body,
       )}
-      <div className="storyShelf">
+      <div className="storyShelf" id="founders">
         <h2>Young founders in action</h2>
-        <p>Two original animated stories with fictional founders.</p>
+        <p>
+          Two narrated stories with captions. Tap play to meet these fictional
+          founders.
+        </p>
         <div>
           {stories.map(([title, story], i) => (
             <article key={title}>
               <h3>{title}</h3>
               <video
+                onPlay={(e) => {
+                  if (!e.currentTarget.paused) takeFocus(e.currentTarget);
+                }}
                 aria-label={title}
                 controls
                 playsInline
                 preload="metadata"
-                src={"/static/stories/story" + i + ".mp4"}
+                src={"/static/stories/story" + i + ".mp4?spoken=1"}
               />
               <details>
                 <summary>Read the story</summary>
                 {story}
-                <Listen text={story} />
               </details>
             </article>
           ))}

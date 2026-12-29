@@ -1,9 +1,18 @@
-import { createContext, useContext, useState, useEffect, useRef } from "react";
+import {
+  useCallback,
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+} from "react";
 import { createPortal } from "react-dom";
 import { BookOpen, Play, Check, Volume2 } from "lucide-react";
 import library from "./library.json";
 import { findLesson } from "./education";
-import { voice, Listen } from "./Guide";
+import { Listen } from "./Guide";
+import films from "./films.json";
+import { voice, stopVoice, takeFocus, trackURL } from "./narration";
 import { usd } from "./numbers";
 import { series } from "./finance";
 import "./round.css";
@@ -36,6 +45,7 @@ export function StudyProvider({ children, b, book, send, adult }) {
   const [popup, set] = useState(null);
   const ref = useRef(null);
   function open(id, lesson = false) {
+    takeFocus();
     set({ id, lesson });
   }
   const item = findLesson(popup?.id);
@@ -45,7 +55,10 @@ export function StudyProvider({ children, b, book, send, adult }) {
       ref.current.scrollTop = 0;
     }
   }, [item, popup?.lesson]);
-  const close = () => set(null);
+  const close = () => {
+    stopVoice();
+    set(null);
+  };
   return (
     <Study.Provider value={{ open, book, b, send, adult }}>
       {children}
@@ -100,36 +113,148 @@ export function Related({ id }) {
   );
 }
 
-function Film({ item, young, advanced }) {
-  const [frame, set] = useState(0),
-    [playing, play] = useState(true),
-    [audio, sound] = useState(true);
-  const slides = [
-    item.title + ". " + item.definition,
-    item.example,
-    advanced
-      ? item.deep
-      : "Imagine this in your shop. " +
-        (young && item.young ? item.young.practice[0] : item.practice[0]),
-    item.reflect + " Think of one reason for your answer.",
-  ];
-  const text = slides[frame];
+// Written arithmetic stays visible while the narrator speaks the numbers.
+const figures = {
+  money: [null, "$2"],
+  coins: ["$1", "25¢", "4 × 25¢ = $1"],
+  change: ["$3", "$5 − $3", "$2"],
+  job: ["$4", null, "$4"],
+  earning: ["$3", "2 × $3 = $6"],
+  sales: ["5 × $2", "$10"],
+  expenses: [null, "$3 + $2", "$5"],
+  profit: ["$20", "$20 − $8 = $12"],
+  startup: [null, "$12"],
+  gross: ["$10", "−$2", "$8"],
+  fixed: ["$5", "10¢"],
+  unit: ["$6", "$6 ÷ 3", "$2"],
+  margin: ["$2 of $10", "20%"],
+  break: ["$10", "$3 − $1 = $2", "5 × $2 = $10"],
+  flow: ["$5", "$8"],
+  report: ["$15", "−$2 − $4", "$9"],
+  saving: ["$5", "$2", "$3"],
+  spending: [null, "$6 − $2", "$4"],
+  budget: [null, "$5", "$3 + $2"],
+  goals: [null, "$10", "$10 − $4 = $6"],
+  giving: ["$5", "$1"],
+  emergency: [null, "$4"],
+  wait: ["$6", "$2"],
+  price: [null, "$3 − $1", "$2"],
+  supplier: [null, "$5 + $2", "$7 vs. $6"],
+  growth: ["3 × $3", "4 × $3 = $12"],
+  repeat: ["3 of 10"],
+  ads: ["$2"],
+  inventory: ["8 cards", "8 − 3", "5 cards"],
+  bank: ["$10"],
+  interest: [null, "5% of $100", "$5"],
+  inflation: ["$10", "$11  (+10%)"],
+  debt: [null, "$5", "$5 − $2 = $3"],
+  stock: [null, "10 shares", "1 of 10 = 10%"],
+};
+function Film({ item }) {
+  const slides = films[item.id];
+  const player = useRef(null);
+  const [frame, setFrame] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [muted, setMuted] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const [missing, setMissing] = useState(false);
+  // Give a stalled connection an exit so the lesson always remains readable.
   useEffect(() => {
-    if (playing && audio) voice(text);
-    return () => window.speechSynthesis?.cancel();
-  }, [text, playing, audio]);
+    if (missing || !playing) return;
+    const audio = player.current;
+    let timeout;
+    function clear() {
+      clearTimeout(timeout);
+    }
+    function waiting() {
+      clear();
+      timeout = setTimeout(() => {
+        if (audio.readyState < 3) setMissing(true);
+      }, 12000);
+    }
+    audio.addEventListener("waiting", waiting);
+    audio.addEventListener("playing", clear);
+    if (audio.readyState < 3) waiting();
+    return () => {
+      clear();
+      audio.removeEventListener("waiting", waiting);
+      audio.removeEventListener("playing", clear);
+    };
+  }, [missing, playing]);
+  const [blocked, setBlocked] = useState(false);
+  const text = slides[frame][0];
+  const sync = () => {
+    const pos = player.current.currentTime;
+    setFrame(
+      slides.reduce((prev, [, start], i) => (pos >= start ? i : prev), 0),
+    );
+  };
+  const start = useCallback(() => {
+    const audio = player.current;
+    takeFocus(audio);
+    setBlocked(false);
+    setEnded(false);
+    setPlaying(true);
+    if (missing) return;
+    audio.play().catch((err) => {
+      if (player.current !== audio || err.name === "AbortError") return;
+      if (err.name === "NotAllowedError") {
+        setPlaying(false);
+        setBlocked(true);
+      } else setMissing(true);
+    });
+  }, [missing]);
   useEffect(() => {
-    if (!playing) return;
+    const audio = player.current;
+    if (!missing) start();
+    return () => audio.pause();
+  }, [start, missing]);
+  useEffect(() => {
+    if (!playing || !missing) return;
     const timer = setTimeout(
-      () => (frame === 3 ? play(false) : set(frame + 1)),
-      10000,
+      () => {
+        if (frame < 3) setFrame(frame + 1);
+        else {
+          setPlaying(false);
+          setEnded(true);
+        }
+      },
+      Math.max(7000, text.split(" ").length * 475),
     );
     return () => clearTimeout(timer);
-  }, [frame, playing]);
+  }, [playing, missing, frame, text]);
+  const restart = () => {
+    player.current.currentTime = 0;
+    setFrame(0);
+    start();
+  };
   const icon = [item.icon, item.icon, "💭", "🔎"][frame];
-  const numbers = text.match(/\$?\d+%?/g) || [];
+  const figure = figures[item.id]?.[frame];
   return (
     <div className="pile">
+      <audio
+        ref={player}
+        src={trackURL(item.id)}
+        muted={muted}
+        preload="auto"
+        onPlay={() => {
+          if (!player.current || player.current.paused) return;
+          takeFocus(player.current);
+          setPlaying(true);
+        }}
+        onTimeUpdate={sync}
+        onSeeked={sync}
+        onPause={(e) => {
+          if (!missing && e.currentTarget.paused && !e.currentTarget.error)
+            setPlaying(false);
+        }}
+        onEnded={() => {
+          setPlaying(false);
+          setEnded(true);
+          setFrame(3);
+        }}
+        onError={() => setMissing(true)}
+      />
       <div
         className={"movie " + (playing ? "" : "paused")}
         key={frame}
@@ -137,58 +262,52 @@ function Film({ item, young, advanced }) {
       >
         <div>{frame === 1 && item.id === "coins" ? "🪙🪙🪙🪙" : icon}</div>
         <div>
-          {numbers.length ? (
-            numbers.map((n, i) => (
-              <b key={i} style={{ animationDelay: i * 0.7 + "s" }}>
-                {n}
-              </b>
-            ))
-          ) : (
-            <b>
-              {
-                [
-                  "Meet the idea",
-                  "See it in action",
-                  "Your turn",
-                  "Think it through",
-                ][frame]
-              }
-            </b>
-          )}
+          <b>
+            {figure ||
+              [
+                "Meet the idea",
+                "See it in action",
+                "Take a closer look",
+                "Think it through",
+              ][frame]}
+          </b>
         </div>
       </div>
       <p aria-live="polite">{text}</p>
       <progress max="4" value={frame + 1} aria-label="Animation progress" />
+      {blocked && <small>Tap Play to hear this lesson.</small>}
+      {missing && (
+        <small>Audio unavailable. Follow the captions or use Read aloud.</small>
+      )}
       <div className="line">
         <button
           className="sub"
           onClick={() => {
-            if (!playing && frame === 3) set(0);
-            play(!playing);
+            if (playing) {
+              player.current.pause();
+              setPlaying(false);
+            } else if (ended) restart();
+            else start();
           }}
         >
-          {playing ? "Pause" : frame === 3 ? "Replay" : "Play"}
+          {playing ? "Pause" : ended ? "Replay" : "Play"}
         </button>
-        <button
-          className="sub"
-          onClick={() => {
-            set(0);
-            play(true);
-            voice(slides[0]);
-          }}
-        >
+        <button className="sub" onClick={restart}>
           Restart
         </button>
-        {window.speechSynthesis && (
-          <button className="sub" onClick={() => sound(!audio)}>
+        {missing ? (
+          <Listen text={text} />
+        ) : (
+          <button className="sub" onClick={() => setMuted(!muted)}>
             <Volume2 size={18} />
-            {audio ? "Mute" : "Unmute"}
+            {muted ? "Unmute" : "Mute"}
           </button>
         )}
       </div>
     </div>
   );
 }
+
 function application(item, book, b) {
   const recent =
     book.rows &&
@@ -300,6 +419,8 @@ function Lesson({ item, close }) {
     [busy, wait] = useState(false),
     [reflection, reflect] = useState("");
   const heading = useRef();
+  const replyVoice = useRef(null);
+  useEffect(() => () => replyVoice.current?.(), [page]);
   const age = adult ? "16+" : b?.kid_age_range,
     young = age === "4-7",
     advanced = ["12-15", "16+"].includes(age);
@@ -338,7 +459,8 @@ function Lesson({ item, close }) {
       ? "That’s right! " + v + "."
       : "Try again. " + item.definition;
     say(reply);
-    if (speak) voice(reply);
+    if (speak && heading.current)
+      replyVoice.current = voice(correct ? "That’s right!" : "Try again.");
   }
   async function finish() {
     wait(true);
@@ -372,7 +494,7 @@ function Lesson({ item, close }) {
         {item.icon} {item.title}
       </h2>
       {page === 0 ? (
-        <Film {...{ item, young, advanced }} />
+        <Film item={item} />
       ) : (
         <Listen text={question} auto={speak} />
       )}

@@ -1,6 +1,6 @@
 # KidCapital · Phase 2 learning inventory
 
-The library contains 56 new lessons and keeps the 12 original challenges. Each lesson has four animated caption cards at ten seconds each, browser speech, an illustrated definition, a practice question, a new example, an application and a reflection. A learner can pause, replay, mute or move on. Reflection text stays on screen only.
+The library contains 56 new lessons and keeps the 12 original challenges. Each lesson has four animated caption cards timed to a recorded voice track, an illustrated definition, a practice question, a new example, an application and a reflection. A learner can pause, replay, mute or move on. Reflection text stays on screen only.
 
 The guided track adds spoken prompts and counting pictures. Independent learners get the base questions. Strategy and detailed tracks add explanations and more complex calculations. A star below marks a lesson with separate guided and advanced exercise pairs. Other lessons share their two knowledge checks across levels. The level number within a topic describes the suggested sequence. There are no age locks.
 
@@ -96,7 +96,7 @@ The original store of 12 skills stays independent of the new library. The challe
 
 ## Stories and business starters
 
-Pia tries a smaller batch and Eli tests a bookmark are two original 25-second animated fictional stories. Both include burned-in captions, transcripts and a read-aloud option. No real children, licensed recordings, social media or third-party feeds are used. Voice availability depends on the device. Recorded narration, interviews and caption translations would require separate production and appropriate permissions.
+Pia tries a smaller batch and Eli tests a bookmark are two original 25-second animated fictional stories. Both include embedded English narration, burned-in captions and matching transcripts. The narration is AI-generated. The [voice guide](NARRATION.md) describes playback and device-specific support.
 
 The following 27 ideas include sample prices, an estimated startup range, time, supplies, beneficiaries, a challenge, adult responsibilities, a small experiment and a career connection. The custom business path remains available.
 

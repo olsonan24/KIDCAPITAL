@@ -4,7 +4,8 @@ import { ArrowRight, Volume2 } from "lucide-react";
 import { usd } from "./numbers";
 import { Term } from "./Academy";
 import { Coaching } from "./Tools";
-import { levels, voice } from "./Guide";
+import { levels } from "./Guide";
+import { voice } from "./narration";
 const pending = (r) => ["draft", "check", "disputed"].includes(r.status);
 export function Overview({ user, b, book, go, adult, send }) {
   const m = book.monthly?.[book.today.slice(0, 7)] || {
@@ -251,6 +252,10 @@ export function Tour({ step, set, go, send, intent }) {
   const [paused, pause] = useState(false);
   const [muted, mute] = useState(false);
   const [art, caption] = scenes[step];
+  const sound = useRef(null);
+  const [replay, again] = useState(0);
+  const [speaking, speakingNow] = useState(false);
+  const [unavailable, warn] = useState(false);
   useEffect(() => {
     const target = document.querySelector(
       '[data-tour="' +
@@ -279,14 +284,24 @@ export function Tour({ step, set, go, send, intent }) {
     };
   }, [step]);
   useEffect(() => {
-    if (!muted) voice(caption);
-    return () => window.speechSynthesis?.cancel();
-  }, [caption, muted]);
+    warn(false);
+    if (!muted && (!paused || replay)) {
+      speakingNow(true);
+      sound.current = voice(caption, (reason) => {
+        speakingNow(false);
+        warn(reason === "unavailable");
+      });
+    }
+    return () => sound.current?.();
+  }, [caption, muted, paused, replay]);
   useEffect(() => {
-    if (step >= 5 || paused || saving) return;
-    const timer = setTimeout(() => set(step + 1), 7000);
+    if (step >= 5 || paused || saving || speaking) return;
+    const timer = setTimeout(
+      () => set(step + 1),
+      muted || unavailable ? 7000 : 1500,
+    );
     return () => clearTimeout(timer);
-  }, [step, set, paused, saving]);
+  }, [step, set, paused, saving, muted, unavailable, speaking]);
   async function finish(choice) {
     wait(true);
     if (await send({ op: "tour", choice })) {
@@ -337,9 +352,18 @@ export function Tour({ step, set, go, send, intent }) {
           </div>
         )}
         <p aria-live="polite">{caption}</p>
+        {unavailable && (
+          <small>Audio needs an English voice installed on this device.</small>
+        )}
         {step < 5 && (
           <div className="head">
-            <button className="sub" onClick={() => pause(!paused)}>
+            <button
+              className="sub"
+              onClick={() => {
+                again(0);
+                pause(!paused);
+              }}
+            >
               {paused ? "Resume" : "Pause"}
             </button>
             {window.speechSynthesis && (
@@ -377,7 +401,7 @@ export function Tour({ step, set, go, send, intent }) {
             className="sub"
             onClick={() => {
               if (muted) mute(false);
-              else voice(caption);
+              again((i) => i + 1);
             }}
           >
             <Volume2 size={18} />
